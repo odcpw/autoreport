@@ -18,7 +18,7 @@ The product goal is a structured report the consultant can use in their own voic
 
 Keep execution pragmatic. Start from the files available, make routine editorial decisions and deliver the requested files. Use the supporting procedures only where they help this job; do not turn them into a questionnaire, approval sequence or separate exercise the consultant must supervise. Reuse existing extraction, mappings and style evidence. Keep only the working notes needed to avoid omissions or resume long work, preferably together; no routine certificates, scores or extra reports about the process. Show the result and briefly identify real unresolved decisions. Stop when the output is usable and the relevant checks pass, rather than polishing the workflow itself.
 
-The normal report workflow has four inputs: **MP3 recording(s), the project Sidecar, this skill and the consultant's style guide**. The application loads the library into the Sidecar when the project is created. An “empty” Sidecar is not yet filled for this visit; it still contains the question structure, library passages and any imported customer/photo metadata. Use that embedded library as the starting content and the supplied style guide as the writing authority. Do not request a duplicate library, a separate examples collection or an author-pack ZIP for an ordinary report.
+The normal report workflow uses **MP3 recording(s), the project Sidecar, this skill and the consultant's style guide**. Obtain the skill and its executable helpers from the repository when accessible; no skill ZIP upload is needed in that route. The ZIP is the equivalent fallback. The application loads the library into the Sidecar when the project is created. An “empty” Sidecar is not yet filled for this visit; it still contains the question structure, library passages and any imported customer/photo metadata. Use that embedded library as the starting content and the supplied style guide as the writing authority. Do not request a duplicate library, a separate examples collection or an author-pack ZIP for an ordinary report.
 
 This is an author-neutral workflow. Each consultant keeps their own style guide privately; “author profile” in these instructions means that same guide, not another required file. It may include representative approved passages, but examples are not an additional upload requirement. No previous consultant's library, client data or personal writing profile is bundled in this skill. Respond in the user's language and write the report in the project locale.
 
@@ -36,7 +36,7 @@ Before writing report content, read [report-authoring.md](references/report-auth
 | Prepare a new visit report | Recording(s), project Sidecar with embedded library, personal guide | Full processed draft Sidecar and matching clean preview, with transcript and working questions separately |
 | Learn from a reviewed visit | Reviewed Sidecar/corrections and current personal library/guide | Enriched reusable library and approved style updates; refresh the Word master when requested |
 
-- **New visit, Sidecar and style guide:** read [dictation-and-writing.md](references/dictation-and-writing.md), the supplied guide, then [sidecar-contract.md](references/sidecar-contract.md). Use the library already embedded in the Sidecar; begin without a separate onboarding exercise.
+- **New visit:** read [structured-visit.md](references/structured-visit.md), [dictation-and-writing.md](references/dictation-and-writing.md), the supplied guide and [sidecar-contract.md](references/sidecar-contract.md). Use the maintained transcription and visit helpers, including for chapter dictation. Start with available inputs and attach missing ones later; begin without a separate onboarding exercise.
 - **Masterbericht / Megabericht / Word consolidation:** read [master-report.md](references/master-report.md) and [onboarding.md](references/onboarding.md). Consolidate within a copy of the designated report, preserving its layout and finding/recommendation pairing. For full author setup, also build the library and calibrated guide from the same source review.
 - **Style-guide or library creation from old reports:** read [onboarding.md](references/onboarding.md). This is preparation for an author who needs it, not a repeated prerequisite for each report.
 - **Reviewed report or sidecar returning from a project:** read [library-cycle.md](references/library-cycle.md). Extract useful reusable changes and prepare the next library version.
@@ -46,9 +46,9 @@ Read [examples.md](references/examples.md) for cross-topic interviews, paragraph
 
 At the start, inspect the recordings, Sidecar and style guide and state the next useful step. Reuse an available installed skill or attached workflow; the ZIP and portable skill document are alternatives, not two required inputs. Ask only for missing information that affects the work: typically an absent Sidecar, unresolved report language or a decision that changes a technical recommendation. If the Sidecar genuinely lacks the expected library/structure, identify the specific missing data before requesting another export. Do not mistake untouched generic workstate text for a case finding or an approved writing example. If only anonymised reports are provided for onboarding, start reading them instead of demanding a complete project first.
 
-## Use current application context when useful
+## Repository first, package as fallback
 
-The maintained application and editable skill are at https://github.com/odcpw/autoreport (`skill/source/`). When current tag-to-row behaviour, sidecar compatibility, import/export or app testing matters, propose using that repository for context; see [repository-context.md](references/repository-context.md). Reuse an accessible checkout or GitHub connection, or offer to clone it when shell/network access permits. Continue with the supplied files when repository access is unavailable or unnecessary. Repository code explains application behaviour; the consultant’s own library and profile determine report wording.
+The maintained application, skill and executable workflow are at https://github.com/odcpw/autoreport. Reuse an authorized checkout or fetch the repository when requested; see [repository-context.md](references/repository-context.md). Read `skill/source/SKILL.md` and run its scripts directly. Do not require the user to upload the generated ZIP or ask again for access already granted. The same scripts are inside that ZIP when repository access is unavailable. If only connector file reads are available, retrieve the maintained helpers and their local imports at one revision into the task environment; do not invent replacements. Reading/extracting a skill allows following it for this task but does not establish permanent installation in ChatGPT's Skills UI. Repository access supplies code, not private inputs, speech model weights, execution permissions or prior visit progress.
 
 ## Working agreement
 
@@ -66,19 +66,21 @@ The maintained application and editable skill are at https://github.com/odcpw/au
 
 Inventory and authoring contract → full transcript and photo identities → corrections and topic/evidence mapping → light finding adaptation and paragraph assembly → existing-level assessment → sidecar copy → clean preview → evidence, style and application checks with internal repair → one delivery for consultant review/Done → approved library/profile update at closeout.
 
-Work through a long recording in resumable batches. Keep an external coverage register of processed time ranges and unresolved items. Reconcile topics and corrections across all batches before claiming completeness. Try the supplied recording first when transcription is supported; chunk only when limits or reliability require it. Never silently substitute a summary for the full transcript.
+Use the saved visit record in [structured-visit.md](references/structured-visit.md): full timestamped transcript → evidence items with separate photo/tag/chapter destinations → reconciled edit plan → verified Sidecar. Checkpoint small extraction batches, carry context across their boundaries and retain late corrections explicitly. Sweep the entire transcript against the record, then every proposed passage against evidence and style. Each declared destination must be applied or explicitly resolved; unfinished coverage blocks delivery. The scripts check bookkeeping and file changes, not whether speech recognition or interpretation was perfect. Never silently substitute a summary for the full transcript.
 
 When asked to create a style guide, follow [style-calibration.md](references/style-calibration.md) and populate the common numbered [author-profile-template.md](assets/author-profile-template.md). Every colleague receives the same depth of analysis and drafting checks, with personal rules and examples drawn from their actual reports and confirmed edits. The guide structure is shared; sentence forms and report prose remain the author's own. Test the guide on available passages before claiming calibration and label unsupported functions provisional. When library reconstruction is requested, use an actual exported library/assessment structure. Remove identifiable untouched AI bootstrap recommendations while retaining authored additions and useful variants; keep ambiguous origin in an internal review list rather than guessing. These onboarding operations are separate from drafting a visit with an already loaded Sidecar and supplied guide.
 
 ## Supporting tools
 
-The Python helpers use the standard library; audio splitting additionally needs `ffmpeg` and `ffprobe`. The optional app checker uses Node.js. They make no network requests and do not transcribe audio or generate prose.
+The evidence/edit helpers use the Python standard library. Audio processing needs `ffmpeg`/`ffprobe`; `transcribe_audio.py` can additionally run an installed multilingual Whisper engine, downloading its selected weights on first use. Handle permitted setup in an isolated task environment using [transcription-runtime.md](references/transcription-runtime.md). The optional app checker uses Node.js. The helpers do not generate report prose.
 
-- `scripts/sidecar_tool.py`: inspect, apply a narrow external edit plan to a copy, or validate preservation against the original. Supports the current nested sidecar; legacy inputs need adaptation first. Read the contract before use.
-- `scripts/report_preview.py`: generate a clean row-based preview directly from the Sidecar, with possible process-language leakage reported separately; does not certify style or evidence.
+- `scripts/visit_tool.py`: initialise/attach inputs, checkpoint evidence, report coverage, reconcile destinations, check/finish/verify the Sidecar and its preview. This is the normal dictation route; do not bypass its accounting with a direct edit.
+- `scripts/transcribe_audio.py`: check runtime capabilities, run/resume multilingual transcription with original offsets, or ingest an existing timestamped engine JSON. Retains raw chunks and hashes.
+- `scripts/sidecar_tool.py`: inspect, apply a narrow external edit plan to a copy, or validate preservation against the original. The visit helper uses it for row, chapter and photo edits. Legacy inputs need adaptation first.
+- `scripts/report_preview.py`: generate a clean preview of included rows and chapter text directly from the Sidecar, with possible process-language leakage reported separately; does not certify style or evidence.
 - `scripts/library_tool.py`: apply reviewed, generalised recommendation additions to a library copy while preserving findings and other data. Detects exact normalised duplicate blocks; semantic deduplication remains the assistant’s responsibility.
 - `scripts/verify_app.cjs`: optional Node.js check against a supplied AutoBericht checkout for actual library import and sidecar normalisation.
-- `scripts/audio_chunks.py`: split an oversized recording, preserving source offsets and overlap in a manifest. Use only if necessary.
+- `scripts/audio_chunks.py`: split long recordings with original offsets and overlap; used by the transcription helper when needed for manageable checkpoints.
 - `scripts/extract_docx.py`: extract paragraphs/tables and link targets from Word reports for onboarding. This is text extraction, not anonymisation, OCR or a formatting review.
 
 When repository access is available, inspect the relevant current modules and run the repository’s normalisation/import checks. The portable scripts and documented contract allow a compatible existing sidecar to be prepared without fetching the whole repository. Never claim app import was tested when only JSON-level checks ran.
@@ -213,7 +215,7 @@ Correct transcription uncertainties that can be resolved from context, but do no
 
 ## Build a topic map that can span chapters
 
-Maintain an external working map, not fields injected into the sidecar. Useful fields are: topic ID, source time/statement, attribution, scope/site, certainty, photos, candidate row IDs, each row’s distinct angle, score evidence, proposed actions, unresolved points and review state.
+Use [structured-visit.md](structured-visit.md) and `visit_tool.py` for the external evidence record; do not inject it into the Sidecar. Capture full meanings with exact timestamped source quotes, attribution, scope and qualifications. Give every photo tag, chapter angle, assessment and proposed field change its own destination. Save progress through checkpoints; retain context across batch boundaries. This is required for chapter dictation as well as photo commentary.
 
 One statement may support several sections. “Decisions are very top-down and workers have no voice” can concern leadership behaviour, the organisation of consultation and employee participation. It does not by itself establish absent training, undefined job descriptions, psychological illness, a statutory breach or a failure on every leadership question.
 
@@ -263,13 +265,13 @@ Retain only links relevant to the selected sentences. Deduplicate at the end of 
 
 ## Process long input without losing its end
 
-Keep coverage by recording range and by topic, including excluded and unresolved items. A later “correction” applies to earlier material even when it arrives in another audio chunk. Deduplicate overlap by timestamps and meaning; repeated emphasis is not necessarily a new issue. Reading existing report/library text aloud must be distinguished from adopting it for the current company.
+Use the transcription manifest plus the visit record for coverage by source segment and destination, including excluded and unresolved items. The first pass captures meaning; the second rereads the complete transcript against that record and reconciles by photo and chapter. A final edit plan must account for each active destination, not just one entry per photo. A later “correction” applies to earlier material even when it arrives in another audio chunk. Deduplicate overlap by timestamps and meaning; repeated emphasis is not necessarily a new issue. Reading existing report/library text aloud must be distinguished from adopting it for the current company.
 
 Before delivery, sweep the entire transcript for topics never mapped, corrections not applied, conditions dropped and contradictions between yes/no, commentary, level and finding. When the requested scope includes a management summary, prepare it after the topic sweep from the current case. Do not replace an existing summary or write a full-company diagnosis merely because this is a first photo batch. Do not treat a large transcript as permission to output only its most salient themes.
 
 ## Review and outputs
 
-Apply the supported decisions to a copy of the actual input through [sidecar-contract.md](sidecar-contract.md), preserving its full structure, customer data, library masters and unrelated fields. Set both Include flags for drafted items and newly assigned observations; leave Done false unless explicitly validated. Respect explicit exclusions and review choices. Resolve spoken photo numbers to existing records and preserve their identities. Do not insert invented row IDs or upload image content to complete the mapping.
+Use `visit_tool.py check`, then `finish` and `verify` to apply the reconciled decisions through [sidecar-contract.md](sidecar-contract.md), preserving the full input structure, customer data, library masters and unrelated fields. Inspect the check preview before final delivery; the helper blocks missing destinations or unfinished batches. Semantic/style review remains the assistant’s responsibility. Set both Include flags for drafted items and newly assigned observations; leave Done false unless explicitly validated. Respect explicit exclusions and review choices. Resolve spoken photo numbers to existing records and preserve their identities. Do not insert invented row IDs or upload image content to complete the mapping.
 
 Provide a complete Sidecar copy and a clean draft grouped by chapter, using the same field text. Keep decisions still needed and validation/coverage results in separate working material, and software feedback in a separate system-improvement file. The draft preview should include prepared rows even though the current final exporter requires both `includeFinding=true` and `done=true`. Keep the preview separate; never mark everything Done merely to obtain a complete Word export.
 
@@ -614,7 +616,7 @@ Substantive uncertainty belongs in natural report language when it is itself a s
 - Reconcile the full transcript, later corrections, withdrawn statements, positive evidence and system comments.
 - Map and assemble the requested scope in the author's voice. A first batch is not an instruction to manufacture a full-company diagnosis or replace an existing management summary; update a summary only when requested or within the agreed report scope.
 - Apply changes to a full Sidecar copy. Validate preservation and actual application behaviour when relevant code is available.
-- Generate the clean preview from the finished fields. `scripts/report_preview.py` can do this for row-based drafts and report possible process-language leakage separately. It does not write prose, render photos, validate facts or certify style.
+- Generate the clean preview from the finished fields. `scripts/report_preview.py` can do this for included rows, chapter positives and chapter 0 front matter and report possible process-language leakage separately. It does not write prose, render photos, validate facts or certify style.
 - Read **all changed client-facing text**, not only a sample, against the authoring contract and matching authored passages. Check field roles, scope, modality, concrete actors/actions, unnecessary abstraction, duplication, and whether useful detail was lost.
 - Apply the personal guide's specific rules for each report function and inspect joins between reused and newly written sentences. Then read across the report for unintended shifts of voice. Fix the cause of a recurring mismatch instead of asking the consultant to rewrite each occurrence; retain legitimate differences between findings, recommendations and summaries.
 - Resolve delivery problems found by these checks, regenerate affected outputs, then verify those changes. A clean keyword scan is not a substitute for this semantic/style review.
@@ -632,13 +634,13 @@ After user review, add only genuinely approved corrections to their private prof
 
 # Get current AutoBericht application context
 
-Use the maintained repository https://github.com/odcpw/autoreport when a colleague needs current application behaviour, photo-tag/report-row integration, schema compatibility or import/export checks. Suggest this option when it would improve the current task; do not make every report depend on a checkout.
+Use https://github.com/odcpw/autoreport as the preferred source of both the skill and executable dictation workflow. When the user asks to use the repository, fetch it, read `skill/source/SKILL.md` and run the maintained scripts there. A compatible Sidecar can also be processed by the identical helpers in the fallback ZIP. Neither route includes private author files or model weights.
 
 ## Choose an available route
 
 - Reuse a user-provided checkout or source archive first. Read any applicable `AGENTS.md` instructions and note the revision/version.
-- With an authorized GitHub connector, read the relevant files at one commit. Connector access does not automatically authenticate terminal `git` or `gh` commands.
-- With permitted shell and network access, offer to clone the repository into a separate working directory. If the user already requested repo context, proceed without asking again. For a fresh checkout:
+- With an authorized GitHub connector, read the skill and helper files at one commit, including local imports. Save those exact files into the task environment if execution needs them. Connector access does not automatically authenticate terminal `git` or `gh` commands; use the available connector instead of asking for a ZIP while it can supply the code.
+- With permitted shell and network access, clone into a separate working directory when requested. Do not ask again for repository access already authorized. For a fresh checkout:
 
   ```sh
   git clone https://github.com/odcpw/autoreport.git autoreport-context
@@ -682,6 +684,8 @@ Verified against the local AutoBericht code at revision `6d6e32b5f9533103e006512
 | `includeFinding`, `includeRecommendation` | Inclusion controls; independent of review status |
 | `done` | Report row reviewed/ready; final export requires includeFinding AND done |
 | `priority` | Existing 0..4 control; do not infer from selectedLevel |
+| `chapter.meta.positivesText/positivesInclude/positivesDone` | Chapter positives, included for drafting and left for consultant review |
+| `chapter.meta.frontMatterText` | Chapter 0 introduction/context; preserve other chapter metadata |
 | `libraryAction`, `findingLibraryAction` | Off/Append/Replace queues for native library update; not proof that the text is generalised |
 | `sidecar.photos.photos[path]` | Photo record keyed by the actual project-relative path |
 | `tags.report`, `tags.observations`, `tags.training` | Arrays of exact option values, not invented translated labels |
@@ -704,7 +708,7 @@ PhotoSorter's save performs the same activation for newly assigned observation t
 
 ## External edit plan
 
-This is a helper format only. Do not insert it into `project_sidecar.json` or represent it as the app’s native patch API.
+For dictation use [structured-visit.md](structured-visit.md): its reconciled plan compiles to this narrow editor format. The visit helper additionally rejects photo paths absent from the input and checks each declared destination against the final file. This is a helper format only. Do not insert it into `project_sidecar.json` or represent it as the app’s native patch API.
 
 ```json
 {
@@ -730,7 +734,7 @@ This is a helper format only. Do not insert it into `project_sidecar.json` or re
 }
 ```
 
-Replace the illustrative IDs/hash/path with actual values. Omit fields not being changed and omit `selectedLevel` for observations/summaries. Photo changes also support `reportAdd`, `reportRemove`, `observationsRemove`, `trainingAdd`, `trainingRemove` and replacement `notes`; preserve the original notes unless replacement is intended. The helper cannot prove that a named image exists: verify against the supplied sidecar or permitted text-only filename manifest. Verify actual image resolution later in the local app; do not request image uploads.
+Replace the illustrative IDs/hash/path with actual values. Omit fields not being changed and omit `selectedLevel` for observations/summaries. The plan also accepts `chapters: [{"chapterId":"EXISTING_ID","changes":{"positivesText":"Case positive"}}]`, with `positivesInclude`, `positivesDone` and chapter 0 `frontMatterText`. Nonempty positive text enables inclusion; changed positive text clears Done unless explicitly supplied, and chapter library actions become off. Other chapter metadata stays intact. Photo changes also support `reportAdd`, `reportRemove`, `observationsRemove`, `trainingAdd`, `trainingRemove` and replacement `notes`; preserve the original notes unless replacement is intended. The helper cannot prove that a named image exists: verify against the supplied sidecar or permitted text-only filename manifest. Verify actual image resolution later in the local app; do not request image uploads.
 
 Run from the skill folder, or resolve these paths relative to the installed skill:
 
@@ -752,7 +756,7 @@ python3 scripts/report_preview.py project_sidecar_draft.json report_draft.md > p
 
 This copy-only helper includes rows with `includeFinding=true` even when Done is false, respects the recommendation flag and observation/summary order, and preserves their field text. It does not fall back to generic library text if a case field is missing. Identifiers shown in headings are persistent row IDs, not a claim about the final export's display numbering.
 
-Inspect its separate diagnostics before delivery. `reviewCandidates` locates possible process annotations or outside narration; resolve these against the authoring contract, without blindly removing legitimate quotations or an explicitly requested third-person voice. A successful exit means the preview was generated, not that prose or evidence passed review. `chapterTextNotRendered` lists existing chapter positives/front matter: include them through a suitable current-app/template route when in scope; never claim this row preview covers them, photos or Word layout. Review other changed client-facing fields too.
+Inspect its separate diagnostics before delivery. `reviewCandidates` locates possible process annotations or outside narration; resolve these against the authoring contract, without blindly removing legitimate quotations or an explicitly requested third-person voice. A successful exit means the preview was generated, not that prose or evidence passed review. `chapterTextRendered` lists included positives (even before Done) and chapter 0 front matter, rendered verbatim. `chapterTextNotRendered` lists excluded chapter text. The preview does not render photos or Word layout. Review other changed client-facing fields too.
 
 Keep diagnostics and unresolved decisions outside `report_draft.md` and report fields. Apply wording corrections to the Sidecar, then regenerate the preview. See [report-authoring.md](report-authoring.md) for the required semantic/style review; keyword matching cannot perform it.
 
@@ -804,7 +808,7 @@ The optional Node.js helper exercises those modules without changing the repo:
 node scripts/verify_app.cjs /path/to/autoreport library_next.json project_sidecar_draft.json
 ```
 
-Omit the sidecar argument when checking only a library. A failure after app evolution requires investigation; do not weaken the checks to make an incompatible file pass.
+Omit the sidecar argument when checking only a library. For an ordinary visit, use `node scripts/verify_app.cjs --sidecar /path/to/autoreport project_sidecar_draft.json`; this checks existing row and chapter text/flags through the actual app without requesting a separate library file. A failure after app evolution requires investigation; do not weaken the checks to make an incompatible file pass.
 
 The checker also reports recommendation coverage. The current importer looks up standard library entries using each question group's collapsed ID. Text stored only under individual sub-item IDs may pass schema validation yet never reach a new project's rows. A coverage failure lists the affected IDs and exits unsuccessfully. Resolve their mapping in a library copy; do not silently discard those passages or treat schema validity as complete import coverage. Section headers may share IDs with actual rows and must be excluded from row lookup, while remaining unchanged in the file.
 
@@ -819,7 +823,7 @@ The checker also reports recommendation coverage. The current importer looks up 
 
 For the normal report workflow, provide four inputs:
 
-- this skill package or the complete portable instruction document;
+- this skill and its helpers, read directly from the authorized repository or an existing installation; use the package/portable document only as fallback;
 - the project's `project_sidecar.json`, not yet filled for this visit, with its loaded library and imported self-assessment when available;
 - the consultant's personal style guide (also called author profile);
 - the visit MP3 recording(s), or a full transcript when already available.
@@ -838,19 +842,19 @@ For initial author setup:
 
 For a new visit:
 
-“Use the attached AutoBericht skill, my style guide, the project Sidecar and these MP3s to prepare my report. The library is already in the Sidecar. Choose and assemble the relevant passages and write in my style. The photos stay on my work computer; use my descriptions and the Sidecar's filenames. Keep customer answers and unrelated project data intact. Return the complete draft Sidecar and a clean preview, with working questions and software feedback separately. Leave Done for my review.”
+“Fetch https://github.com/odcpw/autoreport, read skill/source/SKILL.md and run its maintained transcription and structured-visit helpers. Use my style guide, the project Sidecar and these MP3s to prepare my report. Ask only for missing inputs and continue independent work. The library is already in the Sidecar. Choose and assemble the relevant passages and write in my style. The photos stay on my work computer; use my descriptions and the Sidecar's filenames. Keep customer answers and unrelated project data intact. Return the complete draft Sidecar and a clean preview, with working questions and software feedback separately. Leave Done for my review.”
 
 ## Capability check, without ceremony
 
 Inspect the actual session for file reading/writing, ZIP extraction, audio transcription, code execution, model-download access and repository access; image access is not required. Do not ask the consultant to diagnose tools that you can inspect yourself. Use available capabilities and state only material gaps.
 
-**Audio file accepted and transcription available:** try the original recording. Verify duration, language and processed coverage. If it fails because of size or runtime, split and resume. An MP3 attachment being accepted does not prove its entire speech has been transcribed.
+**Audio file accepted and transcription available:** verify duration, language and full processed coverage. Use the maintained transcription helper to keep checkpoints and original offsets; its default is 20-minute chunks with 5-second overlap for long files. Adjust to actual capacity. An MP3 attachment being accepted does not prove its entire speech has been transcribed.
 
 **Audio transcription absent:** first check whether the session can prepare and run a multilingual transcription engine itself; see [transcription-runtime.md](transcription-runtime.md). Handle setup and processing when the tools permit it. If execution or necessary resources are absent, use the complete transcript from the user’s recorder, ChatGPT Record where available, or a transcription tool they choose. Preserve the audio for verification. A meeting summary is insufficient when details, negation or later corrections matter. Do not initiate a separately billed API service without the user’s authorization.
 
 **Files can be read but not written:** produce the text and external edit plan, then explain that a tool-enabled session is required to return an edited sidecar. Do not claim the file was created.
 
-**Repository context:** when current implementation or app-level validation would help, suggest using https://github.com/odcpw/autoreport. Reuse an accessible checkout or GitHub connection; offer a clone when execution and network access permit. Follow [repository-context.md](repository-context.md). A compatible existing sidecar can still be edited using this package alone. If the schema differs, inspect its source/docs or obtain an app-exported current sidecar before applying incompatible edits.
+**Repository execution:** this is the preferred source of the workflow and scripts. Reuse an accessible checkout or authorized GitHub connection; when the user requests this route, fetch https://github.com/odcpw/autoreport without a second confirmation. Read skill/source/SKILL.md and execute its helpers. No skill ZIP is needed after fetching the repo. Follow [repository-context.md](repository-context.md). A compatible existing sidecar can still be edited using this package alone. If the schema differs, inspect its source/docs or obtain an app-exported current sidecar before applying incompatible edits.
 
 ## Official product guidance checked on 6 September 2026
 
@@ -867,13 +871,270 @@ Capabilities and account availability may change; recheck these official pages w
 
 The consultant may make one long MP3 while thinking, reading and commenting. They need not pre-organise the report. Prefer natural spoken markers: “photo IMG_0123”, “question on instruction”, “from the interview”, “my assessment”, “correction”, “keep this out of the report”.
 
-If splitting becomes necessary, a practical starting point is 20-minute chunks with 5 seconds of overlap. These are processing choices, not mandatory recording rules or product limits. `audio_chunks.py` provides offsets. Shorten chunks further for the actual service limit. Reconcile duplicated overlap and apply late corrections to earlier topics using original recording time.
+The maintained transcription helper uses 20-minute chunks with 5 seconds of overlap for long recordings. These are processing choices, not mandatory recording rules or product limits. `audio_chunks.py` provides offsets. Shorten chunks further for the actual service limit. Reconcile duplicated overlap and apply late corrections to earlier topics using original recording time.
 
-Keep a progress file with source filename/hash, duration, chunks processed, failed intervals, current topic mappings and outstanding corrections. Resume unfinished ranges after interruptions. Distinguish silence, reading from a checklist, actual visit evidence and a proposed recommendation. Reading a negative generic finding aloud does not mean the author confirms that defect.
+Use the saved transcription job and [structured visit record](structured-visit.md), not an improvised progress summary. They retain source hashes, ranges, segment dispositions, topic destinations and corrections. Resume unfinished ranges and batches after interruptions. Keep a private copy of the working folder if the session will expire; fetching the repo again does not recover private visit progress. Distinguish silence, reading from a checklist, actual visit evidence and a proposed recommendation. Reading a negative generic finding aloud does not mean the author confirms that defect.
 
 ## Reuse and sharing
 
 Reuse the shared skill and the consultant's latest style guide with each new project's Sidecar and recordings. The application has already loaded the selected library into that Sidecar. Keep each company's live case separate. Anonymised onboarding examples and generalised reusable language may be shared as authorized; the colleague package itself contains neither a personal corpus nor a client project. Installing in local Codex does not establish installation or synchronization in ChatGPT Work.
+
+
+---
+
+## Embedded resource: references/structured-visit.md
+
+# Saved evidence, then a reconciled Sidecar
+
+Use this procedure for visit dictation, including photos, chapters, interviews,
+positives and summaries. The assistant does the extraction and writing. The
+maintained scripts do the bookkeeping and exact file application. Do not generate
+a replacement processor for each visit, rely on conversation memory for coverage,
+or write the report straight from one long audio summary.
+
+## Start and resume
+
+Run helpers from `skill/source/scripts/` in the repository, or `scripts/` beside
+the extracted/installed SKILL.md. Below, `SCRIPTS` means that resolved directory;
+use absolute paths in execution. Keep private working folders outside the checkout.
+All commands are for the assistant to execute, not a checklist for the consultant.
+
+1. Read the available Sidecar and personal guide. Resolve actual photo paths,
+   persistent `photoNumber` values, tag options and chapter/row IDs. Preserve the
+   imported customer answers/comments. Use `sidecar_tool.py inspect` and targeted
+   JSON reads; never infer photo numbers from array order.
+2. Follow [transcription-runtime.md](transcription-runtime.md). Retain the raw
+   timestamped output and audio manifest. Transcribe all chunks before attaching
+   that recording. Multiple recordings can be attached in their stated order;
+   clarify order only if it changes the interpretation of corrections.
+3. Create one saved visit folder. Attach whichever inputs exist; ask only for
+   missing inputs, while transcribing and capturing clear evidence independently.
+
+```sh
+python3 SCRIPTS/visit_tool.py init /work/visit --sidecar /inputs/project_sidecar.json --style-guide /inputs/style-guide.md
+python3 SCRIPTS/visit_tool.py attach /work/visit --transcript /work/transcription/transcript.json
+python3 SCRIPTS/visit_tool.py status /work/visit
+python3 SCRIPTS/visit_tool.py show /work/visit --batch b0001
+```
+
+`init` refuses an existing folder. To resume, use `status`, then `show` for
+`nextBatch`; do not reinitialise. `attach` can add a missing Sidecar/guide or another
+recording later. Exact repeated attachments do nothing. It rejects a changed
+version of an attached input. If the consultant edited the Sidecar meanwhile,
+create a new visit copy and reconcile the changes against that latest source.
+
+The folder holds `visit.json`, hashed input copies and revision history. Keep it
+and the separate transcription folder for resumption; these contain private visit
+information. Save a downloadable working archive before losing a temporary Work
+environment. Repo access restores the tools, not a previous session's private
+progress. Only one writer should update a visit folder at a time.
+
+## First pass: capture every statement
+
+The helper divides the transcript into batches of roughly 1,400 words or 60
+segments. These are extraction batches, separate from audio chunks. Read each
+batch in full, together with its `contextBefore` and relevant preceding/following
+segments. Carry the active photo(s), chapter/question, speaker, topic, and whether
+the consultant is reading or evaluating in `contextAfter`. A batch boundary must
+not reset “this photo”, “also”, a list of tags, or an unfinished qualification.
+
+Create one evidence item per distinct meaning, retaining attribution, negation,
+scope, uncertainty and conditions. A segment can produce several items; an item
+can quote several segments. Capture each tag and report destination separately.
+Classifying a photo by a category alone does not prove a defect. Draft its finding
+only from actual testimony. Reading a generic negative finding aloud is not
+confirmation of that failure.
+
+Checkpoint format (replace example IDs, quotes and targets with real values):
+
+```json
+{
+  "format": "autobericht-checkpoint/1",
+  "revision": 1,
+  "batchId": "b0001",
+  "coverage": {
+    "t001:c0001:s00001": {"status": "captured", "itemIds": ["i1"], "reason": ""}
+  },
+  "items": [{
+    "id": "i1", "kind": "interview", "state": "active",
+    "text": "Full meaning of the interview point, including its qualifications.",
+    "sources": [{"segmentId": "t001:c0001:s00001", "quote": "Exact words from that transcript segment"}],
+    "photos": [], "chapters": ["ACTUAL_CHAPTER"],
+    "destinations": [{
+      "id": "d1", "status": "apply",
+      "target": {"kind": "row", "chapterId": "ACTUAL_CHAPTER", "rowId": "ACTUAL_ROW", "field": "findingText"}
+    }]
+  }],
+  "reviewed": false,
+  "contextAfter": {"photoPaths": [], "chapterIds": ["ACTUAL_CHAPTER"], "topic": "Consultation during the interview"}
+}
+```
+
+```sh
+python3 SCRIPTS/visit_tool.py checkpoint /work/visit /work/checkpoint.json
+```
+
+Use the current `revision` from `show`/`status`. An exact retry is a no-op; a stale
+different edit fails. Commit a batch with `reviewed:true` only after comparing
+every segment with the captured items. Partial checkpoints are allowed. Every
+segment must have one coverage disposition:
+
+| Status | Required meaning |
+|---|---|
+| `captured` | `itemIds` link to every extracted meaning, with exact source quotes |
+| `context` | `reason` explains silence, checklist reading, navigation or other non-report content |
+| `duplicate` | `reason` and `duplicateOf` point to the handled original overlap segment |
+| `unresolved` | `reason` states what cannot be interpreted yet |
+| `pending` | Still unprocessed; blocks delivery |
+
+Empty recognition also creates a pending review entry. Check the corresponding
+audio before calling it silence. Retain overlap until the assistant explicitly
+identifies duplicates; similar wording at different times may be a new issue or
+a correction. Check every named photo and every tag against the full passage,
+including references continued into the next batch.
+
+Item `kind` is one of `observation`, `interview`, `assessment`, `recommendation`,
+`positive`, `correction`, `instruction`, `question`, `context`, `system_feedback`.
+Item `state` is `active`, `excluded`, `superseded` or `unresolved`. Nonactive items
+need `reason`. Keep off-record and software feedback out of report destinations;
+use excluded items with a reason and produce a separate feedback file if useful.
+
+Without a Sidecar, capture the testimony and spoken identifiers in item text;
+leave `photos`, `chapters` and `destinations` empty until identities can be
+resolved. Without a guide, capture evidence but defer final prose. Do not invent
+the missing project structure or substitute another author's style.
+
+## Destinations, corrections and scope
+
+An active item can have multiple destinations. Give each a unique ID and the
+specific supported angle. A leadership interview point may inform organisation
+and employee participation without duplicating the full paragraph or lowering
+every associated score. Add recommendation destinations based on the applicable
+library measures even if the consultant did not dictate the remedy; these are
+proposals for review, not claimed agreements with the company.
+
+| Target `kind` | Exact target fields beyond `kind` | Plan value |
+|---|---|---|
+| `row` | `chapterId`, `rowId`, `field` | Workstate text, level or flag |
+| `chapter` | `chapterId`, `field` | `positivesText`, `positivesInclude`, `positivesDone` or chapter 0 `frontMatterText` |
+| `photo_tag` | `path`, `group`, `value`, `operation` | `true`; operation is `add` or `remove` |
+| `photo_notes` | `path` | Text to append, preserving existing notes |
+
+Row fields: `findingText`, `recommendationText`, `selectedLevel`,
+`includeFinding`, `includeRecommendation`, `done`, `priority`. For non-text row or
+chapter fields, record the intended typed value in destination `expected`, for
+example `"expected": 3` for a mostly implemented standard question. This prevents
+the later writing pass silently changing the assessment. Do not score observations
+or summaries. Use existing option **values** for photo tags and exact existing
+paths. Each tag gets a destination, even when several concern the same photo.
+
+Destination `status` is `pending`, `apply`, `already_present`, `excluded` or
+`unresolved`. The latter three need `reason`. `already_present` means leave that
+input unchanged: the plan must still name it and match its original value exactly.
+An active item must have a destination or an explicit nonactive disposition before
+delivery. All destination decisions remain in the record, including exclusions.
+
+Add a late correction as a new item with its own source quote. Update the old
+item to `superseded`, with `reason` and `replacedBy: ["NEW_ITEM_ID"]`. If only part
+of an old multi-point item changed, create replacement items for its unaffected
+parts too. Superseded destinations cannot be applied; replacement cycles fail.
+Resolve corrections across recordings before composing the final text.
+
+After extraction, use checkpoints without `batchId` to reconcile existing items:
+
+```json
+{
+  "format": "autobericht-checkpoint/1", "revision": 4,
+  "updates": [{"id": "i1", "state": "superseded", "reason": "Later explicit correction", "replacedBy": ["i9"]}]
+}
+```
+
+Updates can change state/reason/replacements and merge `destinations` by ID.
+Source quotes and evidence text remain immutable. To amend an interpretation,
+append a corrected item rather than silently changing its history. Use the
+source batch to update coverage links when adding items during the second pass.
+
+If the consultant requested all 250 photos or specific chapters, record that
+scope via `"scope":{"photos":["actual/path.jpg"],"chapters":["actual-id"]}` in a
+checkpoint. Scope is additive and each identity must be accounted for, including
+explicit exclusions/uncertainties. Do not assume the entire library was dictated
+merely because its rows exist. Never reduce scope to conceal an omission.
+
+## Second pass: assemble and reconcile
+
+Sweep the complete transcript against the saved record, checking every distinct
+statement, tag, chapter angle and correction. Inspect by photo and chapter as
+well as by recording to catch cross-batch omissions:
+
+```sh
+python3 SCRIPTS/visit_tool.py show /work/visit --photo actual/path.jpg
+python3 SCRIPTS/visit_tool.py show /work/visit --chapter actual-id
+```
+
+Then assemble prose from the current project's relevant library paragraphs and
+personal guide using [dictation-and-writing.md](dictation-and-writing.md). Preserve
+existing case content unless testimony explicitly changes it. Combine all active
+evidence for a target before writing that field once. Review each final clause
+against its sources and library conditions; technical references follow the
+selected recommendations, while working source quotes stay outside the report.
+
+Create an external plan:
+
+```json
+{
+  "format": "autobericht-visit-plan/1",
+  "revision": 5,
+  "sourceSha256": "HASH_FROM_VISIT_JSON_SIDECAR",
+  "review": {"transcriptAgainstRecord": true, "proseAgainstEvidenceAndStyle": true},
+  "actions": [{"destinationIds": ["d1", "d7"], "value": "Final finding combining both supported aspects."}]
+}
+```
+
+One action can cover several evidence destinations only if their target is
+identical. Every active `apply`/`already_present` destination must occur exactly
+once. Missing tags, a forgotten secondary chapter, conflicting add/remove actions,
+stale input hashes and stale revisions fail. The two review flags attest to the
+assistant's actual completed checks; the script cannot certify semantic fidelity.
+
+Before publishing delivery, run `check` to generate the preview and inspect its
+diagnostics without creating the final folder. Fix wording in the plan, then rerun:
+
+```sh
+python3 SCRIPTS/visit_tool.py check /work/visit /work/plan.json
+python3 SCRIPTS/visit_tool.py finish /work/visit /work/plan.json
+python3 SCRIPTS/visit_tool.py verify /work/visit /work/plan.json /work/visit/delivery/project_sidecar_draft.json
+```
+
+`finish` writes a new `delivery/` folder atomically: the complete Sidecar, matching
+Markdown preview, saved plan and checks. It preserves customer answers, masters,
+paths/numbers, unrelated fields and untouched content. Draft text and newly added
+observation tags enable Include; changed rows remain Done=false unless explicit
+consultant validation is recorded. Chapter positives follow the same review rule.
+`verify` compares the entire delivered Sidecar against the reconciled result.
+When a checkout and Node are available, also run `verify_app.cjs --sidecar REPO
+SIDECAR` for actual application normalisation. This does not require a separate
+library upload and is distinct from an interactive local import/export test.
+
+Unfinished batches, missing inputs or unaccounted requested scope block delivery.
+Unresolved decisions also block by default. Use `--allow-unresolved` only to
+deliver an explicitly partial draft with those decisions disclosed separately;
+its `readyForReview` remains false. Never imply unread content was handled.
+
+After delivery, keep the working folder for a follow-up. A changed final delivery
+must go into a new visit copy, preserving the earlier version. The consultant
+receives the Sidecar and readable preview first, with only real questions stated
+briefly. They do not need to operate or read the internal JSON record.
+
+## What the checks establish
+
+The scripts check source duration/chunk coverage, segment dispositions, declared
+destinations and exact file changes. They cannot detect words omitted or misheard
+by the speech engine, nor prove that an extraction contains every meaning of a
+sentence. Source quotes constrain fabrication but do not replace the second pass.
+Check suspect recognition, negations, photo numbers and dialect passages against
+audio when playback/transcription tools permit; otherwise expose the uncertainty.
+Never report “nothing can be lost” or claim real speech testing from synthetic
+accounting tests. Photos are not inspected by this workflow.
 
 
 ---
@@ -944,23 +1205,43 @@ The consultant supplies permitted audio; the assistant should handle transcripti
 
 ## Capability and execution
 
-Use an existing audio transcription tool first. Otherwise inspect the actual code/shell runtime, Python, ffmpeg, package/model availability, permitted network access, disk, memory and execution limits. ChatGPT Work can expose code/shell execution, with separate network controls; availability is configuration-dependent. Do not assume an unrestricted workstation, GPU or installed speech model. [Work execution and network controls](https://learn.chatgpt.com/docs/enterprise/chatgpt-work-cloud-security)
+Use an existing audio transcription tool when it can return full timestamped output; retain that output and import it through the maintained helper below. Otherwise inspect the actual code/shell runtime, Python, ffmpeg, package/model availability, permitted network access, disk, memory and execution limits. ChatGPT Work can expose code/shell execution, with separate network controls; availability is configuration-dependent. Do not assume an unrestricted workstation, GPU or installed speech model. [Work execution and network controls](https://learn.chatgpt.com/docs/enterprise/chatgpt-work-cloud-security)
+
+Resolve `SCRIPTS` to `skill/source/scripts/` in the fetched repository or `scripts/` beside the extracted SKILL.md. Do not rebuild these helpers from scratch. First run:
+
+```sh
+python3 SCRIPTS/transcribe_audio.py --check
+```
 
 If the user has asked to process audio and task-environment installation is permitted, prepare an isolated environment, install a multilingual speech engine and download its model weights. Avoid system-wide installation or requesting administrator access for an optional route. Do not make the user run commands that the session can run itself. If the actual runtime blocks a dependency/download, report that specific limitation and choose an available alternative. Do not endlessly retry or call a separately billed API without authorization.
 
 Open-source Whisper is one executable option. It needs Python dependencies, ffmpeg and downloaded model weights; larger models require more resources. Installing it does not require an OpenAI API key. Use a multilingual model rather than a model ending in `.en`. Adapt this illustrative recipe to the actual environment and capacity; it is not an instruction to install software just because the skill was attached. [Official Whisper setup](https://github.com/openai/whisper)
 
 ```sh
-python3 -m venv .venv-transcription
-.venv-transcription/bin/python -m pip install openai-whisper
-.venv-transcription/bin/whisper visit.mp3 --model turbo --language German --task transcribe --output_format all --output_dir transcript
+python3 -m venv /work/transcription-runtime
+/work/transcription-runtime/bin/python -m pip install openai-whisper
+/work/transcription-runtime/bin/python SCRIPTS/transcribe_audio.py /inputs/visit.mp3 /work/transcription --model turbo --language German
 ```
 
-This is a Unix example; on Windows the environment executables are under `Scripts`. Check ffmpeg separately. For French speech use `--language French`. For mixed languages, avoid forcing the entire recording into one language; inspect natural segments and use an engine that handles the combination or transcribe segments with the correct hint. The command downloads weights if not cached. Test execution on a short excerpt before spending the runtime on the full recording; this does not require the consultant to re-record or pre-chunk anything. Then process the full original, splitting only if needed. Keep the raw transcript and structured segment timestamps.
+This is a Unix example; on Windows the environment executables are under `Scripts`. Choose an available Python version compatible with the current engine dependencies. Check ffmpeg/ffprobe separately and install them into the permitted task environment if needed. For French speech use `--language French`. For mixed speech use `--language auto` (the default); inspect language changes because engine auto-detection is not proof that every switch was recognised. One multilingual model covers these languages; separate French and German model downloads are not required. The command downloads weights if not cached. `turbo` is a starting choice, not a required resource size; use `--model` and `--device` for the available runtime. Record that choice.
+
+The helper processes short input whole and splits long input into 20-minute audio chunks with 5-second overlap by default. Adjust `--minutes` and `--overlap` to actual limits. It retains original recording offsets, raw recognition JSON and a saved job after every chunk. An interruption marks the chunk failed; rerun the **same command and output folder** to continue only unfinished chunks. Changing the source/model/language requires a different folder. Completed recognition is hash checked and the original audio is preserved. Generated chunks use relative paths, so the job folder can be moved for resumption with the same recording. Keep an available copy of the original recording too.
+
+Test a short representative excerpt when selecting an unfamiliar dialect/model/runtime; the assistant can extract it itself. Do not attach both the trial and the full recording as separate visit evidence. A successful runtime trial proves execution, not transcription accuracy.
+
+For an existing engine output in Whisper-style `segments` JSON:
+
+```sh
+python3 SCRIPTS/transcribe_audio.py /inputs/visit.mp3 /work/transcription --from-json /inputs/recognition.json
+```
+
+Each segment must contain `start`, `end` in seconds relative to that audio file and its full `text`. This route needs ffprobe for duration, but no Whisper installation/model download. A summary or a fabricated timestamp list is not acceptable. If the native tool uses another documented timestamped shape, adapt only its field names/units while retaining the original output and timings; do not replace the visit processor. If only plain text is supplied, preserve it and report that audio-range verification is unavailable; obtain timestamped output or use an explicitly limited text-drafting route rather than invent timing/hash evidence.
+
+The resulting `transcript.json` has format `autobericht-transcript/1`: `source` contains `file`, the audio `sha256` and `durationSeconds`; `chunks` contain unique `id`, original `start`/`end` and `status`; `segments` contain unique `id`, `chunkId`, original `start`/`end` and `text`. Optional recognition hints and timing-clipping flags remain available for review. Empty recognition is retained as an explicit review task when ingested, not certified silence. Attach this file using [structured-visit.md](structured-visit.md); leave raw engine outputs intact. Do not silently fix critical uncertain words in the raw transcript: record the resolved interpretation/correction in evidence or flag it for clarification.
 
 ## German, French and Swiss German
 
-German and French are listed Whisper languages. Swiss German is not a separate language option in that list; `German` is a starting hint, not a guarantee of dialect accuracy. Do not invent a `gsw` or `de-CH` option unless the chosen engine documents it. [Whisper language definitions](https://github.com/openai/whisper/blob/main/whisper/tokenizer.py)
+German and French are listed Whisper languages. Swiss German is not a separate language option in that list; `German` is a starting hint, not a guarantee of dialect accuracy. Our wrapper accepts `--language "Swiss German"`, `gsw` or `de-CH` as aliases and maps them explicitly to Whisper's `de`; it does not claim a separate dialect model. [Whisper language definitions](https://github.com/openai/whisper/blob/main/whisper/tokenizer.py)
 
 For Swiss German, aim to preserve meaning in a Standard German transcript before drafting in the requested report language. Do not require phonetic dialect spelling. Check a representative passage for negations, partial implementation, specialist SST terms, photo numbers and corrections. If recognition is poor, try an available stronger or dialect-suitable engine, or ask only about the uncertain passages; do not disguise guessed speech as a clean transcript. For a first dialect trial, report quality as untested until there is actual audio evidence. Chunking addresses size and runtime, not dialect recognition accuracy.
 
@@ -1200,7 +1481,7 @@ if __name__=='__main__':
 
 ````python
 #!/usr/bin/env python3
-"""Render included draft rows verbatim; emit review diagnostics outside the preview.
+"""Render included draft rows/chapter text; keep diagnostics outside the preview.
 
 No prose generation, style score, photo rendering, or app-export equivalence claim.
 """
@@ -1264,16 +1545,24 @@ def render(doc):
         raise ValueError('Unsupported/missing report locale; render with the author\'s headings explicitly')
     title, finding_label, recommendation_label = LABELS[language]
     parts = ['# ' + title, '']
-    report = {'rowsRendered': [], 'reviewCandidates': [], 'chapterTextNotRendered': [],
-              'validationLevel': 'Row preview and review candidates only; semantic/style review required',
+    report = {'rowsRendered': [], 'chapterTextRendered': [], 'reviewCandidates': [], 'chapterTextNotRendered': [],
+              'validationLevel': 'Draft text preview and review candidates only; semantic/style review required',
               'photosRendered': False, 'appExportTested': False}
     for chapter in project['chapters']:
         cid = str(chapter['id'])
         content = []
-        for field in ('positivesText', 'frontMatterText'):
+        for field in ('frontMatterText', 'positivesText'):
             text = chapter.get('meta', {}).get(field, '')
             if text:
-                report['chapterTextNotRendered'].append({'chapterId': cid, 'field': field})
+                included = (cid == '0' if field == 'frontMatterText'
+                            else chapter.get('meta', {}).get('positivesInclude') is True)
+                if included:
+                    if not isinstance(text, str):
+                        raise ValueError('Chapter text must be a string')
+                    content.extend([text, ''])
+                    report['chapterTextRendered'].append({'chapterId': cid, 'field': field})
+                else:
+                    report['chapterTextNotRendered'].append({'chapterId': cid, 'field': field})
                 report['reviewCandidates'].extend(review_candidates(str(text), cid, None, field))
         for row in ordered_rows(chapter):
             if row.get('kind') == 'section':
@@ -1343,6 +1632,8 @@ from pathlib import Path
 WS_FIELDS={'findingText','recommendationText','selectedLevel','includeFinding','includeRecommendation','done','priority'}
 DERIVED={'scoreTouched','autoScoreLevel','findingLibraryAction','libraryAction'}
 GROUPS=('report','observations','training')
+CHAPTER_FIELDS={'positivesText','positivesInclude','positivesDone','frontMatterText'}
+CHAPTER_DERIVED={'positivesLibraryAction','frontMatterLibraryAction'}
 
 def fail(message):raise ValueError(message)
 def unique_pairs(pairs):
@@ -1377,6 +1668,16 @@ def row_map(doc):
 def options(doc,group):
  opts=doc.get('photos',{}).get('photoTagOptions',{}).get(group,[])
  return {str(x.get('value','')) if isinstance(x,dict) else str(x) for x in opts}
+def chapter_map(doc):
+ row_map(doc)
+ return {str(c['id']):c for c in project(doc)['chapters']}
+def check_chapter(chapter):
+ meta=chapter.get('meta',{})
+ if not isinstance(meta,dict):fail('Chapter meta must be an object')
+ for key in ('positivesText','frontMatterText'):
+  if key in meta and not isinstance(meta[key],str):fail(key+' must be text')
+ for key in ('positivesInclude','positivesDone'):
+  if key in meta and type(meta[key]) is not bool:fail(key+' must be boolean')
 def check_ws(row):
  ws=row.get('workstate',{})
  if not isinstance(ws,dict):fail('workstate must be an object')
@@ -1407,6 +1708,20 @@ def validate(before,after):
   else:copyrow.pop('workstate',None)
   if copyrow!=old:fail('Row data outside workstate changed')
   changed.append({'chapterId':key[0],'rowId':key[1],'fields':sorted(deltas)})
+ chapter_changes=[]
+ oldchapters=chapter_map(before);newchapters=chapter_map(after);strippedchapters=chapter_map(stripped)
+ for cid,chapter in newchapters.items():
+  old=oldchapters[cid];om=old.get('meta',{});nm=chapter.get('meta',{})
+  if om==nm:continue
+  check_chapter(chapter)
+  deltas={k for k in set(om)|set(nm) if om.get(k)!=nm.get(k) or (k in om)!=(k in nm)}
+  if deltas-(CHAPTER_FIELDS|CHAPTER_DERIVED):fail('Unsupported chapter metadata change')
+  if 'frontMatterText' in deltas and cid!='0':fail('Front matter belongs to chapter 0')
+  for key in CHAPTER_DERIVED & deltas:
+   if nm[key]!='off':fail('Draft editor cannot queue chapter library actions')
+  if 'meta' in old:strippedchapters[cid]['meta']=copy.deepcopy(om)
+  else:strippedchapters[cid].pop('meta',None)
+  chapter_changes.append({'chapterId':cid,'fields':sorted(deltas)})
  oldphotos=before.get('photos',{}).get('photos',{})
  newphotos=after.get('photos',{}).get('photos',{})
  photo_changes=[]
@@ -1431,11 +1746,11 @@ def validate(before,after):
   if 'photos' not in before:fail('Photo branch absent; initialize through app first')
   stripped['photos']['photos']=copy.deepcopy(oldphotos)
  if stripped!=before:fail('Unrelated sidecar data changed')
- return {'valid':True,'rowChanges':changed,'photoChanges':photo_changes,'validationLevel':'JSON contract and preservation; not app/UI import'}
+ return {'valid':True,'rowChanges':changed,'chapterChanges':chapter_changes,'photoChanges':photo_changes,'validationLevel':'JSON contract and preservation; not app/UI import'}
 def apply(doc,plan,sha):
  if plan.get('format')!='autobericht-editor-patch/1':fail('Unknown patch format')
  if plan.get('sourceSha256')!=sha:fail('Source hash mismatch; regenerate against the latest sidecar')
- if set(plan)-{'format','sourceSha256','rows','photos'}:fail('Unsupported patch keys')
+ if set(plan)-{'format','sourceSha256','rows','photos','chapters'}:fail('Unsupported patch keys')
  out=copy.deepcopy(doc);rows=row_map(out);seen=set();explicit={}
  for edit in plan.get('rows',[]):
   if set(edit)!={'chapterId','rowId','changes'}:fail('Row edit keys must be chapterId,rowId,changes')
@@ -1458,6 +1773,21 @@ def apply(doc,plan,sha):
   ws.update(changes)
   if material and 'done' not in changes:ws['done']=False
   check_ws(row)
+ seenchapters=set();chapters=chapter_map(out)
+ for edit in plan.get('chapters',[]):
+  if set(edit)!={'chapterId','changes'}:fail('Chapter edit keys must be chapterId,changes')
+  cid=str(edit['chapterId']);changes=copy.deepcopy(edit['changes'])
+  if cid not in chapters or cid in seenchapters:fail('Duplicate or unknown chapter')
+  seenchapters.add(cid)
+  if not isinstance(changes,dict) or set(changes)-CHAPTER_FIELDS:fail('Unsupported chapter field')
+  if 'frontMatterText' in changes and cid!='0':fail('Front matter belongs to chapter 0')
+  meta=chapters[cid].setdefault('meta',{})
+  if 'positivesText' in changes:
+   if isinstance(changes['positivesText'],str) and changes['positivesText'].strip():changes.setdefault('positivesInclude',True)
+   changes['positivesLibraryAction']='off'
+  if any(key in changes and meta.get(key)!=changes[key] for key in ('positivesText','positivesInclude')):changes.setdefault('positivesDone',False)
+  if 'frontMatterText' in changes:changes['frontMatterLibraryAction']='off'
+  meta.update(changes);check_chapter(chapters[cid])
  seenphotos=set()
  for edit in plan.get('photos',[]):
   allowed={'path','notes'}|{g+s for g in GROUPS for s in ('Add','Remove')}
@@ -1704,16 +2034,596 @@ if __name__ == '__main__':
 
 ---
 
+## Embedded resource: scripts/test_visit_tool.py
+
+````python
+"""Synthetic visit accounting: many photos, all chapters, corrections and faults."""
+import copy
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import sidecar_tool as sc
+import visit_tool as vt
+import transcribe_audio as ta
+from test_helpers import fixture
+
+
+def target_row(chapter, field):
+    return dict(kind='row', chapterId=str(chapter), rowId=f'{chapter}.1', field=field)
+
+
+def destination(did, target, expected=None):
+    d = dict(id=did, target=target, status='apply')
+    if expected is not None:
+        d['expected'] = expected
+    return d
+
+
+def corpus(photo_count=250):
+    source = fixture()
+    base = copy.deepcopy(source['report']['project']['chapters'][0]['rows'][0])
+    for cid in ['0'] + [str(i) for i in range(2, 15)]:
+        row = copy.deepcopy(base); row['id'] = cid + '.1'
+        source['report']['project']['chapters'].append(dict(id=cid, rows=[row]))
+    photos = {f'photos/p{i:03d}.jpg': dict(photoNumber=i, notes='Existing note',
+               tags={'report': [], 'observations': [], 'training': ['Training']}) for i in range(1, photo_count+1)}
+    source['photos']['photos'] = photos
+    texts = [f'Photo {i}. Rayonnages, chapitre 1.1, Training. Le passage est encombré.' for i in range(1, photo_count+1)]
+    texts += [f'Chapitre {i}. Selon nos discussions, une partie est en place. Je recommande de compléter. Niveau deux.' for i in range(1, 15)]
+    texts += ['Les collaborateurs sont consultés. Un point positif à conserver au chapitre deux.',
+              'Contexte de la visite, introduction du rapport.',
+              'Les décisions sont centralisées, les collaborateurs participent peu. Cela concerne la direction et la participation.',
+              'Correction chapitre un : tout est en place. Retirer le constat précédent et conserver cette évaluation corrigée.']
+    transcript = dict(format='autobericht-transcript/1', source=dict(file='synthetic.mp3', sha256='a'*64, durationSeconds=len(texts)*4),
+                      chunks=[dict(id='c1', start=0, end=len(texts)*4, status='transcribed')],
+                      segments=[dict(id=f's{i+1}', chunkId='c1', start=i*4, end=(i+1)*4, text=s) for i, s in enumerate(texts)])
+    return source, transcript
+
+
+def create(root, photo_count=250, attach_inputs=True):
+    source, transcript = corpus(photo_count)
+    sc.write_new(root/'source.json', source); sc.write_new(root/'transcript.json', transcript)
+    (root/'style.md').write_text('Nous recommandons de… Conserver les nuances.', encoding='utf-8')
+    work = root/'visit'
+    vt.init(work)
+    vt.attach(work, [root/'transcript.json'], root/'source.json' if attach_inputs else None,
+              root/'style.md' if attach_inputs else None)
+    return work, source
+
+
+def fill(work, source):
+    doc, _, _ = vt.load(work)
+    corrections = []
+    first = True
+    for batch in doc['batches']:
+        current, segments, _ = vt.load(work)
+        patch = dict(format='autobericht-checkpoint/1', revision=current['revision'], batchId=batch['id'],
+                     coverage={}, items=[], updates=[], reviewed=True, contextAfter={'topic': 'continued visit'})
+        for sid in batch['segments']:
+            text = segments[sid]['text']; iid = 'i-' + sid
+            item = dict(id=iid, kind='observation', state='active', text=text,
+                        sources=[dict(segmentId=sid, quote=text)], photos=[], chapters=[], destinations=[])
+            if text.startswith('Photo '):
+                number = int(text.split('.')[0].split()[1]); path = f'photos/p{number:03d}.jpg'
+                item['photos'] = [path]; item['chapters'] = ['4.8']
+                for group, value in [('observations', 'Rayonnages'), ('report', '1.1'), ('training', 'Training')]:
+                    item['destinations'].append(destination(iid+'-'+group, dict(kind='photo_tag', path=path, group=group, value=value, operation='add')))
+                if first:
+                    for field in ('findingText', 'recommendationText'):
+                        item['destinations'].append(destination(iid+'-'+field,
+                             dict(kind='row', chapterId='4.8', rowId='4.8.1', field=field)))
+                    first = False
+            elif text.startswith('Chapitre '):
+                chapter = text.split('.')[0].split()[1]; item['chapters'] = [chapter]
+                for field in ('findingText', 'recommendationText', 'selectedLevel'):
+                    item['destinations'].append(destination(iid+'-'+field, target_row(chapter, field), 2 if field == 'selectedLevel' else None))
+                if chapter == '1':
+                    corrections.append(iid)
+            elif text.startswith('Les collaborateurs'):
+                item['kind'] = 'positive'; item['chapters'] = ['2']
+                item['destinations'] = [destination(iid+'-positive', dict(kind='chapter', chapterId='2', field='positivesText'))]
+            elif text.startswith('Contexte'):
+                item['kind'] = 'context'; item['chapters'] = ['0']
+                item['destinations'] = [destination(iid+'-front', dict(kind='chapter', chapterId='0', field='frontMatterText'))]
+            elif text.startswith('Les décisions'):
+                item['kind'] = 'interview'; item['chapters'] = ['2', '8']
+                item['destinations'] = [destination(iid+'-'+cid, target_row(cid, 'findingText')) for cid in ['2', '8']]
+            else:
+                item['kind'] = 'correction'; item['chapters'] = ['1']
+                item['destinations'] = [destination(iid+'-score', target_row('1', 'selectedLevel'), 4),
+                                        destination(iid+'-exclude', target_row('1', 'includeFinding'), False)]
+                patch['updates'] = [dict(id=old, state='superseded', reason='Later explicit correction', replacedBy=[iid]) for old in corrections]
+            patch['items'].append(item)
+            patch['coverage'][sid] = dict(status='captured', itemIds=[iid], reason='')
+        patch['scope'] = dict(photos=list(source['photos']['photos']), chapters=[str(i) for i in range(15)] + ['4.8'])
+        vt.checkpoint(work, patch)
+        revision = vt.load(work)[0]['revision']
+        vt.checkpoint(work, patch)
+        assert vt.load(work)[0]['revision'] == revision, 'A checkpoint retry changed the ledger'
+    return plan_for(work) if vt.load(work)[0]['sidecar'] else None
+
+
+def plan_for(work):
+    doc, _, _ = vt.load(work)
+    groups = {}
+    for item in doc['items']:
+        if item['state'] != 'active': continue
+        for d in item['destinations']:
+            if d['status'] not in ('apply', 'already_present'): continue
+            key = vt.canonical(d['target'])
+            action = groups.setdefault(key, {'destinationIds': [], 'value':
+                 d.get('expected', True if d['target']['kind'] == 'photo_tag' else
+                       'Texte de visite conservé, avec sa nuance et sa recommandation.')})
+            action['destinationIds'].append(d['id'])
+    return dict(format='autobericht-visit-plan/1', revision=doc['revision'], sourceSha256=doc['sidecar']['sha256'],
+                review=dict(transcriptAgainstRecord=True, proseAgainstEvidenceAndStyle=True), actions=list(groups.values()))
+
+
+class Visit(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def test_250_photos_all_chapters_cross_topic_correction_and_exact_output(self):
+        work, source = create(self.root)
+        original = copy.deepcopy(source); plan = fill(work, source)
+        checks = vt.finish(work, plan)
+        self.assertTrue(checks['readyForReview'])
+        result, _ = sc.read(work/'delivery/project_sidecar_draft.json')
+        for path, photo in result['photos']['photos'].items():
+            self.assertEqual(photo['tags'], {'report': ['1.1'], 'observations': ['Rayonnages'], 'training': ['Training']})
+            self.assertEqual(photo['photoNumber'], original['photos']['photos'][path]['photoNumber'])
+            self.assertEqual(photo['notes'], 'Existing note')
+        self.assertEqual(sc.row_map(result)[('1', '1.1')]['workstate']['selectedLevel'], 4)
+        self.assertFalse(sc.row_map(result)[('1', '1.1')]['workstate']['includeFinding'])
+        self.assertFalse(sc.row_map(result)[('2', '2.1')]['workstate']['done'])
+        self.assertTrue(sc.chapter_map(result)['2']['meta']['positivesInclude'])
+        self.assertFalse(sc.chapter_map(result)['2']['meta']['positivesDone'])
+        self.assertIn('chapterTextRendered', (work/'delivery/preview_checks.json').read_text())
+        self.assertEqual(source, original)
+        self.assertEqual(vt.finish(work, plan), checks)
+        self.assertTrue(vt.finish(work, plan, verify=work/'delivery/project_sidecar_draft.json')['readyForReview'])
+        result['photos']['photos']['photos/p250.jpg']['tags']['report'] = []
+        sc.write_new(self.root/'lost-tag.json', result)
+        with self.assertRaisesRegex(ValueError, 'differs'):
+            vt.finish(work, plan, verify=self.root/'lost-tag.json')
+
+    def test_missing_input_can_be_attached_after_capture(self):
+        work, source = create(self.root, 1, attach_inputs=False)
+        self.assertEqual(vt.status(work)['missingInputs'], ['project Sidecar', 'personal style guide'])
+        fill(work, source)
+        self.assertFalse(vt.status(work)['pendingSegments'])
+        vt.attach(work, sidecar=self.root/'source.json', style_guide=self.root/'style.md')
+        plan = plan_for(work)
+        self.assertTrue(vt.finish(work, plan)['readyForReview'])
+
+    def test_already_present_does_not_activate_or_unapprove_existing_prose(self):
+        source, transcript = corpus(0)
+        ws = sc.row_map(source)[('1', '1.1')]['workstate']
+        ws.update(includeFinding=False, done=True)
+        transcript['segments'] = [transcript['segments'][0]]
+        sc.write_new(self.root/'source.json', source); sc.write_new(self.root/'transcript.json', transcript)
+        (self.root/'style.md').write_text('Style')
+        work = self.root/'visit'; vt.init(work)
+        vt.attach(work, [self.root/'transcript.json'], self.root/'source.json', self.root/'style.md')
+        doc, segments, _ = vt.load(work); sid = next(iter(segments))
+        dest = destination('d', target_row('1', 'findingText'))
+        dest.update(status='already_present', reason='Keep the existing text and review choice')
+        item = dict(id='i', kind='instruction', state='active', text='Keep existing wording',
+                    sources=[dict(segmentId=sid, quote=segments[sid]['text'])], destinations=[dest])
+        vt.checkpoint(work, dict(format='autobericht-checkpoint/1', revision=doc['revision'], batchId='b0001',
+             coverage={sid: dict(status='captured', itemIds=['i'])}, items=[item], reviewed=True))
+        plan = plan_for(work); plan['actions'][0]['value'] = ws['findingText']
+        result, _ = vt.compile_plan(work, plan)
+        self.assertEqual(result, source)
+        plan['actions'][0]['value'] = 'Different'
+        with self.assertRaisesRegex(ValueError, 'already-present'):
+            vt.compile_plan(work, plan)
+
+    def test_batch_order_scope_gaps_and_correction_cycle_block_completion(self):
+        work, source = create(self.root, 65)
+        doc, _, _ = vt.load(work)
+        with self.assertRaisesRegex(ValueError, 'batches in order'):
+            vt.checkpoint(work, dict(format='autobericht-checkpoint/1', revision=doc['revision'], batchId='b0002'))
+        fill(work, source)
+        doc, _, _ = vt.load(work)
+        corrected = next(i for i in doc['items'] if i['state'] == 'superseded')
+        replacement = corrected['replacedBy'][0]
+        with self.assertRaisesRegex(ValueError, 'Correction cycle'):
+            vt.checkpoint(work, dict(format='autobericht-checkpoint/1', revision=doc['revision'], updates=[
+                dict(id=replacement, state='superseded', reason='Bad cycle', replacedBy=[corrected['id']])]))
+        photo_items = [i for i in doc['items'] if i.get('photos') == ['photos/p065.jpg']]
+        # Even an explicit omission needs a reason and must remain visible.
+        vt.checkpoint(work, dict(format='autobericht-checkpoint/1', revision=doc['revision'],
+            updates=[dict(id=i['id'], state='unresolved', reason='Unclear number') for i in photo_items]))
+        with self.assertRaisesRegex(ValueError, 'Unresolved evidence'):
+            vt.compile_plan(work, plan_for(work))
+        doc, _, _ = vt.load(work)
+        with self.assertRaisesRegex(ValueError, 'Unknown scope photo'):
+            vt.checkpoint(work, dict(format='autobericht-checkpoint/1', revision=doc['revision'],
+                scope={'photos': ['photos/missing.jpg']}))
+
+    def test_missing_second_tag_or_secondary_chapter_binding_fails(self):
+        work, source = create(self.root, 2); plan = fill(work, source)
+        for choose in [lambda a: 'report' in a['destinationIds'][0], lambda a: len(a['destinationIds']) > 1]:
+            broken = copy.deepcopy(plan); action = next(a for a in broken['actions'] if choose(a))
+            if len(action['destinationIds']) > 1: action['destinationIds'].pop()
+            else: broken['actions'].remove(action)
+            with self.assertRaisesRegex(ValueError, 'Unapplied destinations'):
+                vt.finish(work, broken)
+        self.assertFalse((work/'delivery').exists())
+
+    def test_cli_check_delivery_and_verification_work_from_another_directory(self):
+        work, source = create(self.root, 2); plan = fill(work, source)
+        plan_path = self.root/'edit plan.json'; sc.write_new(plan_path, plan)
+        helper = str(Path(__file__).with_name('visit_tool.py').resolve())
+        def cli(*args):
+            result = subprocess.run([sys.executable,helper,*map(str,args)],cwd=self.root,
+                                    capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+            return json.loads(result.stdout)
+        check = cli('check',work,plan_path)
+        self.assertTrue(check['checks']['readyForReview'])
+        self.assertIn('Texte de visite',check['preview'])
+        self.assertFalse((work/'delivery').exists())
+        cli('finish',work,plan_path)
+        output = work/'delivery/project_sidecar_draft.json'
+        self.assertTrue(cli('verify',work,plan_path,output)['readyForReview'])
+        self.assertEqual(cli('show',work,'--chapter','2')['revision'],plan['revision'])
+
+    def test_stale_checkpoint_plan_and_changed_inputs_are_rejected(self):
+        work, source = create(self.root, 1)
+        with self.assertRaisesRegex(ValueError, 'Stale checkpoint'):
+            vt.checkpoint(work, dict(format='autobericht-checkpoint/1', revision=0))
+        plan = fill(work, source); plan['revision'] -= 1
+        with self.assertRaisesRegex(ValueError, 'Stale'):
+            vt.finish(work, plan)
+        (work/'inputs/sidecar.json').write_text('{}')
+        with self.assertRaisesRegex(ValueError, 'input changed'):
+            vt.status(work)
+
+    def test_unfinished_ranges_transcript_quotes_and_unknown_photos_fail(self):
+        work, source = create(self.root, 1)
+        d, segments, _ = vt.load(work)
+        with self.assertRaisesRegex(ValueError, 'Unfinished'):
+            vt.finish(work, dict(format='autobericht-visit-plan/1', revision=d['revision'], sourceSha256=d['sidecar']['sha256']))
+        sid = next(iter(segments))
+        item = dict(id='x', kind='observation', state='active', text='Full evidence',
+                    sources=[dict(segmentId=sid, quote='Not in the transcript')], destinations=[], photos=[], chapters=[])
+        patch = dict(format='autobericht-checkpoint/1', revision=d['revision'], batchId='b0001',
+                     coverage={sid: dict(status='captured', itemIds=['x'])}, items=[item])
+        with self.assertRaisesRegex(ValueError, 'quote absent'):
+            vt.checkpoint(work, patch)
+        item['sources'][0]['quote'] = segments[sid]['text']; item['photos'] = ['photos/not-real.jpg']
+        with self.assertRaisesRegex(ValueError, 'Unknown item photo'):
+            vt.checkpoint(work, patch)
+        self.assertEqual(vt.load(work)[0]['revision'], d['revision'])
+
+    def test_unresolved_is_never_silently_complete_and_scope_cannot_disappear(self):
+        work, source = create(self.root, 1); plan = fill(work, source)
+        doc, _, _ = vt.load(work); item = next(i for i in doc['items'] if i['state'] == 'active')
+        vt.checkpoint(work, dict(format='autobericht-checkpoint/1', revision=doc['revision'],
+                     updates=[dict(id=item['id'], state='unresolved', reason='Unclear negation')]))
+        plan = plan_for(work)
+        with self.assertRaisesRegex(ValueError, 'Unresolved evidence'):
+            vt.finish(work, plan)
+        checks = vt.finish(work, plan, allow_unresolved=True)
+        self.assertFalse(checks['readyForReview']); self.assertIn(item['id'], checks['unresolved'])
+
+    def test_empty_recognition_requires_explicit_review(self):
+        source, transcript = corpus(0); transcript['segments'] = []
+        sc.write_new(self.root/'empty.json', transcript); work = self.root/'visit'; vt.init(work)
+        vt.attach(work, [self.root/'empty.json'])
+        self.assertEqual(len(vt.status(work)['pendingSegments']), 1)
+
+    @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'), 'ffmpeg unavailable')
+    def test_transcription_resume_preserves_completed_chunks_and_offsets(self):
+        audio = self.root/'audio.wav'
+        subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'sine=duration=4', str(audio)], check=True)
+        original = vt.digest(audio); calls = []
+        class InterruptedEngine:
+            def transcribe(self, file, **kwargs):
+                calls.append(file)
+                if len(calls) == 2: raise RuntimeError('interrupted')
+                return {'segments': [{'start': 0, 'end': .1, 'text': 'Photo une, deux catégories.'}]}
+        with self.assertRaisesRegex(RuntimeError, 'interrupted'):
+            ta.run(audio, self.root/'recognition', language='French', minutes=.03, overlap=.2, engine_factory=InterruptedEngine)
+        first = vt.digest(self.root/'recognition/c0001.raw.json')
+        class ResumeEngine:
+            def transcribe(self, file, **kwargs):
+                calls.append(file)
+                return {'segments': [{'start': 0, 'end': .1, 'text': 'Correction du chapitre.'}]}
+        ta.run(audio, self.root/'recognition', language='French', minutes=.03, overlap=.2, engine_factory=ResumeEngine)
+        self.assertEqual(len(calls), 4); self.assertEqual(vt.digest(audio), original)
+        self.assertEqual(vt.digest(self.root/'recognition/c0001.raw.json'), first)
+        transcript = json.loads((self.root/'recognition/transcript.json').read_text())
+        self.assertEqual(transcript['segments'][1]['start'], 1.6)
+        self.assertEqual(transcript['chunks'][-1]['end'], 4)
+        with self.assertRaisesRegex(ValueError, 'Resume inputs'):
+            ta.run(audio, self.root/'recognition', language='German', minutes=.03, overlap=.2)
+        # A native timestamped transcript can take the same route without ML.
+        sc.write_new(self.root/'native.json', {'segments':[{'start':0,'end':4,'text':'Une observation.'}]})
+        cli = subprocess.run([sys.executable,str(Path(__file__).with_name('transcribe_audio.py').resolve()),
+                str(audio),str(self.root/'imported'), '--from-json',str(self.root/'native.json')],
+                cwd=self.root,capture_output=True,text=True)
+        self.assertEqual(cli.returncode,0,cli.stderr)
+        imported=json.loads((self.root/'imported/transcript.json').read_text())
+        self.assertEqual(imported['segments'][0]['text'],'Une observation.')
+        self.assertEqual(imported['source']['sha256'],original)
+
+    def test_chapter_edits_preserve_other_metadata_and_review_state(self):
+        source, _ = corpus(1); chapter = sc.chapter_map(source)['2']
+        chapter['meta'] = dict(order=['2.1'], positivesText='Old', positivesInclude=False, positivesDone=True, customFuture='keep')
+        result = sc.apply(source, dict(format='autobericht-editor-patch/1', sourceSha256='test',
+                          chapters=[dict(chapterId='2', changes={'positivesText': 'New positive'})]), 'test')
+        self.assertEqual(sc.chapter_map(result)['2']['meta']['customFuture'], 'keep')
+        self.assertFalse(sc.chapter_map(result)['2']['meta']['positivesDone'])
+        self.assertTrue(sc.chapter_map(result)['2']['meta']['positivesInclude'])
+        self.assertTrue(sc.validate(source, result)['valid'])
+        toggled=sc.apply(source,dict(format='autobericht-editor-patch/1',sourceSha256='test',
+                         chapters=[dict(chapterId='2',changes={'positivesInclude':True})]),'test')
+        self.assertFalse(sc.chapter_map(toggled)['2']['meta']['positivesDone'])
+
+    @unittest.skipUnless(shutil.which('node') and (Path(__file__).resolve().parents[3]/'program/mini/shared/seeds.js').exists(),
+                         'Actual application checkout and Node required')
+    def test_actual_app_import_preserves_reconciled_rows_chapters_and_photos_in_three_locales(self):
+        repo = Path(__file__).resolve().parents[3]
+        for locale in ('de', 'fr', 'it'):
+            with self.subTest(locale=locale):
+                root = self.root/locale; root.mkdir()
+                source_path = root/'source.json'
+                setup = r'''
+const fs=require('node:fs');const path=require('node:path');
+const [repo,locale,out]=process.argv.slice(1);
+const {loadBrowserScripts}=require(path.join(repo,'program/tests/helpers.js'));
+const ctx=loadBrowserScripts(['mini/shared/dependencies.js','mini/shared/state.js','mini/shared/normalize.js','mini/shared/seeds.js']);
+const kb=JSON.parse(fs.readFileSync(path.join(repo,'program/data/seed/knowledge_base_'+locale+'.json'),'utf8'));
+const project=ctx.AutoBerichtSeeds.buildProjectFromKnowledgeBase(kb);
+ctx.AutoBerichtNormalize.normalizeProject(project);
+const doc={report:{project},photos:{photoTagOptions:kb.tags,photos:{'photos/p001.jpg':{photoNumber:1,notes:'Keep',tags:{observations:[],report:[],training:[]}}}},futureField:{preserve:true}};
+ctx.AutoBerichtNormalize.syncObservationChapterRows(project,doc);
+const standard=project.chapters.flatMap(c=>c.rows).find(r=>r.kind!=='section'&&r.type==='standard');
+standard.customer={...standard.customer,answer:1,comment:'Original self-assessment, synthetic'};
+ctx.AutoBerichtNormalize.normalizeProject(project);
+fs.writeFileSync(out,JSON.stringify(doc,null,2));
+'''
+                subprocess.run(['node','-e',setup,str(repo),locale,str(source_path)],check=True,capture_output=True,text=True)
+                source, _ = sc.read(source_path)
+                standard = next((key, row) for key,row in sc.row_map(source).items() if row.get('type')=='standard')
+                obs = next((key, row) for key,row in sc.row_map(source).items() if row.get('type')=='field_observation')
+                opt = next(o for o in source['photos']['photoTagOptions']['observations']
+                           if (o.get('value') if isinstance(o,dict) else o)==obs[1]['tag'])
+                tag = opt['value'] if isinstance(opt,dict) else opt
+                transcript = dict(format='autobericht-transcript/1',source=dict(file='synthetic.mp3',sha256='b'*64,durationSeconds=5),
+                    chunks=[dict(id='c1',start=0,end=5,status='transcribed')],segments=[dict(id='s1',chunkId='c1',start=0,end=5,text='Synthetic photo, chapter, positive and introduction evidence.')])
+                sc.write_new(root/'transcript.json',transcript);(root/'style.md').write_text('Synthetic style '+locale)
+                work=root/'visit';vt.init(work);vt.attach(work,[root/'transcript.json'],source_path,root/'style.md')
+                doc,segments,_=vt.load(work);sid=next(iter(segments));destinations=[]
+                for (cid,rid),row in (standard,obs):
+                    for field in ('findingText','recommendationText'):
+                        destinations.append(destination(f'{cid}/{rid}/{field}',dict(kind='row',chapterId=cid,rowId=rid,field=field)))
+                cid,rid=standard[0]
+                destinations += [destination('score',dict(kind='row',chapterId=cid,rowId=rid,field='selectedLevel'),3),
+                    destination('tag',dict(kind='photo_tag',path='photos/p001.jpg',group='observations',value=tag,operation='add')),
+                    destination('positive',dict(kind='chapter',chapterId=cid,field='positivesText')),
+                    destination('front',dict(kind='chapter',chapterId='0',field='frontMatterText'))]
+                item=dict(id='i1',kind='assessment',state='active',text=segments[sid]['text'],sources=[dict(segmentId=sid,quote=segments[sid]['text'])],destinations=destinations)
+                vt.checkpoint(work,dict(format='autobericht-checkpoint/1',revision=doc['revision'],batchId='b0001',
+                    coverage={sid:dict(status='captured',itemIds=['i1'])},items=[item],reviewed=True))
+                plan=plan_for(work);vt.finish(work,plan)
+                output=work/'delivery/project_sidecar_draft.json'
+                checker=Path(__file__).with_name('verify_app.cjs')
+                for check_path in (source_path,output):
+                    result=subprocess.run(['node',str(checker),'--sidecar',str(repo),str(check_path)],capture_output=True,text=True)
+                    self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+                    self.assertGreater(json.loads(result.stdout)['sidecarRowsChecked'],100)
+                self.assertEqual(sc.read(source_path)[0],source)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
+````
+
+
+---
+
+## Embedded resource: scripts/transcribe_audio.py
+
+````python
+#!/usr/bin/env python3
+"""Resume multilingual Whisper transcription and retain original audio timestamps.
+
+Use --check before setup. Whisper/ffmpeg are runtime dependencies, not vendored
+models. --from-json imports existing Whisper-style timestamped output without ML.
+"""
+import argparse
+import importlib.util
+import json
+import math
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+from visit_tool import atomic, digest, require, validate_transcript
+
+
+def capabilities():
+    return {'python': sys.executable, 'ffmpeg': shutil.which('ffmpeg'),
+            'ffprobe': shutil.which('ffprobe'), 'whisperInstalled': importlib.util.find_spec('whisper') is not None,
+            'languages': 'One multilingual model supports German/French; Swiss German needs an actual quality check',
+            'setup': 'If needed, install openai-whisper in an isolated environment; model weights download on first use'}
+
+
+def language_hint(value):
+    value = value.strip().lower()
+    aliases = {'auto': None, 'german': 'de', 'de': 'de', 'de-ch': 'de', 'swiss german': 'de',
+               'gsw': 'de', 'french': 'fr', 'fr': 'fr', 'fr-ch': 'fr',
+               'italian': 'it', 'it': 'it', 'it-ch': 'it'}
+    require(value in aliases, 'Use auto, German, French, Italian or Swiss German; auto for mixed speech')
+    return aliases[value]
+
+
+def probe(source):
+    result = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
+                             '-of', 'json', str(source)], capture_output=True, text=True, check=True)
+    duration = float(json.loads(result.stdout)['format']['duration'])
+    require(math.isfinite(duration) and duration > 0, 'Audio duration must be positive')
+    return duration
+
+
+def normalize_chunk(raw, chunk):
+    require(isinstance(raw.get('segments'), list), 'Transcription needs segments with timestamps; a summary is insufficient')
+    output = []
+    for index, segment in enumerate(raw['segments']):
+        start, end = float(segment['start']), float(segment['end'])
+        require(math.isfinite(start) and math.isfinite(end) and 0 <= start <= end, 'Invalid transcript timestamps')
+        require(isinstance(segment.get('text'), str), 'Transcript segment text missing')
+        output.append(dict(id=f'{chunk["id"]}:s{index+1:05d}', chunkId=chunk['id'],
+                           start=min(chunk['end'], chunk['start'] + start),
+                           end=min(chunk['end'], chunk['start'] + end), text=segment['text'],
+                           timingClipped=chunk['start'] + end > chunk['end'],
+                           recognitionHints={k: segment[k] for k in ('avg_logprob', 'no_speech_prob', 'compression_ratio') if k in segment}))
+    return output
+
+
+def run(source, output, model='turbo', language='auto', minutes=20, overlap=5, device=None,
+        from_json=None, engine_factory=None):
+    source = Path(source).resolve()
+    output = Path(output).resolve()
+    require(not any((p / '.git').exists() for p in [output, *output.parents]), 'Keep recordings/transcripts outside the repository checkout')
+    require(math.isfinite(minutes) and minutes > 0 and math.isfinite(overlap) and 0 <= overlap < minutes * 60, 'Invalid chunk length/overlap')
+    require(not model.endswith('.en'), 'Use a multilingual model for this workflow')
+    hint = language_hint(language)
+    sha = digest(source)
+    duration = probe(source)
+    config = dict(model=model if not from_json else 'provided-transcript', language=hint,
+                  chunkMinutes=minutes, overlapSeconds=overlap, device=device,
+                  providedJsonSha256=digest(from_json) if from_json else None)
+    state_path = output / 'transcription.json'
+    if state_path.exists():
+        state = json.loads(state_path.read_text(encoding='utf-8'))
+        require(state['source']['sha256'] == sha and state['config'] == config,
+                'Resume inputs/model/language changed; use another transcription output folder')
+    else:
+        require(not output.exists() or not any(output.iterdir()), 'Output folder contains unrelated files')
+        output.mkdir(parents=True, exist_ok=True)
+        state = dict(format='autobericht-transcription-job/1', source=dict(file=source.name, sha256=sha, durationSeconds=duration),
+                     config=config, chunks=[])
+        atomic(state_path, state)
+    if not state['chunks']:
+        if from_json or duration <= minutes * 60:
+            state['chunks'] = [dict(id='c0001', file=None, start=0, end=duration, status='pending')]
+        else:
+            chunk_dir = output / 'audio-chunks'
+            manifest_path = chunk_dir / 'audio_manifest.json'
+            manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else None
+            if not manifest or not manifest.get('complete'):
+                if chunk_dir.exists():
+                    shutil.rmtree(chunk_dir)  # Only generated chunks in this verified job directory.
+                subprocess.run([sys.executable, str(Path(__file__).with_name('audio_chunks.py')),
+                                str(source), str(chunk_dir), '--minutes', str(minutes), '--overlap', str(overlap)],
+                               check=True, stdout=subprocess.DEVNULL)
+                manifest = json.loads(manifest_path.read_text())
+            require(manifest['sourceSha256'] == sha, 'Audio chunk manifest belongs to another source')
+            state['chunks'] = [dict(id=f'c{i+1:04d}', file='audio-chunks/' + c['file'],
+                                    audioSha256=digest(chunk_dir / c['file']),
+                                    start=c['sourceStartSeconds'], end=c['sourceEndSeconds'], status='pending')
+                               for i, c in enumerate(manifest['chunks'])]
+        atomic(state_path, state)
+    engine = None
+    for chunk in state['chunks']:
+        raw_path = output / (chunk['id'] + '.raw.json')
+        if chunk['status'] == 'transcribed':
+            require(digest(raw_path) == chunk['rawSha256'], 'Saved recognition output changed')
+            continue
+        try:
+            audio_path = output / chunk['file'] if chunk['file'] else source
+            require(digest(audio_path) == chunk.get('audioSha256', sha), 'Audio chunk changed after preparation')
+            if from_json:
+                raw = json.loads(Path(from_json).read_text(encoding='utf-8-sig'))
+            else:
+                if engine is None:
+                    if engine_factory:
+                        engine = engine_factory()
+                    else:
+                        try:
+                            import whisper
+                        except ImportError as error:
+                            raise ValueError('Whisper is not installed. Run --check and follow the isolated runtime setup in transcription-runtime.md') from error
+                        engine = whisper.load_model(model, device=device)
+                raw = engine.transcribe(str(audio_path), language=hint, task='transcribe', verbose=False,
+                                        fp16=str(getattr(engine, 'device', 'cpu')).startswith('cuda'))
+            normalize_chunk(raw, chunk)
+            atomic(raw_path, raw)
+            chunk.update(status='transcribed', rawSha256=digest(raw_path))
+            chunk.pop('error', None)
+            atomic(state_path, state)
+            print(json.dumps({'chunk': chunk['id'], 'status': 'transcribed', 'endSeconds': chunk['end']}), file=sys.stderr)
+        except Exception as error:
+            chunk.update(status='failed', error=str(error))
+            atomic(state_path, state)
+            raise
+    transcript = dict(format='autobericht-transcript/1', source=state['source'],
+                      chunks=[{k: c[k] for k in ('id', 'start', 'end', 'status')} for c in state['chunks']], segments=[])
+    for chunk in state['chunks']:
+        raw_path = output / (chunk['id'] + '.raw.json')
+        require(digest(raw_path) == chunk['rawSha256'], 'Recognition output changed during processing')
+        transcript['segments'].extend(normalize_chunk(json.loads(raw_path.read_text(encoding='utf-8')), chunk))
+    validate_transcript(transcript)
+    require(digest(source) == sha, 'Source audio changed while transcribing')
+    atomic(output / 'transcript.json', transcript)
+    return {'transcript': str(output / 'transcript.json'), 'chunks': len(state['chunks']),
+            'segments': len(transcript['segments']), 'audioUnchanged': True,
+            'recognitionAccuracyVerified': False}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('source', nargs='?'); p.add_argument('output', nargs='?')
+    p.add_argument('--check', action='store_true'); p.add_argument('--model', default='turbo')
+    p.add_argument('--language', default='auto'); p.add_argument('--minutes', type=float, default=20)
+    p.add_argument('--overlap', type=float, default=5); p.add_argument('--device')
+    p.add_argument('--from-json', help='Import existing Whisper-style JSON with segments/start/end/text')
+    args = p.parse_args()
+    if args.check:
+        result = capabilities()
+    else:
+        require(args.source and args.output, 'Supply the recording and a private output folder')
+        result = run(args.source, args.output, args.model, args.language, args.minutes, args.overlap,
+                     args.device, args.from_json)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, OSError, KeyError, TypeError, subprocess.CalledProcessError) as error:
+        print('ERROR: ' + str(error), file=sys.stderr)
+        sys.exit(1)
+````
+
+
+---
+
 ## Embedded resource: scripts/verify_app.cjs
 
 ````javascript
 #!/usr/bin/env node
 // Optional validation against a supplied AutoBericht checkout. No network.
 const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');const assert=require('node:assert/strict');
-const [repo,libraryPath,sidecarPath]=process.argv.slice(2);
-if(!repo||!libraryPath){console.error('Usage: node verify_app.cjs REPO LIBRARY_JSON [SIDECAR_JSON]');process.exit(2);}
+const args=process.argv.slice(2);const sidecarOnly=args[0]==='--sidecar';
+const [repo,libraryPath,sidecarPath]=sidecarOnly?[args[1],null,args[2]]:args;
+if(!repo||!(libraryPath||sidecarPath)){console.error('Usage: node verify_app.cjs REPO LIBRARY_JSON [SIDECAR_JSON]\n   or: node verify_app.cjs --sidecar REPO SIDECAR_JSON');process.exit(2);}
 const hooks={};const ctx={console,structuredClone,TextEncoder,TextDecoder,URL,setTimeout,clearTimeout,__AUTO_BERICHT_TEST__:hooks,document:{getElementById(){return null;},addEventListener(){},visibilityState:'visible'},addEventListener(){},AutoReportDebug:{logLine(){}},AutoBerichtI18n:{t:(k,f)=>f||k,tf:(k,f)=>f||k,setLocale(){},resolveSpellcheckLang:l=>l||'fr-CH'},AutoBerichtFsHandle:{saveHandle:async()=>{},loadHandle:async()=>null,requestHandlePermission:async()=>false}};ctx.window=ctx;ctx.globalThis=ctx;vm.createContext(ctx);
 for(const file of ['dependencies.js','state.js','normalize.js','seeds.js','report-rows.js']){const p=path.join(repo,'program/mini/shared',file);vm.runInContext(fs.readFileSync(p,'utf8'),ctx,{filename:p});}
+const missingRecommendations=[];
+if(libraryPath){
 const makerPath=path.join(repo,'program/mini/librarymaker.js');vm.runInContext(fs.readFileSync(makerPath,'utf8'),ctx,{filename:makerPath});
 const library=JSON.parse(fs.readFileSync(libraryPath,'utf8'));ctx.AutoBerichtSeeds.validateKnowledgeBase(library);
 const maker=hooks.librarymaker?.normalizeKnowledgeBaseForMaker;assert.equal(typeof maker,'function','LibraryMaker validation hook unavailable in this revision');
@@ -1723,18 +2633,569 @@ const project=ctx.AutoBerichtSeeds.buildProjectFromKnowledgeBase(library);const 
 // The importer addresses standard entries by collapsedId/groupId, not every raw
 // questionnaire sub-item ID. A schema-valid library can therefore lose text at
 // project creation. Report coverage separately and fail rather than hiding loss.
-const missingRecommendations=[];
 for(const item of [...(library.library.entries||[]),...(library.library.observations||[])]){if(item.recommendation&&!text.includes(JSON.stringify(item.recommendation).slice(1,-1)))missingRecommendations.push(item.id||item.value);}
+}
 let checked=0;
 if(sidecarPath){
  const sidecar=JSON.parse(fs.readFileSync(sidecarPath,'utf8'));assert(sidecar.report?.project?.chapters,'Expected nested sidecar');
  const copy=JSON.parse(JSON.stringify(sidecar));ctx.AutoBerichtNormalize.normalizeProject(copy.report.project);ctx.AutoBerichtNormalize.syncObservationChapterRows(copy.report.project,copy);
- for(const c of sidecar.report.project.chapters){for(const row of c.rows||[]){if(row.kind==='section')continue;const actual=copy.report.project.chapters.find(x=>String(x.id)===String(c.id))?.rows.find(x=>x.kind!=='section'&&x.id===row.id);assert(actual,`Row lost after normalisation: ${row.id}`);assert.deepEqual(actual.customer,row.customer);
+ for(const c of sidecar.report.project.chapters){
+ const chapter=copy.report.project.chapters.find(x=>String(x.id)===String(c.id));assert(chapter,`Chapter lost: ${c.id}`);
+ for(const key of ['positivesText','positivesInclude','positivesDone','frontMatterText']){if(Object.hasOwn(c.meta||{},key))assert.equal(chapter.meta[key],c.meta[key],`Changed chapter ${c.id}/${key}`);}
+ for(const row of c.rows||[]){if(row.kind==='section')continue;const actual=chapter.rows.find(x=>x.kind!=='section'&&x.id===row.id);assert(actual,`Row lost after normalisation: ${row.id}`);assert.deepEqual(actual.customer,row.customer);
   for(const key of ['findingText','recommendationText','selectedLevel','includeFinding','includeRecommendation','done']){if(Object.hasOwn(row.workstate||{},key))assert.equal(actual.workstate[key],row.workstate[key],`Changed ${row.id}/${key}`);}
   if(row.type==='field_observation'||row.type==='summary')assert.equal(ctx.AutoBerichtState.calculateScore(actual),null);checked++;
  }}
  assert.deepEqual(copy.photos,sidecar.photos);
 }
-console.log(JSON.stringify({librarySchema:'passed',libraryMaker:'passed',projectImport:'passed',recommendationCoverage:missingRecommendations.length?'failed':'passed',missingRecommendations,sidecarRowsChecked:checked,interactiveImportTested:false},null,2));
+console.log(JSON.stringify({librarySchema:libraryPath?'passed':'not requested',libraryMaker:libraryPath?'passed':'not requested',projectImport:libraryPath?'passed':'not requested',recommendationCoverage:libraryPath?(missingRecommendations.length?'failed':'passed'):'not requested',missingRecommendations,sidecarRowsChecked:checked,interactiveImportTested:false},null,2));
 if(missingRecommendations.length)process.exitCode=1;
+````
+
+
+---
+
+## Embedded resource: scripts/visit_tool.py
+
+````python
+#!/usr/bin/env python3
+"""Checkpoint transcript evidence and reconcile every declared destination to a Sidecar.
+
+Standard library only. The assistant extracts/interprets speech and writes prose;
+this tool checks accounting, identities and exact application, not semantic truth.
+"""
+import argparse
+import copy
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+
+import sidecar_tool as sc
+import report_preview
+
+FORMAT = 'autobericht-visit/1'
+KINDS = {'observation', 'interview', 'assessment', 'recommendation', 'positive',
+         'correction', 'instruction', 'question', 'context', 'system_feedback'}
+STATES = {'active', 'excluded', 'superseded', 'unresolved'}
+DEST_STATES = {'pending', 'apply', 'already_present', 'excluded', 'unresolved'}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def digest(path):
+    h = hashlib.sha256()
+    with Path(path).open('rb') as source:
+        for block in iter(lambda: source.read(1024 * 1024), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def canonical(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+
+
+def atomic(path, value):
+    path = Path(path)
+    fd, name = tempfile.mkstemp(prefix=path.name + '.', dir=path.parent)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as out:
+            json.dump(value, out, ensure_ascii=False, indent=2)
+            out.write('\n')
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(name, path)
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)
+
+
+def validate_transcript(doc):
+    require(doc.get('format') == 'autobericht-transcript/1', 'Expected autobericht-transcript/1')
+    source = doc['source']
+    duration = source['durationSeconds']
+    require(isinstance(duration, (int, float)) and math.isfinite(duration) and duration > 0,
+            'Transcript needs a positive source duration')
+    require(len(source['sha256']) == 64, 'Transcript needs its audio SHA-256')
+    chunks = {}
+    end = 0
+    for chunk in doc['chunks']:
+        require(chunk['id'] not in chunks, 'Duplicate transcript chunk ID')
+        require(0 <= chunk['start'] < chunk['end'] <= duration + .1, 'Invalid chunk interval')
+        require(chunk['start'] <= end + .1, 'Uncovered audio interval before ' + chunk['id'])
+        require(chunk['status'] in ('transcribed', 'pending', 'failed'), 'Invalid chunk status')
+        chunks[chunk['id']] = chunk
+        end = max(end, chunk['end'])
+    require(end >= duration - .1, 'Transcript chunk inventory does not reach the end of the audio')
+    segments = set()
+    for segment in doc['segments']:
+        require(segment['id'] not in segments, 'Duplicate transcript segment ID')
+        segments.add(segment['id'])
+        chunk = chunks[segment['chunkId']]
+        require(chunk['status'] == 'transcribed', 'Segments in an untranscribed chunk')
+        require(chunk['start'] - .1 <= segment['start'] <= segment['end'] <= chunk['end'] + .1,
+                'Segment outside its source chunk')
+        require(isinstance(segment['text'], str), 'Segment text must be a string')
+    return doc
+
+
+def save(work, doc, previous):
+    current, _ = sc.read(work / 'visit.json')
+    require(current['revision'] == previous, 'Stale checkpoint; reload visit.json')
+    history = work / 'history'
+    history.mkdir(exist_ok=True)
+    snapshot = history / f'{previous:06d}.json'
+    if snapshot.exists():
+        require(sc.read(snapshot)[0] == current, 'History does not match current revision')
+    else:
+        sc.write_new(snapshot, current)
+    doc['revision'] = previous + 1
+    atomic(work / 'visit.json', doc)
+
+
+def load(work):
+    work = Path(work)
+    doc, _ = sc.read(work / 'visit.json')
+    require(doc.get('format') == FORMAT, 'Unknown visit workspace format')
+    segments = {}
+    chunks = []
+    for entry in doc['transcripts']:
+        path = work / entry['file']
+        require(digest(path) == entry['sha256'], 'Transcript changed after ingestion: ' + entry['file'])
+        transcript = validate_transcript(sc.read(path)[0])
+        for chunk in transcript['chunks']:
+            chunks.append(dict(chunk, id=entry['id'] + ':' + chunk['id']))
+            values = [s for s in transcript['segments'] if s['chunkId'] == chunk['id']]
+            # Empty recognition is an explicit review item, never invisible coverage.
+            if not values:
+                values = [dict(id='empty-' + chunk['id'], chunkId=chunk['id'],
+                               start=chunk['start'], end=chunk['end'], text='')]
+            for segment in values:
+                sid = entry['id'] + ':' + segment['id']
+                segments[sid] = dict(segment, id=sid, recording=transcript['source']['file'],
+                                     sourceSha256=transcript['source']['sha256'])
+    for entry in (doc.get('sidecar'), doc.get('styleGuide')):
+        if entry:
+            require(digest(work / entry['file']) == entry['sha256'], 'An attached input changed; reconcile a new visit copy')
+    return doc, segments, chunks
+
+
+def init(work):
+    work = Path(work).resolve()
+    require(not any((p / '.git').exists() for p in [work, *work.parents]),
+            'Keep private visit work outside the repository checkout')
+    work.mkdir(parents=True, exist_ok=False)
+    sc.write_new(work / 'visit.json', dict(format=FORMAT, revision=0, transcripts=[],
+                 sidecar=None, styleGuide=None, batches=[], coverage={}, items=[],
+                 scope={'photos': [], 'chapters': []}, receipts=[]))
+
+
+def attach(work, transcript_paths=(), sidecar=None, style_guide=None):
+    work = Path(work)
+    doc, _, _ = load(work)
+    previous = doc['revision']
+    (work / 'inputs').mkdir(exist_ok=True)
+    for key, path, filename in [('sidecar', sidecar, 'sidecar.json'),
+                                 ('styleGuide', style_guide, 'style-guide' + (Path(style_guide).suffix if style_guide else ''))]:
+        if not path:
+            continue
+        sha = digest(path)
+        if doc[key]:
+            require(doc[key]['sha256'] == sha, key + ' already attached; do not overwrite a different input')
+            continue
+        if key == 'sidecar':
+            sc.row_map(sc.read(path)[0])
+        target = work / 'inputs' / filename
+        shutil.copyfile(path, target)
+        doc[key] = {'file': target.relative_to(work).as_posix(), 'sha256': sha}
+    for path in transcript_paths:
+        sha = digest(path)
+        if any(t['sha256'] == sha for t in doc['transcripts']):
+            continue
+        transcript = validate_transcript(sc.read(path)[0])
+        require(all(c['status'] == 'transcribed' for c in transcript['chunks']),
+                'Finish/resume transcription before attaching it to the visit')
+        require(not any(t['sourceSha256'] == transcript['source']['sha256'] for t in doc['transcripts']),
+                'The same recording is already attached with another transcript')
+        tid = f't{len(doc["transcripts"]) + 1:03d}'
+        target = work / 'inputs' / (tid + '.json')
+        shutil.copyfile(path, target)
+        doc['transcripts'].append(dict(id=tid, file=target.relative_to(work).as_posix(),
+                                       sha256=sha, sourceSha256=transcript['source']['sha256']))
+        batch = []
+        words = 0
+        for chunk in transcript['chunks']:
+            values = [s for s in transcript['segments'] if s['chunkId'] == chunk['id']]
+            if not values:
+                values = [dict(id='empty-' + chunk['id'], text='')]
+            for segment in values:
+                sid = tid + ':' + segment['id']
+                doc['coverage'][sid] = {'status': 'pending', 'itemIds': [], 'reason': ''}
+                batch.append(sid)
+                words += len(segment['text'].split())
+                if words >= 1400 or len(batch) >= 60:
+                    doc['batches'].append(dict(id=f'b{len(doc["batches"])+1:04d}', segments=batch,
+                                               reviewed=False, contextAfter={}))
+                    batch, words = [], 0
+        if batch:
+            doc['batches'].append(dict(id=f'b{len(doc["batches"])+1:04d}', segments=batch,
+                                       reviewed=False, contextAfter={}))
+    if canonical(doc) != canonical(load(work)[0]):
+        save(work, doc, previous)
+    return status(work)
+
+
+def inspect_target(target, source=None):
+    kind = target.get('kind')
+    keys = {'row': {'kind', 'chapterId', 'rowId', 'field'},
+            'chapter': {'kind', 'chapterId', 'field'},
+            'photo_tag': {'kind', 'path', 'group', 'value', 'operation'},
+            'photo_notes': {'kind', 'path'}}
+    require(kind in keys and set(target) == keys[kind], 'Invalid destination target: ' + str(target))
+    if kind == 'row':
+        require(target['field'] in sc.WS_FIELDS, 'Unknown row destination field')
+        if source:
+            require((target['chapterId'], target['rowId']) in sc.row_map(source), 'Unknown destination row')
+    elif kind == 'chapter':
+        require(target['field'] in sc.CHAPTER_FIELDS, 'Unknown chapter destination field')
+        require(target['field'] != 'frontMatterText' or target['chapterId'] == '0', 'Front matter belongs to chapter 0')
+        if source:
+            require(target['chapterId'] in sc.chapter_map(source), 'Unknown destination chapter')
+    else:
+        if source:
+            require(target['path'] in source.get('photos', {}).get('photos', {}), 'Unknown photo path: ' + target['path'])
+        if kind == 'photo_tag':
+            require(target['group'] in sc.GROUPS and target['operation'] in ('add', 'remove'), 'Invalid tag assignment')
+            if source:
+                old = source['photos']['photos'][target['path']].get('tags', {}).get(target['group'], [])
+                require(target['value'] in sc.options(source, target['group']) or
+                        (target['operation'] == 'remove' and target['value'] in old), 'Unknown photo tag')
+
+
+def validate_items(doc, segments, source=None):
+    if source:
+        require(set(doc['scope']['photos']) <= set(source.get('photos', {}).get('photos', {})), 'Unknown scope photo')
+        require(set(doc['scope']['chapters']) <= set(sc.chapter_map(source)), 'Unknown scope chapter')
+    items = {}
+    destinations = {}
+    for item in doc['items']:
+        require(isinstance(item.get('id'), str) and item['id'] and item['id'] not in items, 'Missing/duplicate item ID')
+        items[item['id']] = item
+        require(item.get('kind') in KINDS and item.get('state') in STATES, 'Unknown item kind/state')
+        require(isinstance(item.get('text'), str) and item['text'].strip(), 'Item needs its full meaning')
+        require(item.get('sources'), 'Item needs transcript evidence')
+        for ref in item['sources']:
+            require(ref['segmentId'] in segments, 'Unknown evidence segment')
+            require(isinstance(ref.get('quote'), str) and ref['quote'].strip() and
+                    ref['quote'] in segments[ref['segmentId']]['text'], 'Evidence quote absent from transcript')
+        for key in ('photos', 'chapters'):
+            require(isinstance(item.get(key, []), list), key + ' must be a list')
+        if source:
+            require(set(item.get('photos', [])) <= set(source.get('photos', {}).get('photos', {})), 'Unknown item photo')
+            require(set(item.get('chapters', [])) <= set(sc.chapter_map(source)), 'Unknown item chapter')
+        if item['state'] != 'active':
+            require(item.get('reason'), 'Excluded, superseded or unresolved item needs a reason')
+        for dest in item.get('destinations', []):
+            did = dest.get('id')
+            require(isinstance(did, str) and did and did not in destinations, 'Missing/duplicate destination ID')
+            require(dest.get('status') in DEST_STATES, 'Invalid destination status')
+            inspect_target(dest['target'], source)
+            if dest['status'] in ('excluded', 'unresolved', 'already_present'):
+                require(dest.get('reason'), 'Destination needs a reason')
+            target = dest['target']
+            if target['kind'] in ('row', 'chapter') and not target['field'].endswith('Text'):
+                require('expected' in dest, 'Record the intended assessment/flag value in the ledger')
+            destinations[did] = (item, dest)
+    for item in items.values():
+        if item['state'] == 'superseded':
+            require(item.get('replacedBy') and all(i in items and i != item['id'] for i in item['replacedBy']),
+                    'Correction must identify its replacement items')
+    def walk(iid, trail):
+        require(iid not in trail, 'Correction cycle')
+        for other in items[iid].get('replacedBy', []) if items[iid]['state'] == 'superseded' else []:
+            walk(other, trail | {iid})
+    for iid in items:
+        walk(iid, set())
+    require(set(doc['coverage']) == set(segments), 'Transcript coverage inventory changed')
+    for sid, record in doc['coverage'].items():
+        require(record['status'] in ('pending', 'captured', 'context', 'duplicate', 'unresolved'), 'Invalid coverage status')
+        if record['status'] == 'captured':
+            require(record.get('itemIds'), 'Captured segment needs item IDs')
+            for iid in record['itemIds']:
+                require(iid in items and any(r['segmentId'] == sid for r in items[iid]['sources']), 'Broken segment-to-item link')
+        elif record['status'] != 'pending':
+            require(record.get('reason'), 'Unmapped segment needs a reason')
+            require(not record.get('itemIds'), 'Only captured coverage links to items')
+            if record['status'] == 'duplicate':
+                other = record.get('duplicateOf')
+                require(other in segments and other != sid and doc['coverage'][other]['status'] in ('captured', 'context'),
+                        'Overlap duplicate needs a handled original segment')
+    for item in items.values():
+        for ref in item['sources']:
+            require(item['id'] in doc['coverage'][ref['segmentId']].get('itemIds', []), 'Evidence item missing from segment coverage')
+    return items, destinations
+
+
+def checkpoint(work, patch):
+    work = Path(work)
+    doc, segments, _ = load(work)
+    require(patch.get('format') == 'autobericht-checkpoint/1', 'Unknown checkpoint format')
+    require(set(patch) <= {'format', 'revision', 'batchId', 'coverage', 'items', 'updates',
+                           'reviewed', 'contextAfter', 'scope'}, 'Unknown checkpoint fields')
+    receipt = hashlib.sha256(canonical(patch).encode()).hexdigest()
+    if receipt in doc['receipts']:
+        return status(work)  # An exact retry never duplicates facts/tags/corrections.
+    require(patch['revision'] == doc['revision'], 'Stale checkpoint; reload the current revision')
+    previous = doc['revision']
+    batch = next((b for b in doc['batches'] if b['id'] == patch.get('batchId')), None)
+    if patch.get('batchId'):
+        require(batch is not None, 'Unknown batch')
+        index = doc['batches'].index(batch)
+        require(all(b['reviewed'] for b in doc['batches'][:index]), 'Process batches in order; retain context at boundaries')
+    require(not patch.get('coverage') or batch is not None, 'Coverage updates need a batch ID')
+    for sid, record in patch.get('coverage', {}).items():
+        require(sid in batch['segments'], 'Coverage outside the selected batch')
+        doc['coverage'][sid] = record
+    olditems = {i['id']: i for i in doc['items']}
+    for item in patch.get('items', []):
+        require(item['id'] not in olditems, 'Use an update or correction for an existing item')
+        saved = copy.deepcopy(item)
+        doc['items'].append(saved)
+        olditems[item['id']] = saved
+    for update in patch.get('updates', []):
+        require(set(update) <= {'id', 'state', 'reason', 'replacedBy', 'destinations'}, 'Evidence text/identity is immutable; append a correction')
+        require(update['id'] in olditems, 'Unknown item update')
+        item = olditems[update['id']]
+        if 'destinations' in update:
+            byid = {d['id']: d for d in item.get('destinations', [])}
+            for dest in update['destinations']:
+                if dest['id'] in byid:
+                    old = byid[dest['id']]
+                    require(old['target'] == dest['target'] and old.get('expected') == dest.get('expected'),
+                            'Destination meaning changed; supersede the evidence item explicitly')
+                byid[dest['id']] = dest
+            item['destinations'] = list(byid.values())
+        item.update({k: copy.deepcopy(v) for k, v in update.items() if k not in ('id', 'destinations')})
+    if batch:
+        batch['reviewed'] = patch.get('reviewed', False) is True
+        batch['contextAfter'] = patch.get('contextAfter', batch['contextAfter'])
+        require(isinstance(batch['contextAfter'], dict), 'Context must be an object')
+        if batch['reviewed']:
+            require(all(doc['coverage'][s]['status'] != 'pending' for s in batch['segments']), 'Batch still has unprocessed segments')
+    for key, values in patch.get('scope', {}).items():
+        require(key in ('photos', 'chapters') and isinstance(values, list), 'Invalid scope')
+        doc['scope'][key] = list(dict.fromkeys(doc['scope'][key] + values))
+    source = sc.read(work / doc['sidecar']['file'])[0] if doc['sidecar'] else None
+    validate_items(doc, segments, source)
+    doc['receipts'].append(receipt)
+    save(work, doc, previous)
+    return status(work)
+
+
+def status(work):
+    doc, segments, chunks = load(work)
+    items = doc['items']
+    pending = [s for s, c in doc['coverage'].items() if c['status'] == 'pending']
+    unresolved = [s for s, c in doc['coverage'].items() if c['status'] == 'unresolved']
+    missing = [name for name, present in [('recordings/transcripts', doc['transcripts']),
+               ('project Sidecar', doc['sidecar']), ('personal style guide', doc['styleGuide'])] if not present]
+    photos = {p for i in items for p in i.get('photos', [])}
+    chapters = {p for i in items for p in i.get('chapters', [])}
+    for item in items:
+        for dest in item.get('destinations', []):
+            target = dest['target']
+            if 'path' in target:
+                photos.add(target['path'])
+            if 'chapterId' in target:
+                chapters.add(target['chapterId'])
+    return dict(revision=doc['revision'], missingInputs=missing, segments=len(segments),
+                batches=len(doc['batches']), nextBatch=next((b['id'] for b in doc['batches'] if not b['reviewed']), None),
+                pendingSegments=pending, unresolvedSegments=unresolved,
+                unresolvedItems=[i['id'] for i in items if i['state'] == 'unresolved'],
+                activeItemsWithoutDestinations=[i['id'] for i in items if i['state'] == 'active' and not i.get('destinations')],
+                pendingDestinations=[d['id'] for i in items if i['state'] == 'active'
+                                     for d in i.get('destinations', []) if d['status'] == 'pending'],
+                unresolvedDestinations=[d['id'] for i in items if i['state'] == 'active'
+                                        for d in i.get('destinations', []) if d['status'] == 'unresolved'],
+                failedRanges=[c['id'] for c in chunks if c['status'] != 'transcribed'],
+                evidenceItems=len(items), photosAddressed=sorted(photos), chaptersAddressed=sorted(chapters),
+                expectedPhotosNotAddressed=sorted(set(doc['scope']['photos']) - photos),
+                expectedChaptersNotAddressed=sorted(set(doc['scope']['chapters']) - chapters))
+
+
+def compile_plan(work, plan, allow_unresolved=False):
+    work = Path(work)
+    doc, segments, _ = load(work)
+    progress = status(work)
+    require(not progress['missingInputs'], 'Missing inputs: ' + ', '.join(progress['missingInputs']))
+    require(plan.get('format') == 'autobericht-visit-plan/1' and plan.get('revision') == doc['revision'], 'Stale/unknown visit plan')
+    require(plan.get('sourceSha256') == doc['sidecar']['sha256'], 'Plan targets a different Sidecar')
+    require(not progress['pendingSegments'] and not progress['nextBatch'] and not progress['failedRanges'], 'Unfinished transcript coverage')
+    require(not progress['expectedPhotosNotAddressed'] and not progress['expectedChaptersNotAddressed'], 'Requested photos/chapters are not all accounted for')
+    require(plan.get('review', {}).get('transcriptAgainstRecord') is True and
+            plan.get('review', {}).get('proseAgainstEvidenceAndStyle') is True,
+            'Perform and record the transcript/record and prose/evidence/style reviews')
+    source, sha = sc.read(work / doc['sidecar']['file'])
+    items, destinations = validate_items(doc, segments, source)
+    unresolved = list(progress['unresolvedSegments'])
+    required = {}
+    for item in items.values():
+        if item['state'] == 'unresolved':
+            unresolved.append(item['id'])
+        if item['state'] != 'active':
+            continue
+        require(item.get('destinations'), 'Active item has no disposition/destination: ' + item['id'])
+        for dest in item['destinations']:
+            require(dest['status'] != 'pending', 'Unfinished destination: ' + dest['id'])
+            if dest['status'] == 'unresolved':
+                unresolved.append(dest['id'])
+            if dest['status'] in ('apply', 'already_present'):
+                required[dest['id']] = dest
+    require(allow_unresolved or not unresolved, 'Unresolved evidence: ' + ', '.join(unresolved) + '; --allow-unresolved delivers a clearly partial draft')
+    patch = dict(format='autobericht-editor-patch/1', sourceSha256=sha, rows=[], chapters=[], photos=[])
+    rows, chapters, photos, used, addresses = {}, {}, {}, set(), set()
+    for action in plan['actions']:
+        ids = action['destinationIds']
+        require(ids and len(ids) == len(set(ids)) and not set(ids) & used, 'Missing/duplicate action destinations')
+        require(set(ids) <= set(required), 'Action refers to unresolved/excluded/superseded/unknown destination')
+        target = required[ids[0]]['target']
+        require(all(required[d]['target'] == target for d in ids), 'One action must have exactly one target')
+        address = canonical({k: v for k, v in target.items() if k != 'operation'})
+        require(address not in addresses, 'Conflicting/duplicate actions for the same target')
+        addresses.add(address)
+        value = action['value']
+        for did in ids:
+            if 'expected' in required[did]:
+                require(type(value) is type(required[did]['expected']) and value == required[did]['expected'], 'Assessment/flag differs from the recorded intention')
+        used.update(ids)
+        kind = target['kind']
+        # Validate no-op decisions before compiling; reapplying unchanged prose
+        # would otherwise switch Include on or reset review/library flags.
+        if any(required[d]['status'] == 'already_present' for d in ids):
+            if kind == 'row':
+                actual = sc.row_map(source)[(target['chapterId'], target['rowId'])].get('workstate', {}).get(target['field'])
+            elif kind == 'chapter':
+                actual = sc.chapter_map(source)[target['chapterId']].get('meta', {}).get(target['field'])
+            elif kind == 'photo_tag':
+                present = target['value'] in source['photos']['photos'][target['path']].get('tags', {}).get(target['group'], [])
+                actual = present if target['operation'] == 'add' else not present
+            else:
+                actual = value if value in source['photos']['photos'][target['path']].get('notes', '') else None
+            require(type(actual) is type(value) and actual == value, 'Claimed already-present content is absent')
+        if all(required[d]['status'] == 'already_present' for d in ids):
+            continue
+        if kind in ('row', 'chapter'):
+            key = (target['chapterId'], target['rowId']) if kind == 'row' else target['chapterId']
+            container = rows if kind == 'row' else chapters
+            container.setdefault(key, {})[target['field']] = value
+        else:
+            change = photos.setdefault(target['path'], {'path': target['path']})
+            if kind == 'photo_tag':
+                require(value is True, 'Photo tag action value must be true; operation is in the target')
+                key = target['group'] + ('Add' if target['operation'] == 'add' else 'Remove')
+                change.setdefault(key, []).append(target['value'])
+            else:
+                require(isinstance(value, str), 'Photo notes addition must be text')
+                old = source['photos']['photos'][target['path']].get('notes', '')
+                change['notes'] = old if value in old else '\n\n'.join(s for s in (old, value) if s)
+    require(used == set(required), 'Unapplied destinations: ' + ', '.join(sorted(set(required) - used)))
+    patch['rows'] = [dict(chapterId=c, rowId=r, changes=v) for (c, r), v in rows.items()]
+    patch['chapters'] = [dict(chapterId=c, changes=v) for c, v in chapters.items()]
+    patch['photos'] = list(photos.values())
+    result = sc.apply(source, patch, sha)
+    checks = sc.validate(source, result)
+    checks.update(readyForReview=not unresolved, unresolved=unresolved,
+                  accountedDestinations=len(used), declaredScope=doc['scope'],
+                  review='Semantic/style reviews declared by the assistant, not certified by this script',
+                  transcriptionAccuracyTested=False)
+    return result, checks
+
+
+def finish(work, plan, allow_unresolved=False, verify=None):
+    work = Path(work)
+    expected, checks = compile_plan(work, plan, allow_unresolved)
+    if verify:
+        actual, _ = sc.read(verify)
+        require(actual == expected, 'Output differs from reconciled plan; a change is missing or unexpected')
+        return checks
+    preview, diagnostics = report_preview.render(expected)
+    output = work / 'delivery'
+    if output.exists():
+        require(sc.read(output / 'project_sidecar_draft.json')[0] == expected and
+                (output / 'report_draft.md').read_text(encoding='utf-8') == preview and
+                sc.read(output / 'checks.json')[0] == checks,
+                'Delivery already exists with other content; retain it and use a new visit copy')
+        return checks
+    staged = Path(tempfile.mkdtemp(prefix='.delivery-', dir=work))
+    try:
+        sc.write_new(staged / 'project_sidecar_draft.json', expected)
+        (staged / 'report_draft.md').write_text(preview, encoding='utf-8')
+        sc.write_new(staged / 'checks.json', checks)
+        sc.write_new(staged / 'preview_checks.json', diagnostics)
+        sc.write_new(staged / 'plan.json', plan)
+        require(sc.read(staged / 'project_sidecar_draft.json')[0] == expected, 'Saved Sidecar verification failed')
+        os.rename(staged, output)
+    finally:
+        if staged.exists():
+            shutil.rmtree(staged)
+    return checks
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='command', required=True)
+    for name in ('init', 'attach'):
+        p = sub.add_parser(name)
+        p.add_argument('work')
+        p.add_argument('--transcript', action='append', default=[])
+        p.add_argument('--sidecar')
+        p.add_argument('--style-guide')
+    p = sub.add_parser('status'); p.add_argument('work')
+    p = sub.add_parser('show'); p.add_argument('work'); p.add_argument('--batch'); p.add_argument('--photo'); p.add_argument('--chapter')
+    p = sub.add_parser('checkpoint'); p.add_argument('work'); p.add_argument('patch')
+    for name in ('check', 'finish', 'verify'):
+        p = sub.add_parser(name); p.add_argument('work'); p.add_argument('plan')
+        p.add_argument('--allow-unresolved', action='store_true')
+        if name == 'verify': p.add_argument('sidecar')
+    args = parser.parse_args()
+    if args.command in ('init', 'attach'):
+        if args.command == 'init': init(args.work)
+        result = attach(args.work, args.transcript, args.sidecar, args.style_guide)
+    elif args.command == 'status':
+        result = status(args.work)
+    elif args.command == 'checkpoint':
+        result = checkpoint(args.work, sc.read(args.patch)[0])
+    elif args.command == 'check':
+        expected, checks = compile_plan(args.work, sc.read(args.plan)[0], args.allow_unresolved)
+        preview, diagnostics = report_preview.render(expected)
+        result = dict(checks=checks, previewDiagnostics=diagnostics, preview=preview)
+    elif args.command in ('finish', 'verify'):
+        result = finish(args.work, sc.read(args.plan)[0], args.allow_unresolved, getattr(args, 'sidecar', None))
+    else:
+        doc, segments, _ = load(args.work)
+        if args.batch:
+            batch = next(b for b in doc['batches'] if b['id'] == args.batch)
+            index = doc['batches'].index(batch)
+            result = dict(revision=doc['revision'], batch=batch, segments=[segments[s] for s in batch['segments']],
+                          contextBefore=doc['batches'][index - 1]['contextAfter'] if index else {})
+        else:
+            result = dict(revision=doc['revision'], items=[i for i in doc['items'] if
+                (not args.photo or args.photo in i.get('photos', []) or any(d['target'].get('path') == args.photo for d in i.get('destinations', []))) and
+                (not args.chapter or args.chapter in i.get('chapters', []) or any(d['target'].get('chapterId') == args.chapter for d in i.get('destinations', [])))])
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, OSError, KeyError, TypeError, StopIteration) as error:
+        print('ERROR: ' + str(error), file=sys.stderr)
+        sys.exit(1)
 ````

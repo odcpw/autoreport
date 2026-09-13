@@ -4,7 +4,7 @@
 
 For the normal report workflow, provide four inputs:
 
-- this skill package or the complete portable instruction document;
+- this skill and its helpers, read directly from the authorized repository or an existing installation; use the package/portable document only as fallback;
 - the project's `project_sidecar.json`, not yet filled for this visit, with its loaded library and imported self-assessment when available;
 - the consultant's personal style guide (also called author profile);
 - the visit MP3 recording(s), or a full transcript when already available.
@@ -23,19 +23,19 @@ For initial author setup:
 
 For a new visit:
 
-“Use the attached AutoBericht skill, my style guide, the project Sidecar and these MP3s to prepare my report. The library is already in the Sidecar. Choose and assemble the relevant passages and write in my style. The photos stay on my work computer; use my descriptions and the Sidecar's filenames. Keep customer answers and unrelated project data intact. Return the complete draft Sidecar and a clean preview, with working questions and software feedback separately. Leave Done for my review.”
+“Fetch https://github.com/odcpw/autoreport, read skill/source/SKILL.md and run its maintained transcription and structured-visit helpers. Use my style guide, the project Sidecar and these MP3s to prepare my report. Ask only for missing inputs and continue independent work. The library is already in the Sidecar. Choose and assemble the relevant passages and write in my style. The photos stay on my work computer; use my descriptions and the Sidecar's filenames. Keep customer answers and unrelated project data intact. Return the complete draft Sidecar and a clean preview, with working questions and software feedback separately. Leave Done for my review.”
 
 ## Capability check, without ceremony
 
 Inspect the actual session for file reading/writing, ZIP extraction, audio transcription, code execution, model-download access and repository access; image access is not required. Do not ask the consultant to diagnose tools that you can inspect yourself. Use available capabilities and state only material gaps.
 
-**Audio file accepted and transcription available:** try the original recording. Verify duration, language and processed coverage. If it fails because of size or runtime, split and resume. An MP3 attachment being accepted does not prove its entire speech has been transcribed.
+**Audio file accepted and transcription available:** verify duration, language and full processed coverage. Use the maintained transcription helper to keep checkpoints and original offsets; its default is 20-minute chunks with 5-second overlap for long files. Adjust to actual capacity. An MP3 attachment being accepted does not prove its entire speech has been transcribed.
 
 **Audio transcription absent:** first check whether the session can prepare and run a multilingual transcription engine itself; see [transcription-runtime.md](transcription-runtime.md). Handle setup and processing when the tools permit it. If execution or necessary resources are absent, use the complete transcript from the user’s recorder, ChatGPT Record where available, or a transcription tool they choose. Preserve the audio for verification. A meeting summary is insufficient when details, negation or later corrections matter. Do not initiate a separately billed API service without the user’s authorization.
 
 **Files can be read but not written:** produce the text and external edit plan, then explain that a tool-enabled session is required to return an edited sidecar. Do not claim the file was created.
 
-**Repository context:** when current implementation or app-level validation would help, suggest using https://github.com/odcpw/autoreport. Reuse an accessible checkout or GitHub connection; offer a clone when execution and network access permit. Follow [repository-context.md](repository-context.md). A compatible existing sidecar can still be edited using this package alone. If the schema differs, inspect its source/docs or obtain an app-exported current sidecar before applying incompatible edits.
+**Repository execution:** this is the preferred source of the workflow and scripts. Reuse an accessible checkout or authorized GitHub connection; when the user requests this route, fetch https://github.com/odcpw/autoreport without a second confirmation. Read skill/source/SKILL.md and execute its helpers. No skill ZIP is needed after fetching the repo. Follow [repository-context.md](repository-context.md). A compatible existing sidecar can still be edited using this package alone. If the schema differs, inspect its source/docs or obtain an app-exported current sidecar before applying incompatible edits.
 
 ## Official product guidance checked on 6 September 2026
 
@@ -52,9 +52,9 @@ Capabilities and account availability may change; recheck these official pages w
 
 The consultant may make one long MP3 while thinking, reading and commenting. They need not pre-organise the report. Prefer natural spoken markers: “photo IMG_0123”, “question on instruction”, “from the interview”, “my assessment”, “correction”, “keep this out of the report”.
 
-If splitting becomes necessary, a practical starting point is 20-minute chunks with 5 seconds of overlap. These are processing choices, not mandatory recording rules or product limits. `audio_chunks.py` provides offsets. Shorten chunks further for the actual service limit. Reconcile duplicated overlap and apply late corrections to earlier topics using original recording time.
+The maintained transcription helper uses 20-minute chunks with 5 seconds of overlap for long recordings. These are processing choices, not mandatory recording rules or product limits. `audio_chunks.py` provides offsets. Shorten chunks further for the actual service limit. Reconcile duplicated overlap and apply late corrections to earlier topics using original recording time.
 
-Keep a progress file with source filename/hash, duration, chunks processed, failed intervals, current topic mappings and outstanding corrections. Resume unfinished ranges after interruptions. Distinguish silence, reading from a checklist, actual visit evidence and a proposed recommendation. Reading a negative generic finding aloud does not mean the author confirms that defect.
+Use the saved transcription job and [structured visit record](structured-visit.md), not an improvised progress summary. They retain source hashes, ranges, segment dispositions, topic destinations and corrections. Resume unfinished ranges and batches after interruptions. Keep a private copy of the working folder if the session will expire; fetching the repo again does not recover private visit progress. Distinguish silence, reading from a checklist, actual visit evidence and a proposed recommendation. Reading a negative generic finding aloud does not mean the author confirms that defect.
 
 ## Reuse and sharing
 

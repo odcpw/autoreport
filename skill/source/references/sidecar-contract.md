@@ -17,6 +17,8 @@ Verified against the local AutoBericht code at revision `6d6e32b5f9533103e006512
 | `includeFinding`, `includeRecommendation` | Inclusion controls; independent of review status |
 | `done` | Report row reviewed/ready; final export requires includeFinding AND done |
 | `priority` | Existing 0..4 control; do not infer from selectedLevel |
+| `chapter.meta.positivesText/positivesInclude/positivesDone` | Chapter positives, included for drafting and left for consultant review |
+| `chapter.meta.frontMatterText` | Chapter 0 introduction/context; preserve other chapter metadata |
 | `libraryAction`, `findingLibraryAction` | Off/Append/Replace queues for native library update; not proof that the text is generalised |
 | `sidecar.photos.photos[path]` | Photo record keyed by the actual project-relative path |
 | `tags.report`, `tags.observations`, `tags.training` | Arrays of exact option values, not invented translated labels |
@@ -39,7 +41,7 @@ PhotoSorter's save performs the same activation for newly assigned observation t
 
 ## External edit plan
 
-This is a helper format only. Do not insert it into `project_sidecar.json` or represent it as the app’s native patch API.
+For dictation use [structured-visit.md](structured-visit.md): its reconciled plan compiles to this narrow editor format. The visit helper additionally rejects photo paths absent from the input and checks each declared destination against the final file. This is a helper format only. Do not insert it into `project_sidecar.json` or represent it as the app’s native patch API.
 
 ```json
 {
@@ -65,7 +67,7 @@ This is a helper format only. Do not insert it into `project_sidecar.json` or re
 }
 ```
 
-Replace the illustrative IDs/hash/path with actual values. Omit fields not being changed and omit `selectedLevel` for observations/summaries. Photo changes also support `reportAdd`, `reportRemove`, `observationsRemove`, `trainingAdd`, `trainingRemove` and replacement `notes`; preserve the original notes unless replacement is intended. The helper cannot prove that a named image exists: verify against the supplied sidecar or permitted text-only filename manifest. Verify actual image resolution later in the local app; do not request image uploads.
+Replace the illustrative IDs/hash/path with actual values. Omit fields not being changed and omit `selectedLevel` for observations/summaries. The plan also accepts `chapters: [{"chapterId":"EXISTING_ID","changes":{"positivesText":"Case positive"}}]`, with `positivesInclude`, `positivesDone` and chapter 0 `frontMatterText`. Nonempty positive text enables inclusion; changed positive text clears Done unless explicitly supplied, and chapter library actions become off. Other chapter metadata stays intact. Photo changes also support `reportAdd`, `reportRemove`, `observationsRemove`, `trainingAdd`, `trainingRemove` and replacement `notes`; preserve the original notes unless replacement is intended. The helper cannot prove that a named image exists: verify against the supplied sidecar or permitted text-only filename manifest. Verify actual image resolution later in the local app; do not request image uploads.
 
 Run from the skill folder, or resolve these paths relative to the installed skill:
 
@@ -87,7 +89,7 @@ python3 scripts/report_preview.py project_sidecar_draft.json report_draft.md > p
 
 This copy-only helper includes rows with `includeFinding=true` even when Done is false, respects the recommendation flag and observation/summary order, and preserves their field text. It does not fall back to generic library text if a case field is missing. Identifiers shown in headings are persistent row IDs, not a claim about the final export's display numbering.
 
-Inspect its separate diagnostics before delivery. `reviewCandidates` locates possible process annotations or outside narration; resolve these against the authoring contract, without blindly removing legitimate quotations or an explicitly requested third-person voice. A successful exit means the preview was generated, not that prose or evidence passed review. `chapterTextNotRendered` lists existing chapter positives/front matter: include them through a suitable current-app/template route when in scope; never claim this row preview covers them, photos or Word layout. Review other changed client-facing fields too.
+Inspect its separate diagnostics before delivery. `reviewCandidates` locates possible process annotations or outside narration; resolve these against the authoring contract, without blindly removing legitimate quotations or an explicitly requested third-person voice. A successful exit means the preview was generated, not that prose or evidence passed review. `chapterTextRendered` lists included positives (even before Done) and chapter 0 front matter, rendered verbatim. `chapterTextNotRendered` lists excluded chapter text. The preview does not render photos or Word layout. Review other changed client-facing fields too.
 
 Keep diagnostics and unresolved decisions outside `report_draft.md` and report fields. Apply wording corrections to the Sidecar, then regenerate the preview. See [report-authoring.md](report-authoring.md) for the required semantic/style review; keyword matching cannot perform it.
 
@@ -139,6 +141,6 @@ The optional Node.js helper exercises those modules without changing the repo:
 node scripts/verify_app.cjs /path/to/autoreport library_next.json project_sidecar_draft.json
 ```
 
-Omit the sidecar argument when checking only a library. A failure after app evolution requires investigation; do not weaken the checks to make an incompatible file pass.
+Omit the sidecar argument when checking only a library. For an ordinary visit, use `node scripts/verify_app.cjs --sidecar /path/to/autoreport project_sidecar_draft.json`; this checks existing row and chapter text/flags through the actual app without requesting a separate library file. A failure after app evolution requires investigation; do not weaken the checks to make an incompatible file pass.
 
 The checker also reports recommendation coverage. The current importer looks up standard library entries using each question group's collapsed ID. Text stored only under individual sub-item IDs may pass schema validation yet never reach a new project's rows. A coverage failure lists the affected IDs and exits unsuccessfully. Resolve their mapping in a library copy; do not silently discard those passages or treat schema validity as complete import coverage. Section headers may share IDs with actual rows and must be excluded from row lookup, while remaining unchanged in the file.

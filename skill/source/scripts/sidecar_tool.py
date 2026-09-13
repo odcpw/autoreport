@@ -6,6 +6,8 @@ from pathlib import Path
 WS_FIELDS={'findingText','recommendationText','selectedLevel','includeFinding','includeRecommendation','done','priority'}
 DERIVED={'scoreTouched','autoScoreLevel','findingLibraryAction','libraryAction'}
 GROUPS=('report','observations','training')
+CHAPTER_FIELDS={'positivesText','positivesInclude','positivesDone','frontMatterText'}
+CHAPTER_DERIVED={'positivesLibraryAction','frontMatterLibraryAction'}
 
 def fail(message):raise ValueError(message)
 def unique_pairs(pairs):
@@ -40,6 +42,16 @@ def row_map(doc):
 def options(doc,group):
  opts=doc.get('photos',{}).get('photoTagOptions',{}).get(group,[])
  return {str(x.get('value','')) if isinstance(x,dict) else str(x) for x in opts}
+def chapter_map(doc):
+ row_map(doc)
+ return {str(c['id']):c for c in project(doc)['chapters']}
+def check_chapter(chapter):
+ meta=chapter.get('meta',{})
+ if not isinstance(meta,dict):fail('Chapter meta must be an object')
+ for key in ('positivesText','frontMatterText'):
+  if key in meta and not isinstance(meta[key],str):fail(key+' must be text')
+ for key in ('positivesInclude','positivesDone'):
+  if key in meta and type(meta[key]) is not bool:fail(key+' must be boolean')
 def check_ws(row):
  ws=row.get('workstate',{})
  if not isinstance(ws,dict):fail('workstate must be an object')
@@ -70,6 +82,20 @@ def validate(before,after):
   else:copyrow.pop('workstate',None)
   if copyrow!=old:fail('Row data outside workstate changed')
   changed.append({'chapterId':key[0],'rowId':key[1],'fields':sorted(deltas)})
+ chapter_changes=[]
+ oldchapters=chapter_map(before);newchapters=chapter_map(after);strippedchapters=chapter_map(stripped)
+ for cid,chapter in newchapters.items():
+  old=oldchapters[cid];om=old.get('meta',{});nm=chapter.get('meta',{})
+  if om==nm:continue
+  check_chapter(chapter)
+  deltas={k for k in set(om)|set(nm) if om.get(k)!=nm.get(k) or (k in om)!=(k in nm)}
+  if deltas-(CHAPTER_FIELDS|CHAPTER_DERIVED):fail('Unsupported chapter metadata change')
+  if 'frontMatterText' in deltas and cid!='0':fail('Front matter belongs to chapter 0')
+  for key in CHAPTER_DERIVED & deltas:
+   if nm[key]!='off':fail('Draft editor cannot queue chapter library actions')
+  if 'meta' in old:strippedchapters[cid]['meta']=copy.deepcopy(om)
+  else:strippedchapters[cid].pop('meta',None)
+  chapter_changes.append({'chapterId':cid,'fields':sorted(deltas)})
  oldphotos=before.get('photos',{}).get('photos',{})
  newphotos=after.get('photos',{}).get('photos',{})
  photo_changes=[]
@@ -94,11 +120,11 @@ def validate(before,after):
   if 'photos' not in before:fail('Photo branch absent; initialize through app first')
   stripped['photos']['photos']=copy.deepcopy(oldphotos)
  if stripped!=before:fail('Unrelated sidecar data changed')
- return {'valid':True,'rowChanges':changed,'photoChanges':photo_changes,'validationLevel':'JSON contract and preservation; not app/UI import'}
+ return {'valid':True,'rowChanges':changed,'chapterChanges':chapter_changes,'photoChanges':photo_changes,'validationLevel':'JSON contract and preservation; not app/UI import'}
 def apply(doc,plan,sha):
  if plan.get('format')!='autobericht-editor-patch/1':fail('Unknown patch format')
  if plan.get('sourceSha256')!=sha:fail('Source hash mismatch; regenerate against the latest sidecar')
- if set(plan)-{'format','sourceSha256','rows','photos'}:fail('Unsupported patch keys')
+ if set(plan)-{'format','sourceSha256','rows','photos','chapters'}:fail('Unsupported patch keys')
  out=copy.deepcopy(doc);rows=row_map(out);seen=set();explicit={}
  for edit in plan.get('rows',[]):
   if set(edit)!={'chapterId','rowId','changes'}:fail('Row edit keys must be chapterId,rowId,changes')
@@ -121,6 +147,21 @@ def apply(doc,plan,sha):
   ws.update(changes)
   if material and 'done' not in changes:ws['done']=False
   check_ws(row)
+ seenchapters=set();chapters=chapter_map(out)
+ for edit in plan.get('chapters',[]):
+  if set(edit)!={'chapterId','changes'}:fail('Chapter edit keys must be chapterId,changes')
+  cid=str(edit['chapterId']);changes=copy.deepcopy(edit['changes'])
+  if cid not in chapters or cid in seenchapters:fail('Duplicate or unknown chapter')
+  seenchapters.add(cid)
+  if not isinstance(changes,dict) or set(changes)-CHAPTER_FIELDS:fail('Unsupported chapter field')
+  if 'frontMatterText' in changes and cid!='0':fail('Front matter belongs to chapter 0')
+  meta=chapters[cid].setdefault('meta',{})
+  if 'positivesText' in changes:
+   if isinstance(changes['positivesText'],str) and changes['positivesText'].strip():changes.setdefault('positivesInclude',True)
+   changes['positivesLibraryAction']='off'
+  if any(key in changes and meta.get(key)!=changes[key] for key in ('positivesText','positivesInclude')):changes.setdefault('positivesDone',False)
+  if 'frontMatterText' in changes:changes['frontMatterLibraryAction']='off'
+  meta.update(changes);check_chapter(chapters[cid])
  seenphotos=set()
  for edit in plan.get('photos',[]):
   allowed={'path','notes'}|{g+s for g in GROUPS for s in ('Add','Remove')}

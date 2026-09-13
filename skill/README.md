@@ -1,10 +1,12 @@
 # AutoBericht skill
 
-Attach **[autobericht-skill.zip](autobericht-skill.zip)** to a chat that can read ZIP files. If ZIP extraction is unavailable, attach **[AutoBericht_portable.md](AutoBericht_portable.md)** instead. Both contain the complete workflow and helpers.
+With repository access, ask Work to fetch `https://github.com/odcpw/autoreport`, read **[source/SKILL.md](source/SKILL.md)** and run its maintained helpers. No ZIP upload is needed. The [root README](../README.md#use-the-skill) has a ready-to-use prompt.
+
+Without repository access, attach **[autobericht-skill.zip](autobericht-skill.zip)** to a chat that can read ZIP files. If ZIP extraction is unavailable, attach **[AutoBericht_portable.md](AutoBericht_portable.md)** instead. These contain the same complete instructions and executable helpers. Reading them does not automatically install a permanent skill or grant tools.
 
 For a visit, provide the recording, project Sidecar and your style guide. The library is already in the Sidecar. For initial setup, provide anonymised past reports and ask for a Masterbericht, personal library and style guide. Photos stay on the work computer. Available transcription and file tools depend on the chat environment.
 
-The `source/` subfolder is for maintaining the skill, not an additional upload requirement. Personal guides and libraries are not bundled here.
+The `source/` subfolder is both the maintained source and the executable entry point for Work. The recording becomes a saved transcript and structured evidence record before it is reconciled into the Sidecar. Progress, individual tags, chapter destinations and corrections can be checked and resumed. Personal guides and libraries are not bundled here.
 
 ## Maintenance
 

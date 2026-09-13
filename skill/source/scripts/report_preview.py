@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render included draft rows verbatim; emit review diagnostics outside the preview.
+"""Render included draft rows/chapter text; keep diagnostics outside the preview.
 
 No prose generation, style score, photo rendering, or app-export equivalence claim.
 """
@@ -63,16 +63,24 @@ def render(doc):
         raise ValueError('Unsupported/missing report locale; render with the author\'s headings explicitly')
     title, finding_label, recommendation_label = LABELS[language]
     parts = ['# ' + title, '']
-    report = {'rowsRendered': [], 'reviewCandidates': [], 'chapterTextNotRendered': [],
-              'validationLevel': 'Row preview and review candidates only; semantic/style review required',
+    report = {'rowsRendered': [], 'chapterTextRendered': [], 'reviewCandidates': [], 'chapterTextNotRendered': [],
+              'validationLevel': 'Draft text preview and review candidates only; semantic/style review required',
               'photosRendered': False, 'appExportTested': False}
     for chapter in project['chapters']:
         cid = str(chapter['id'])
         content = []
-        for field in ('positivesText', 'frontMatterText'):
+        for field in ('frontMatterText', 'positivesText'):
             text = chapter.get('meta', {}).get(field, '')
             if text:
-                report['chapterTextNotRendered'].append({'chapterId': cid, 'field': field})
+                included = (cid == '0' if field == 'frontMatterText'
+                            else chapter.get('meta', {}).get('positivesInclude') is True)
+                if included:
+                    if not isinstance(text, str):
+                        raise ValueError('Chapter text must be a string')
+                    content.extend([text, ''])
+                    report['chapterTextRendered'].append({'chapterId': cid, 'field': field})
+                else:
+                    report['chapterTextNotRendered'].append({'chapterId': cid, 'field': field})
                 report['reviewCandidates'].extend(review_candidates(str(text), cid, None, field))
         for row in ordered_rows(chapter):
             if row.get('kind') == 'section':

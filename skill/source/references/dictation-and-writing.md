@@ -16,7 +16,7 @@ Correct transcription uncertainties that can be resolved from context, but do no
 
 ## Build a topic map that can span chapters
 
-Maintain an external working map, not fields injected into the sidecar. Useful fields are: topic ID, source time/statement, attribution, scope/site, certainty, photos, candidate row IDs, each row’s distinct angle, score evidence, proposed actions, unresolved points and review state.
+Use [structured-visit.md](structured-visit.md) and `visit_tool.py` for the external evidence record; do not inject it into the Sidecar. Capture full meanings with exact timestamped source quotes, attribution, scope and qualifications. Give every photo tag, chapter angle, assessment and proposed field change its own destination. Save progress through checkpoints; retain context across batch boundaries. This is required for chapter dictation as well as photo commentary.
 
 One statement may support several sections. “Decisions are very top-down and workers have no voice” can concern leadership behaviour, the organisation of consultation and employee participation. It does not by itself establish absent training, undefined job descriptions, psychological illness, a statutory breach or a failure on every leadership question.
 
@@ -66,13 +66,13 @@ Retain only links relevant to the selected sentences. Deduplicate at the end of 
 
 ## Process long input without losing its end
 
-Keep coverage by recording range and by topic, including excluded and unresolved items. A later “correction” applies to earlier material even when it arrives in another audio chunk. Deduplicate overlap by timestamps and meaning; repeated emphasis is not necessarily a new issue. Reading existing report/library text aloud must be distinguished from adopting it for the current company.
+Use the transcription manifest plus the visit record for coverage by source segment and destination, including excluded and unresolved items. The first pass captures meaning; the second rereads the complete transcript against that record and reconciles by photo and chapter. A final edit plan must account for each active destination, not just one entry per photo. A later “correction” applies to earlier material even when it arrives in another audio chunk. Deduplicate overlap by timestamps and meaning; repeated emphasis is not necessarily a new issue. Reading existing report/library text aloud must be distinguished from adopting it for the current company.
 
 Before delivery, sweep the entire transcript for topics never mapped, corrections not applied, conditions dropped and contradictions between yes/no, commentary, level and finding. When the requested scope includes a management summary, prepare it after the topic sweep from the current case. Do not replace an existing summary or write a full-company diagnosis merely because this is a first photo batch. Do not treat a large transcript as permission to output only its most salient themes.
 
 ## Review and outputs
 
-Apply the supported decisions to a copy of the actual input through [sidecar-contract.md](sidecar-contract.md), preserving its full structure, customer data, library masters and unrelated fields. Set both Include flags for drafted items and newly assigned observations; leave Done false unless explicitly validated. Respect explicit exclusions and review choices. Resolve spoken photo numbers to existing records and preserve their identities. Do not insert invented row IDs or upload image content to complete the mapping.
+Use `visit_tool.py check`, then `finish` and `verify` to apply the reconciled decisions through [sidecar-contract.md](sidecar-contract.md), preserving the full input structure, customer data, library masters and unrelated fields. Inspect the check preview before final delivery; the helper blocks missing destinations or unfinished batches. Semantic/style review remains the assistant’s responsibility. Set both Include flags for drafted items and newly assigned observations; leave Done false unless explicitly validated. Respect explicit exclusions and review choices. Resolve spoken photo numbers to existing records and preserve their identities. Do not insert invented row IDs or upload image content to complete the mapping.
 
 Provide a complete Sidecar copy and a clean draft grouped by chapter, using the same field text. Keep decisions still needed and validation/coverage results in separate working material, and software feedback in a separate system-improvement file. The draft preview should include prepared rows even though the current final exporter requires both `includeFinding=true` and `done=true`. Keep the preview separate; never mark everything Done merely to obtain a complete Word export.
 

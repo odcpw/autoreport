@@ -8,7 +8,7 @@ Prepare a report from your MP3 recordings, project Sidecar, this shared skill an
 |---|---|
 | MP3 recording(s) | Your observations, interviews, judgments and corrections |
 | Project Sidecar | The question structure, loaded library and existing customer/photo metadata |
-| Shared skill | The workflow and file helpers; use the ZIP or portable Markdown, or reuse the installed skill |
+| Shared skill | The workflow and file helpers; Work reads them from the repo, with ZIP/portable Markdown as fallback |
 | Personal style guide | Your wording and report-writing conventions |
 
 An “empty” Sidecar is not yet filled for this visit; the application has already loaded its library. You do not need to upload that library again, collect extra examples or make an author pack. Photos remain on your computer.
@@ -38,11 +38,11 @@ changes its path and is treated as a new photo on rescan.
 
 ## Start in ChatGPT Work or another capable assistant
 
-After syncing the repository, attach [autobericht-skill.zip](../../skill/autobericht-skill.zip) from the `skill/` folder to a ChatGPT or Copilot window that can read ZIPs. If ZIP extraction is unavailable, attach the complete [AutoBericht_portable.md](../../skill/AutoBericht_portable.md) instead. Then say:
+With repository access, no skill upload is needed. Say:
 
-> Use this AutoBericht skill, my style guide, the project Sidecar and these MP3s to prepare my report. The library is already in the Sidecar. Choose and assemble the relevant passages and write in my style. Return the complete draft Sidecar and a clean preview, with working questions and software feedback separately. Keep imported customer answers intact. Leave Done for my review.
+> Fetch https://github.com/odcpw/autoreport and follow skill/source/SKILL.md. Run the maintained transcription and structured-visit helpers to prepare my report from these MP3s, my project Sidecar and personal style guide. Ask only for missing inputs and continue independent work. The library is already in the Sidecar. Choose and assemble the relevant passages and write in my style. Return the complete draft Sidecar and a clean preview, with working questions and software feedback separately. Keep imported customer answers intact. Leave Done for my review.
 
-The portable document includes all instructions, examples, the profile template and helper source code. The assistant can follow it directly and materialise helpers if its session supports file execution. Attaching instructions does not install a skill or grant missing tools.
+Without repository access, attach [autobericht-skill.zip](../../skill/autobericht-skill.zip), or [AutoBericht_portable.md](../../skill/AutoBericht_portable.md) if ZIP reading is unavailable. They include the same instructions and scripts. The portable document includes all instructions, examples, the profile template and helper source code. The assistant can follow it directly and materialise helpers if its session supports file execution. Attaching instructions does not install a skill or grant missing tools.
 
 Where ChatGPT Skills are available, use Plugins → Skills to upload the skill package. **autobericht-skill.zip** contains the full `autobericht` skill directory. If the uploader does not accept the archive, use the portable document with Create with chat. Workspace availability and permissions apply; this package has not yet been installed/tested in a colleague's ChatGPT workspace. [Official skill instructions](https://help.openai.com/en/articles/20001066)
 
@@ -56,9 +56,11 @@ Upload copies of your previous reports with company information and site photos 
 
 Provide the project Sidecar, preferably after importing the self-assessment, your style guide, the shared skill and your visit recording(s). Library text and photo references are already in the Sidecar. **The photos stay on the work computer.** Look at them locally and dictate their filenames/categories and what matters. No image upload, contact sheet or screen sharing is needed. The returned sidecar reconnects to the image files in the local app. The assistant preserves yes/no answers and comments, adapts findings lightly, interprets natural assessment language, selects and combines recommendations, and links photos and applicable checklists.
 
-You can make one long MP3. Say photo filenames when useful and distinguish interviews, your judgment, corrections and anything to leave out. Try the full recording first. If the session cannot process it reliably, split it with overlap and original time offsets; the supplied helper handles that. If no transcription tool is already available, the skill checks whether Work can install and run a multilingual engine in its task environment. This needs suitable execution, model downloads and resources. German and French are supported by Whisper; Swiss German needs a real speech test and may be captured as Standard German before drafting in the report language. If the runtime cannot transcribe, supply a complete transcript from an available tool. Chunking solves size/runtime problems, not an absence of transcription capability.
+You can make one long MP3. Say photo filenames when useful and distinguish interviews, your judgment, corrections and anything to leave out. The maintained helper handles full coverage and checkpoints: short recordings stay whole; long recordings are split with overlap and original time offsets, by default every 20 minutes. Processing resumes from the last saved chunk after interruption. If no transcription tool is already available, the skill checks whether Work can install and run a multilingual engine in its task environment. This needs suitable execution, model downloads and resources. German and French are supported by Whisper; Swiss German needs a real speech test and may be captured as Standard German before drafting in the report language. If the runtime cannot transcribe, supply a complete transcript from an available tool. Chunking solves size/runtime problems, not an absence of transcription capability.
 
 An interview theme may inform several questions. The assistant gives each destination its own supported angle and avoids repeating the full paragraph or changing every related score.
+
+Both photo and chapter commentary pass through a saved structured evidence record before any final writing. Each distinct statement, tag and report destination is accounted for. The assistant checks the complete transcript against that record, applies late corrections, then assembles recommendations from the library. A second check verifies that every declared destination reached the returned Sidecar. Missing batches or destinations block delivery; unresolved interpretations stay visible. This catches processing omissions, but speech recognition and interpretation still need review. Keep the private working folder if you need to resume in a new Work session; the repository supplies tools, not previous private progress.
 
 The assistant establishes your writing conventions from your instructions, confirmed examples and library before drafting. It keeps useful existing wording and practical detail, then checks every changed report passage against those conventions. You do not need to prescribe every sentence or repair unwanted assistant narration.
 
@@ -68,7 +70,7 @@ You receive a complete draft sidecar and a clean preview containing the same rep
 
 Say: “Close out this report and enrich my current library from the reviewed sidecar.” The assistant generalises useful additions, removes company particulars, deduplicates them and returns the next library copy. Use that version for the next project. A new library file does not automatically refresh a sidecar already created from an older library.
 
-Repository access is optional for editing a compatible existing sidecar. When current app behaviour or integration checks would help, the skill proposes reading or cloning https://github.com/odcpw/autoreport. It can reuse a checkout, source archive or authorized GitHub connection; when the user requests repository context and shell/network access allow it, it can clone the repo. This does not grant new credentials or authorize source changes.
+Repository access is the preferred source of the executable workflow and permits current-app checks without another upload. The identical fallback package can edit a compatible Sidecar without the repo. Work reuses a checkout or authorized GitHub connection, or clones when permitted and requested. This does not grant new credentials or authorize source changes.
 
 Read [validation.md](dictation-validation.md) for checks completed and the remaining real-recording test.
 

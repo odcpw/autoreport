@@ -1,12 +1,12 @@
 # Get current AutoBericht application context
 
-Use the maintained repository https://github.com/odcpw/autoreport when a colleague needs current application behaviour, photo-tag/report-row integration, schema compatibility or import/export checks. Suggest this option when it would improve the current task; do not make every report depend on a checkout.
+Use https://github.com/odcpw/autoreport as the preferred source of both the skill and executable dictation workflow. When the user asks to use the repository, fetch it, read `skill/source/SKILL.md` and run the maintained scripts there. A compatible Sidecar can also be processed by the identical helpers in the fallback ZIP. Neither route includes private author files or model weights.
 
 ## Choose an available route
 
 - Reuse a user-provided checkout or source archive first. Read any applicable `AGENTS.md` instructions and note the revision/version.
-- With an authorized GitHub connector, read the relevant files at one commit. Connector access does not automatically authenticate terminal `git` or `gh` commands.
-- With permitted shell and network access, offer to clone the repository into a separate working directory. If the user already requested repo context, proceed without asking again. For a fresh checkout:
+- With an authorized GitHub connector, read the skill and helper files at one commit, including local imports. Save those exact files into the task environment if execution needs them. Connector access does not automatically authenticate terminal `git` or `gh` commands; use the available connector instead of asking for a ZIP while it can supply the code.
+- With permitted shell and network access, clone into a separate working directory when requested. Do not ask again for repository access already authorized. For a fresh checkout:
 
   ```sh
   git clone https://github.com/odcpw/autoreport.git autoreport-context

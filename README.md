@@ -12,7 +12,7 @@ Create safety reports with the local browser application and your own reusable l
 |---|---|
 | [start-autobericht.cmd](start-autobericht.cmd) | Start the application |
 | [sync-autobericht.ps1](sync-autobericht.ps1) | Download the current version beside this script |
-| [skill/](skill/README.md) | Skill ZIP or portable document to attach to a chat |
+| [skill/](skill/README.md) | Dictation workflow for Work; repository source and fallback ZIP |
 | [templates/](templates/README.md) | Word, PowerPoint and Excel templates |
 | [guides/](guides/README.md) | Instructions in German, French and Italian |
 | [program/](program/README.md) | Application files; no manual setup needed inside |
@@ -24,7 +24,11 @@ Close the application and its server window. In the **installation folder**, kee
 
 ## Use the skill
 
-Attach [skill/autobericht-skill.zip](skill/autobericht-skill.zip) to a chat that can read ZIP files. If it cannot, use [skill/AutoBericht_portable.md](skill/AutoBericht_portable.md).
+In ChatGPT Work with access to this repository, use:
+
+> Fetch https://github.com/odcpw/autoreport and follow skill/source/SKILL.md to turn my recordings into a draft report. Run the maintained transcription and structured-visit helpers. Use my project Sidecar and personal style guide; ask for whichever inputs are missing and continue what you can. The library is in the Sidecar. Photos stay on my work computer. Return the complete draft Sidecar and matching preview, with Done left for my review.
+
+Work retrieves the instructions and scripts from the repo; there is no additional skill ZIP to upload. Runtime and repository permissions depend on the session. Without repository access, attach [skill/autobericht-skill.zip](skill/autobericht-skill.zip), or [skill/AutoBericht_portable.md](skill/AutoBericht_portable.md) when ZIP reading is unavailable.
 
 For a new visit, supply your recording, project Sidecar and personal style guide. The Sidecar already contains the library. The skill also builds a Masterbericht, library and style guide from past reports. Site photos stay on the work computer.
 

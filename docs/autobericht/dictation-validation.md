@@ -1,5 +1,42 @@
 # Validation
 
+## Structured dictation pipeline — 13 September 2026
+
+The repository and fallback ZIP now carry the same executable transcription and
+visit-reconciliation helpers. These checks cover processing behaviour, not speech
+recognition or the author's approval of generated prose.
+
+- 26 source helper tests pass. A synthetic transcript accounts for 250 photos,
+  three tag assignments per photo, all synthetic chapter destinations, chapter
+  positives and introduction, a cross-chapter interview point and a late correction.
+- The same suite runs from the extracted ZIP outside the checkout: 25 pass and the
+  actual-app test is skipped because the app is deliberately absent. The packaged
+  skill passes structural validation. Source/ZIP contents are checked by the builder.
+- Omitting one tag or one secondary chapter binding fails reconciliation. Missing
+  transcript batches, stale plans/checkpoints, changed attached inputs, invalid
+  identities, unsupported source quotes and correction cycles are rejected.
+  Unresolved evidence blocks normal delivery; an explicitly partial delivery is
+  marked as such. Exact retries do not duplicate work.
+- A missing Sidecar/style guide can be attached after evidence capture. Already
+  present content is checked without changing existing Include/Done choices.
+  The CLI prepares and verifies delivery when called from another working folder.
+- Actual application normalisation passes on German, French and Italian Sidecars
+  built from the current bundled structures. Reconciled row text, levels, Include/
+  Done flags, chapter positives/front matter and photo metadata survive the check.
+  The originals and unrelated branches stay intact. This checks existing Sidecar
+  behaviour; it does not certify every seed recommendation's library import mapping.
+- An interrupted transcription job resumes the unfinished chunks while preserving
+  completed raw output and original timing. That test uses a generated tone and
+  an injected test engine, not real speech. The native timestamped-JSON import path
+  also runs without a speech model. German/French/Swiss German recognition quality
+  and model installation in the intended Work workspace still need a real recording.
+
+The scripts prove neither that the recogniser heard every word nor that the
+assistant extracted every meaning. The skill therefore requires a full transcript
+versus evidence-record sweep and a separate prose versus evidence/style review.
+The report remains a draft for professional review, with Done left unticked.
+
+
 ## Authoring workflow — 9 September 2026
 
 - Skill structure passed the skill-creator validator, both from source and from the extracted skill ZIP.
