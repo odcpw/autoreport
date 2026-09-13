@@ -1,10 +1,10 @@
 {
   "AutoBericht_portable.md": {
-    "bytes": 253050,
-    "sha256": "0df8b22ab846ae20f08e78d4988f289cd46efc389954f0b9a3004e66d28a47eb"
+    "bytes": 254967,
+    "sha256": "af3dc9fbbb772546c7f366e20147bef057cf48998671936984173aefe072e73a"
   },
   "autobericht-skill.zip": {
-    "bytes": 97819,
-    "sha256": "22a941a6573590e34a2ddf8f0d56d8531ec2b9c1c737550ead4b0c6358f2c0e0"
+    "bytes": 98223,
+    "sha256": "5c1b673491e92dcf62c120f45d650a032e71dc928421fc870325299825d74af1"
   }
 }

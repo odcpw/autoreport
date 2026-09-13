@@ -370,6 +370,19 @@ def status(work):
                 expectedChaptersNotAddressed=sorted(set(doc['scope']['chapters']) - chapters))
 
 
+def target_value(source, target, proposed):
+    kind = target['kind']
+    if kind == 'row':
+        return sc.row_map(source)[(target['chapterId'], target['rowId'])].get('workstate', {}).get(target['field'])
+    if kind == 'chapter':
+        return sc.chapter_map(source)[target['chapterId']].get('meta', {}).get(target['field'])
+    photo = source['photos']['photos'][target['path']]
+    if kind == 'photo_tag':
+        present = target['value'] in photo.get('tags', {}).get(target['group'], [])
+        return present if target['operation'] == 'add' else not present
+    return proposed if proposed in photo.get('notes', '') else None
+
+
 def compile_plan(work, plan, allow_unresolved=False):
     work = Path(work)
     doc, segments, _ = load(work)
@@ -419,15 +432,7 @@ def compile_plan(work, plan, allow_unresolved=False):
         # Validate no-op decisions before compiling; reapplying unchanged prose
         # would otherwise switch Include on or reset review/library flags.
         if any(required[d]['status'] == 'already_present' for d in ids):
-            if kind == 'row':
-                actual = sc.row_map(source)[(target['chapterId'], target['rowId'])].get('workstate', {}).get(target['field'])
-            elif kind == 'chapter':
-                actual = sc.chapter_map(source)[target['chapterId']].get('meta', {}).get(target['field'])
-            elif kind == 'photo_tag':
-                present = target['value'] in source['photos']['photos'][target['path']].get('tags', {}).get(target['group'], [])
-                actual = present if target['operation'] == 'add' else not present
-            else:
-                actual = value if value in source['photos']['photos'][target['path']].get('notes', '') else None
+            actual = target_value(source, target, value)
             require(type(actual) is type(value) and actual == value, 'Claimed already-present content is absent')
         if all(required[d]['status'] == 'already_present' for d in ids):
             continue
@@ -450,6 +455,12 @@ def compile_plan(work, plan, allow_unresolved=False):
     patch['chapters'] = [dict(chapterId=c, changes=v) for c, v in chapters.items()]
     patch['photos'] = list(photos.values())
     result = sc.apply(source, patch, sha)
+    for action in plan['actions']:
+        did = action['destinationIds'][0]
+        value = action['value']
+        actual = target_value(result, required[did]['target'], value)
+        require(type(actual) is type(value) and actual == value,
+                'Automatic effects conflict with declared destination: ' + did + '; reconcile the explicit choice')
     checks = sc.validate(source, result)
     checks.update(readyForReview=not unresolved, unresolved=unresolved,
                   accountedDestinations=len(used), declaredScope=doc['scope'],

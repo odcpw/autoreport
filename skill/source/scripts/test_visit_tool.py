@@ -209,6 +209,26 @@ class Visit(unittest.TestCase):
             vt.checkpoint(work, dict(format='autobericht-checkpoint/1', revision=doc['revision'],
                 scope={'photos': ['photos/missing.jpg']}))
 
+    def test_automatic_tag_inclusion_cannot_override_a_declared_preservation_choice(self):
+        work, source = create(self.root,1,attach_inputs=False)
+        sc.row_map(source)[('4.8','4.8.1')]['workstate']['includeFinding']=False
+        vt.atomic(self.root/'source.json',source)
+        vt.attach(work,sidecar=self.root/'source.json',style_guide=self.root/'style.md')
+        fill(work,source);doc,_,_=vt.load(work)
+        item=doc['items'][0]
+        keep=destination('keep-inclusion',dict(kind='row',chapterId='4.8',rowId='4.8.1',field='includeFinding'),False)
+        keep.update(status='already_present',reason='Retain the existing exclusion')
+        vt.checkpoint(work,dict(format='autobericht-checkpoint/1',revision=doc['revision'],
+            updates=[dict(id=item['id'],destinations=[keep])]))
+        with self.assertRaisesRegex(ValueError,'Automatic effects conflict'):
+            vt.compile_plan(work,plan_for(work))
+        # An explicit edit makes this choice take precedence over tag activation.
+        keep['status']='apply';doc,_,_=vt.load(work)
+        vt.checkpoint(work,dict(format='autobericht-checkpoint/1',revision=doc['revision'],
+            updates=[dict(id=item['id'],destinations=[keep])]))
+        result,_=vt.compile_plan(work,plan_for(work))
+        self.assertFalse(sc.row_map(result)[('4.8','4.8.1')]['workstate']['includeFinding'])
+
     def test_missing_second_tag_or_secondary_chapter_binding_fails(self):
         work, source = create(self.root, 2); plan = fill(work, source)
         for choose in [lambda a: 'report' in a['destinationIds'][0], lambda a: len(a['destinationIds']) > 1]:

@@ -224,7 +224,7 @@ Markdown preview, saved plan and checks. It preserves customer answers, masters,
 paths/numbers, unrelated fields and untouched content. Draft text and newly added
 observation tags enable Include; changed rows remain Done=false unless explicit
 consultant validation is recorded. Chapter positives follow the same review rule.
-`verify` compares the entire delivered Sidecar against the reconciled result.
+`finish` also verifies every declared destination value after automatic inclusion/review effects; conflicting preservation choices must be reconciled explicitly. `verify` compares the entire delivered Sidecar against the reconciled result.
 When a checkout and Node are available, also run `verify_app.cjs --sidecar REPO
 SIDECAR` for actual application normalisation. This does not require a separate
 library upload and is distinct from an interactive local import/export test.
