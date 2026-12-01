@@ -219,3 +219,66 @@ test("French Word export inserts Chapter 0 customer context at the real DOCX bou
   assert.equal(notices.some((message) => /no CHAPTER0_FRONT_MATTER\$\$ marker; customer context was skipped/.test(message)), true);
   assert.equal(notices.some((message) => /using the bundled/.test(message)), false);
 });
+
+test("v2 Word reports preserve edited template paragraphs, native chapters, scoped profiles and agreed actions", async () => {
+  for (const [language, scope] of [["de", "all"], ["fr", "core"]]) {
+    const chartCalls = [];
+    const photoPath = "photos/resized/beleg.png";
+    const neutralImage = new Uint8Array(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+yB0UAAAAASUVORK5CYII=", "base64"));
+    const templateName = "Vorlage IST-Aufnahme-Bericht v2 " + language.toUpperCase() + ".docx";
+    const app = loadBrowserScripts([
+      "mini/shared/markdown.js", "mini/shared/report-rows.js", "mini/shared/word-docx-zip.js",
+      "mini/shared/word-docx-xml.js","mini/shared/sidecar-storage.js", "mini/shared/word-v2.js",
+      "mini/shared/word-v2-docx.js", "mini/shared/word-export.js",
+    ], {
+      Blob, Response, DecompressionStream, location: { href: "http://localhost/mini/index.html" },
+      createImageBitmap: async () => ({ width: 760, height: 500, close() {} }),
+      document: { createElement: () => ({
+        getContext: () => ({ drawImage() {} }), toBlob: cb => cb(new Blob([neutralImage], {type:"image/png"})),
+      }) },
+      AutoBerichtSpiderChart: {drawToBlob: async (rows, opts) => {
+        chartCalls.push({count:rows.length, options:opts});
+        return new Blob([neutralImage], {type:"image/png"});
+      }},
+    });
+    const root = new MemoryDirectoryHandle("project");
+    const templates = await root.getDirectoryHandle("templates", {create:true});
+    const zip = app.AutoBerichtWordDocxZip;
+    const original = fs.readFileSync(path.join(ROOT, "..", "templates", templateName));
+    const templateParts = await zip.unzipAllEntries(original.buffer.slice(original.byteOffset, original.byteOffset+original.byteLength));
+    const documentPart = templateParts.find(x => x.name === "word/document.xml");
+    documentPart.data = new TextEncoder().encode(new TextDecoder().decode(documentPart.data).replace("<w:body>",
+      "<w:body><w:p><w:r><w:t>Project-specific template wording</w:t></w:r></w:p>"));
+    templates.children.set(templateName, new MemoryFileHandle(templateName, zip.buildZipStore(templateParts)));
+    const photos = await root.getDirectoryHandle("photos",{create:true});
+    const resized = await photos.getDirectoryHandle("resized",{create:true});
+    resized.children.set("beleg.png",new MemoryFileHandle("beleg.png",neutralImage));
+    const photoDoc = {photos:{photos:{[photoPath]:{photoNumber:7,notes:"Visible on site",assessment:{chapterId:4,questionId:"IS-04.01",type:"observation",priority:2}}}}};
+    root.children.set("project_sidecar.json",new MemoryFileHandle("project_sidecar.json",new TextEncoder().encode(JSON.stringify(photoDoc))));
+    const data = {
+      version:2,language,scope,
+      chapters:Array.from({length:13},(_,i)=>({id:i+1,measures:i===0?["Suggested only"]:[],findings:"",positives:""})),
+      questions:[{id:"IS-04.01",chapter:4,kind:"question",firm:"yes",suva:0,firmNote:"Example & context",suvaNote:"Documented observation",
+        recommendation:"Inspect the guard",findingType:"improvement"}],
+      actions:[{slot:2,questionId:"IS-04.01",measure:"Agreed work",priority:"2",due:"2026-11-20",owner:"Team",successCriteria:"Guard checked"}],
+    };
+    const project={meta:{company:"Fiktiver Betrieb",locale:language+"-CH",reportSummary:{introduction:"Edited summary",positive:"Safe & clear"}},asaV2:data};
+    const scores = data.chapters.map(ch=>({id:String(ch.id),company:ch.id===1?0:null,consultant:ch.id===1?75:null}));
+    const output=await app.AutoBerichtWordExport.exportReportDocx({project,projectHandle:root,computeSpider:async()=>({effective:{chapters_1_11:scores.slice(0,11),chapters_1_13:scores}})});
+    const result=(await root.getDirectoryHandle("outputs")).children.get(path.basename(output.savedAs)).bytes;
+    const entries=await zip.unzipAllEntries(result.buffer.slice(result.byteOffset,result.byteOffset+result.byteLength));
+    const xml=new TextDecoder().decode(entries.find(x=>x.name==="word/document.xml").data);
+    for(const text of ["Project-specific template wording","Edited summary","Safe &amp; clear","Agreed work","Guard checked","Suggested only","Example &amp; context","Visible on site","Inspect the guard","75"]) assert.ok(xml.includes(text),text);
+    assert.doesNotMatch(xml,/\b[A-Z]+\d*_V2\$\$/);
+    assert.equal(xml.includes('w:name="asa_ch13"'),scope==="all");
+    assert.equal(xml.includes('w:anchor="asa_ch13"'),scope==="all");
+    assert.deepEqual(chartCalls.map(c=>c.count),scope==="all"?[11,13]:[11]);
+    assert.ok(chartCalls.every(c=>c.options.v2));
+    assert.equal(entries.filter(x=>/profil-(11|13)\.png$/.test(x.name)).length,chartCalls.length);
+    assert.ok(entries.some(x=>/beleg\.png$/.test(x.name)));
+    assert.ok(!entries.some(x=>x.name.includes("vbaProject")));
+    const view=app.AutoBerichtReportV2.buildView(project,{effective:{chapters_1_13:scores}},photoDoc.photos);
+    assert.equal(view.actions.length,1);assert.equal(view.actions[0].id,"action-2");
+    assert.equal(view.chapters[0].company,0);assert.equal(view.chapters[1].company,null);
+  }
+});

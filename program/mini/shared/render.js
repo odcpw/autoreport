@@ -8,6 +8,7 @@
       throw new Error("AutoBerichtMarkdown preview helpers are unavailable.");
     }
     const reportRows = window.AutoBerichtReportRows || {};
+    const assessmentEditor = window.AutoBerichtAssessmentEditor;
 
     const {
       chapterListEl,
@@ -92,10 +93,20 @@
     const buildPhotoIndex = () => {
       const reportIndex = new Map();
       const observationIndex = new Map();
+      const assessmentQuestions = new Map();
+      const assessmentChapters = new Map();
       const photoDoc = runtime.sidecarDoc?.photos;
       const photos = photoDoc?.photos || {};
       state.photoRoot = photoDoc?.photoRoot || "";
       Object.entries(photos).forEach(([path, data]) => {
+        const a = data?.assessment;
+        if (window.AutoBerichtPhotoAssessment?.validShape(a)) {
+          const entry = { path, notes: data.notes || "", photoNumber: data.photoNumber, assessment: a };
+          for (const [index, key] of [[assessmentQuestions, a.questionId], [assessmentChapters, a.chapterId]]) {
+            if (!index.has(key)) index.set(key, []);
+            index.get(key).push(entry);
+          }
+        }
         const reportTags = data?.tags?.report || [];
         reportTags.forEach((tag) => {
           const key = String(tag || "").trim();
@@ -123,7 +134,12 @@
       observationIndex.forEach((items) => {
         items.sort((a, b) => a.path.localeCompare(b.path, "de", { numeric: true }));
       });
+      for (const index of [assessmentQuestions, assessmentChapters]) {
+        index.forEach((items) => items.sort((a, b) => (a.photoNumber ?? Infinity) - (b.photoNumber ?? Infinity)
+          || a.path.localeCompare(b.path, "de", { numeric: true })));
+      }
       state.photoIndex = {
+        assessmentQuestions, assessmentChapters,
         report: reportIndex,
         observations: observationIndex,
       };
@@ -147,19 +163,24 @@
       return fileHandle.getFile();
     };
 
-    const loadOverlayImage = async (path) => {
+    let overlayRequest = 0;
+    const loadOverlayImage = async (path, description) => {
       if (!photoOverlayImage) return;
+      const request = ++overlayRequest;
+      photoOverlayImage.removeAttribute("src");
+      photoOverlayImage.alt = description || path;
       if (state.photoOverlay.url) {
         URL.revokeObjectURL(state.photoOverlay.url);
         state.photoOverlay.url = "";
       }
       try {
         const file = await resolvePhotoFile(path);
+        if (request !== overlayRequest) return;
         const url = URL.createObjectURL(file);
         state.photoOverlay.url = url;
         photoOverlayImage.src = url;
-        photoOverlayImage.alt = path;
       } catch (err) {
+        if (request !== overlayRequest) return;
         photoOverlayImage.removeAttribute("src");
         photoOverlayImage.alt = "Photo not available";
         setStatus(tf("status_photo_not_found", "Photo not found: {path}", { path }));
@@ -173,7 +194,14 @@
       const current = items[index];
       const filename = current.path.split("/").pop();
       if (photoOverlayTitle) {
-        photoOverlayTitle.textContent = `${tag} • Image ${index + 1} of ${items.length} • ${filename}`;
+        if (current.assessment) {
+          const a = current.assessment;
+          const words = window.AutoBerichtPhotoAssessment.labels(state.project?.asaV2?.language || state.project?.meta?.locale);
+          photoOverlayTitle.textContent = [`${words.photo} ${current.photoNumber || filename} (${index + 1}/${items.length})`,
+            a.questionId, words[a.type], a.priority ? `P${a.priority}` : "", current.notes].filter(Boolean).join(" · ");
+        } else {
+          photoOverlayTitle.textContent = `${tag} • Image ${index + 1} of ${items.length} • ${filename}`;
+        }
       }
       if (photoOverlayPrevBtn) {
         photoOverlayPrevBtn.disabled = items.length <= 1;
@@ -181,7 +209,7 @@
       if (photoOverlayNextBtn) {
         photoOverlayNextBtn.disabled = items.length <= 1;
       }
-      loadOverlayImage(current.path);
+      loadOverlayImage(current.path, current.notes);
     };
 
     const openPhotoOverlay = (tag, kind = "report") => {
@@ -203,6 +231,7 @@
 
     const closePhotoOverlay = () => {
       if (!photoOverlayEl) return;
+      overlayRequest++;
       photoOverlayEl.classList.remove("is-open");
       photoOverlayEl.setAttribute("aria-hidden", "true");
       if (state.photoOverlay.url) {
@@ -1595,12 +1624,11 @@
         meta.city = String(value || "").trim();
         scheduleProjectAutosave();
       }, { colSpan: 2 }));
-      formGrid.appendChild(createMetaField(t("project_meta_locale", "Locale"), meta.locale || "", async (value) => {
+      const isAssessment = assessmentEditor?.active(state.project);
+      const catalogWords = isAssessment ? assessmentEditor.strings(state.project) : null;
+      const languageField = createMetaField(catalogWords?.catalogLanguage || t("project_meta_locale", "Locale"),
+        isAssessment ? state.project.asaV2.language + "-CH" : meta.locale || "", async (value) => {
         const nextLocale = String(value || "").trim();
-        meta.locale = nextLocale;
-        if (nextLocale) {
-          ctx.i18n.setLocale(nextLocale);
-        }
         const shouldBootstrap = runtime.awaitingLocaleBootstrap
           && Array.isArray(state.project?.chapters)
           && state.project.chapters.length === 0
@@ -1610,7 +1638,10 @@
           await seedBootstrapHandler(nextLocale, { deferSave: false });
           return;
         }
+        meta.locale = nextLocale;
+        if (nextLocale) ctx.i18n.setLocale(nextLocale);
         scheduleProjectAutosave();
+        renderChapterList();
       }, {
         colSpan: 5,
         select: true,
@@ -1620,7 +1651,14 @@
           { value: "fr-CH", label: "FR" },
           { value: "it-CH", label: "IT" },
         ],
-      }));
+      });
+      if (catalogWords) {
+        languageField.querySelector("select").disabled = true;
+        const hint = document.createElement("small");
+        hint.textContent = catalogWords.languageHint;
+        languageField.appendChild(hint);
+      }
+      formGrid.appendChild(languageField);
       formGrid.appendChild(createMetaField(t("project_meta_backup", "Auto-backup (minutes)"), String(meta.autobackupMinutes ?? 30), (value) => {
         const raw = Number(value);
         meta.autobackupMinutes = Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 30;
@@ -1698,6 +1736,7 @@
           }
         },
       });
+      exportCard.card.id = "asa-project-exports";
       page.appendChild(exportCard.card);
 
       const runPptExport = async ({ button, mode }) => {
@@ -2007,7 +2046,17 @@
         await renderSpider();
       });
 
-      page.appendChild(spiderCard);
+      if (assessmentEditor?.active(state.project)) {
+        const labels = assessmentEditor.strings(state.project);
+        const profileLink = createToolCard({
+          title: labels.profiles,
+          buttonLabel: labels.adjustment,
+          onClick: () => openAssessment("adjustment"),
+        });
+        page.appendChild(profileLink.card);
+      } else {
+        page.appendChild(spiderCard);
+      }
 
       const debugCard = createToolCard({
         title: t("project_tool_log_title", "Debug Log"),
@@ -2021,13 +2070,43 @@
       page.appendChild(debugCard.card);
 
       rowsEl.appendChild(page);
-      renderSpider().catch((err) => {
-        debug.logLine("error", `Project spider initial render failed: ${err.message || err}`);
-      });
+      if (!assessmentEditor?.active(state.project)) {
+        renderSpider().catch((err) => {
+          debug.logLine("error", `Project spider initial render failed: ${err.message || err}`);
+        });
+      }
+    };
+
+    const openAssessment = (anchor, force = false) => {
+      if (!assessmentEditor?.available(state.project)) return;
+      if (runtime.pendingBootstrapWrite) scheduleAutosave();
+      elements.settingsModal?.classList.remove("is-open");
+      elements.settingsModal?.setAttribute("aria-hidden", "true");
+      if (force || state.selectedChapterId !== assessmentEditor.VIEW_ID) {
+        state.selectedChapterId = assessmentEditor.VIEW_ID;
+        render();
+      }
+      const target = anchor ? document.getElementById("asa-" + anchor) : chapterTitleEl;
+      assessmentEditor.focusTarget(target);
     };
 
     const renderChapterList = () => {
       chapterListEl.innerHTML = "";
+      if (elements.sidebarAssessmentBtn && assessmentEditor) {
+        const btn = elements.sidebarAssessmentBtn;
+        btn.hidden = runtime.awaitingLocaleBootstrap || !assessmentEditor.available(state.project);
+        btn.textContent = assessmentEditor.strings(state.project).title;
+        btn.classList.toggle("active", state.selectedChapterId === assessmentEditor.VIEW_ID);
+        if (state.selectedChapterId === assessmentEditor.VIEW_ID) btn.setAttribute("aria-current","page");
+        else btn.removeAttribute("aria-current");
+        if (!btn.dataset.bound) {
+          btn.addEventListener("click", () => openAssessment());
+          btn.dataset.bound = "1";
+        }
+      }
+      if (elements.chapterFiltersEl) {
+        elements.chapterFiltersEl.hidden = state.selectedChapterId === assessmentEditor?.VIEW_ID;
+      }
       if (elements.sidebarProjectBtn) {
         if (!elements.sidebarProjectBtn.dataset.bound) {
           elements.sidebarProjectBtn.addEventListener("click", () => {
@@ -2037,6 +2116,18 @@
           elements.sidebarProjectBtn.dataset.bound = "1";
         }
         elements.sidebarProjectBtn.classList.toggle("active", state.selectedChapterId === PROJECT_VIEW_ID);
+      }
+      if (assessmentEditor?.active(state.project)) {
+        if (elements.chapterFiltersEl) elements.chapterFiltersEl.hidden = true;
+        for (const chapter of state.project.asaV2.chapters) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = chapter.id + " · " + chapter.title;
+          button.title = button.textContent;
+          button.addEventListener("click", () => openAssessment("chapter-" + chapter.id));
+          chapterListEl.appendChild(button);
+        }
+        return;
       }
       const orderedChapters = [...state.project.chapters].sort((a, b) =>
         stateHelpers.compareIdSegments(a.id, b.id),
@@ -2070,6 +2161,18 @@
       pill.addEventListener("click", () => {
         openPhotoOverlay(tag, kind);
       });
+      return pill;
+    };
+
+    const createAssessmentPhotoPill = (questionId, chapterId) => {
+      const key = questionId || Number(chapterId);
+      const kind = questionId ? "assessmentQuestions" : "assessmentChapters";
+      const pill = createPhotoPill(key, kind);
+      if (!pill) return null;
+      const words = window.AutoBerichtPhotoAssessment.labels(state.project?.asaV2?.language || state.project?.meta?.locale);
+      pill.textContent = `${words.photos} (${getPhotosForTag(key, kind).length})`;
+      pill.title = questionId ? `${words.question} ${questionId}` : `${words.chapter} ${chapterId}`;
+      pill.setAttribute("aria-label", `${pill.textContent} · ${pill.title}`);
       return pill;
     };
 
@@ -2778,6 +2881,25 @@
 
     const renderRows = () => {
       rowsEl.innerHTML = "";
+      if (assessmentEditor && state.selectedChapterId === assessmentEditor.VIEW_ID) {
+        const title = document.createElement("h1");
+        title.textContent = assessmentEditor.strings(state.project).title;
+        title.className = "asa-page-title";
+        chapterTitleEl.replaceChildren(title);
+        chapterTitleEl.tabIndex = -1;
+        assessmentEditor.render(rowsEl, ctx, {
+          changed: () => scheduleAutosave(),
+          importWorkbook: () => elements.importSelfBtn?.click(),
+          photoPill: (id, chapter) => createAssessmentPhotoPill(id, chapter),
+          exports: () => {
+            state.selectedChapterId = PROJECT_VIEW_ID;
+            render();
+            const target = document.querySelector("#asa-project-exports button");
+            assessmentEditor.focusTarget(target);
+          },
+        });
+        return;
+      }
       if (state.selectedChapterId === PROJECT_VIEW_ID) {
         renderChapterTitle({
           id: PROJECT_VIEW_ID,
@@ -2829,6 +2951,7 @@
     return {
       buildPhotoIndex,
       getPhotosForTag,
+      createAssessmentPhotoPill,
       openPhotoOverlay,
       closePhotoOverlay,
       stepPhotoOverlay,
@@ -2842,6 +2965,7 @@
       openChapterPreview,
       closeChapterPreview,
       renderChapterList,
+      openAssessment,
       renderChapterTitle,
       renderRows,
       render,

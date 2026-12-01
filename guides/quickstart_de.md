@@ -1,6 +1,18 @@
 # AutoBericht Schnellstart (DE)
 
-Diese Anleitung ist für neue Anwender:innen mit technischem Grundverständnis. UI-Begriffe sind **englisch**, wie in der App.
+## Selbstbeurteilung v2
+
+Wähle beim Anlegen eines Projekts Deutsch. Die 125 Fragen stehen auf einer Seite. Du kannst direkt im Browser antworten oder die Excel-Datei der Firma über **Excel-Fragebogen importieren** einlesen. Ein erneuter Import ordnet die Antworten anhand der Frage-Nr. zu.
+
+- **Firma** wählt Ja, Nein oder N/A. **Suva** bewertet in 25-%-Schritten von 0 % bis 100 % oder mit N/A. Offene und nicht anwendbare Fragen zählen nicht zum Mittelwert. Die ISO-Frage dient als Betriebsangabe.
+- Öffne bei einer Frage **Notizen und Zuordnungen** für Belege, Gesprächshilfe, EKAS-Einstufung, FK-Index und Präventionskultur. Im PhotoSorter verknüpfst du das Foto mit dem Kapitel und der Frage.
+- Unter **Kapitelwerte justieren** kannst du den Suva-Kapitelwert anpassen und begründen. Die beiden Spinnen zeigen die Kapitel 1–11 und 1–13.
+- Unter **Bericht bearbeiten** wählst du den Berichtsumfang und bearbeitest die Zusammenfassung und die Vorschläge. Übernimm vereinbarte Massnahmen in den Aktionsplan. Erfasse Priorität, Verantwortliche, Termin und Wirkungskontrolle.
+- Die Projektansicht erstellt Word-Bericht, PowerPoint-Präsentation und Excel-Aktionsplan im Projektordner unter `outputs/`. Antworten, Notizen und Fotozuordnungen werden in der lokalen `project_sidecar.json` gespeichert.
+
+Die Word-Vorlage im Projektordner `templates/` lässt sich direkt in Word bearbeiten. Jedes Kapitel enthält die beiden Beurteilungen, positive Feststellungen, Verbesserungspotenzial und Lösungsvorschläge mit Priorität. In Kapitel 4 kommen die Stichproben hinzu. Die Einfügemarken mit `$$` zeigen, wo AutoBericht die Inhalte einsetzt. [Einfügemarken der Word-Vorlage](../templates/README.md)
+
+Die folgenden Abschnitte zeigen die englischen Bedienelemente der gemeinsamen Projektwerkzeuge und der bisherigen Kapitelansicht.
 
 ## 1) Repo und Projektordner anlegen
 1. Lege einen Repo-Ordner an, z. B. `C:\AutoBericht`.

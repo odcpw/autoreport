@@ -375,7 +375,33 @@
     };
   });
 
+  // Use the assessment model's independent denominators and stored Suva adjustment.
+  // Both the report and the editor receive percentages on the same 0–100 scale.
+  const assessmentSpider = (assessment) => {
+    const profiles = window.AutoBerichtAsaV2.chartProfiles(assessment);
+    const percent = value => Number.isFinite(value) ? 100 * value : null;
+    const series = (rows, effective) => rows.map(row => ({
+      id: String(row.id),
+      label: row.title,
+      company: percent(row.firm),
+      consultant: percent(effective ? row.suva : row.suvaCalculated),
+    }));
+    const scopes = effective => ({
+      chapters_1_11: series(profiles.core, effective),
+      chapters_1_13: series(profiles.all, effective),
+    });
+    return {
+      schemaVersion: "2",
+      generatedAt: new Date().toISOString(),
+      baseline: scopes(false),
+      effective: scopes(true),
+    };
+  };
+
   const computeSpider = async ({ project, overrides = {}, dirHandle = null }) => {
+    if (project?.asaV2?.version === 2) {
+      return assessmentSpider(project.asaV2);
+    }
     const { weights, source } = await loadWeights(dirHandle);
     const normOverrides = normalizeOverrides(overrides);
     const baseline = computeChapterScores(project, weights);
@@ -399,6 +425,7 @@
 
   window.AutoBerichtSpider = {
     computeSpider,
+    assessmentSpider,
     loadWeights,
     normalizeOverrides,
   };

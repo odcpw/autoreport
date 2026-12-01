@@ -21,6 +21,9 @@
     AutoBerichtSpider: ["computeSpider"],
     AutoBerichtSpiderUi: ["init"],
     AutoBerichtBindEvents: ["bind"],
+    AutoBerichtAsaV2: ["loadSeed","chapterScores"],
+    AutoBerichtAssessmentEditor: ["render"],
+    AutoBerichtAssessmentCharts: ["render","renderReportSettings"],
   }, { appName: "AutoBericht", statusElementId: "status" });
 
   const elements = modules.AutoBerichtElements.getElements();
@@ -100,10 +103,20 @@
     seeds,
     renderApi,
     spiderModule,
+    asaV2: modules.AutoBerichtAsaV2,
   });
   const importSelfHandler = importModule.createHandler(ctx, {
     renderRows: renderApi.renderRows,
     saveSidecar: ioApi.saveSidecar,
+    onV2Imported: async assessment => {
+      if (runtime.awaitingLocaleBootstrap) {
+        await ioApi.bootstrapProjectFromSeed(assessment.language + "-CH", { assessment, deferSave: true });
+      } else {
+        state.project.meta.locale = assessment.language + "-CH";
+        ctx.i18n.setLocale(state.project.meta.locale);
+      }
+      renderApi.openAssessment(null, true);
+    },
   });
 
   const ensureFsAccess = () => {
@@ -237,7 +250,7 @@
       }
     }
     if (spiderUiModule.init) {
-      spiderUiModule.init(ctx, { spider: spiderModule, ioApi });
+      spiderUiModule.init(ctx, { spider: spiderModule, ioApi, openAssessment: renderApi.openAssessment });
     }
   };
 

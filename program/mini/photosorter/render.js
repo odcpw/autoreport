@@ -321,6 +321,7 @@
       }
       renderViewer();
       renderPanels();
+      actions.renderAssessment?.();
       actions.enableActions();
     };
 

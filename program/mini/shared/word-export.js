@@ -921,6 +921,26 @@
     notify = () => {},
   }) => {
     if (!projectHandle) throw new Error("Project folder not selected.");
+    if (project?.asaV2?.version === 2) {
+      const score = typeof computeSpider === "function"
+        ? await computeSpider({ project, overrides: spiderOverrides, dirHandle: projectHandle })
+        : null;
+      const source = window.AutoBerichtReportV2;
+      const view = source.buildView(project, score, await source.getPhotoBranch(projectHandle));
+      const path = "templates/Vorlage IST-Aufnahme-Bericht v2 " + view.locale.toUpperCase() + ".docx";
+      const templateFile = await resolveWordTemplateFile(projectHandle, path, notify);
+      const bytes = await window.AutoBerichtWordV2.build({
+        view, templateFile, readFile: path => tryReadProjectFile(projectHandle, path),
+        imageToPng: file => resizeImage(file, 1280), getImageDimensions, notify,
+      });
+      const outputs = await getOutputsDirectory(projectHandle);
+      const date = new Date().toLocaleDateString("sv-SE");
+      const slug = toFileSafeSlug(view.meta.company || view.meta.projectName, view.labels.firm);
+      const label = view.locale === "fr" ? "Rapport-etat-des-lieux" : "Bericht-Ist-Aufnahme";
+      const name = date + "-" + slug + "-" + label + ".docx";
+      await writeFileHandle(outputs, name, bytes, "outputs/" + name);
+      return { savedAs: "outputs/" + name };
+    }
     const templatePath = resolveWordTemplatePath(project?.meta?.locale || "de-CH");
     const templateFile = await resolveWordTemplateFile(projectHandle, templatePath, notify);
     const entries = await unzipAllEntries(await templateFile.arrayBuffer());

@@ -24,3 +24,24 @@ test("Word templates are valid and expose the required Chapter 0 markers", { ski
     assert.match(extraction.stdout, /SPIDER\$\$/);
   });
 });
+
+test("published ASA v2 Word templates have only reviewed parts and all native insertion markers", async () => {
+  const fs = require("node:fs");
+  const {loadBrowserScripts} = require("./helpers");
+  const {AutoBerichtWordDocxZip} = loadBrowserScripts(["mini/shared/word-docx-zip.js"], {Blob, Response, DecompressionStream});
+  const markers = ["TITLE","CONTENTS","GLOSSARY","FRONT","SUMMARY","COMPARISON","SAMPLES4","ACTIONPLAN","BEGIN12","END12","BEGIN13","END13"];
+  for (let chapter=1; chapter<=13; chapter++) {
+    for (const field of ["CHAPTER","POSITIVE","IMPROVE","SOLUTIONS","PHOTOS"]) markers.push(field+chapter);
+  }
+  for (const lang of ["DE","FR"]) {
+    const source = fs.readFileSync(path.join(ROOT,"..","templates",`Vorlage IST-Aufnahme-Bericht v2 ${lang}.docx`));
+    const entries = await AutoBerichtWordDocxZip.unzipAllEntries(source.buffer.slice(source.byteOffset,source.byteOffset+source.byteLength));
+    assert.deepEqual(Array.from(entries,e=>e.name).sort(),["[Content_Types].xml","_rels/.rels","word/_rels/document.xml.rels","word/document.xml","word/footer1.xml","word/settings.xml","word/styles.xml"].sort());
+    const parts = Object.fromEntries(entries.map(e=>[e.name, Buffer.from(e.data).toString("utf8")]));
+    assert.doesNotMatch(Object.values(parts).join(""),/TargetMode="External"|w:(?:comment|ins|del|object|drawing|hyperlink|altChunk)\b|macroEnabled|vbaProject/);
+    const body = parts["word/document.xml"];
+    assert.deepEqual([...body.matchAll(/<w:t>([A-Z0-9]+)_V2\$\$<\/w:t>/g)].map(m=>m[1]).sort(),markers.slice().sort());
+    for (const bookmark of ["asa_foreword","asa_summary","asa_profile","asa_actions",...Array.from({length:13},(_,i)=>`asa_ch${i+1}`)]) assert.ok(body.includes(`w:name="${bookmark}"`));
+    for (const style of ["Contents","ListText","Light","TableHeader","TableBody"]) assert.ok(parts["word/styles.xml"].includes(`w:styleId="${style}"`));
+  }
+});

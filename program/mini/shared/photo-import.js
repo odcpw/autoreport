@@ -620,6 +620,15 @@
         assignedPaths.add(`${sanitizeFolderName(TRAINING_FOLDER)}/${sanitizeFolderName(label)}`);
       });
 
+      const assessment = photo.assessment;
+      const model = window.AutoBerichtPhotoAssessment;
+      if (model?.validShape(assessment)) {
+        const directory = localeBase === "fr" ? "MSST" : "ASA";
+        const parts = [directory, String(assessment.chapterId).padStart(2, "0"), assessment.questionId,
+          model.labels(localeBase)[assessment.type]];
+        if (assessment.priority != null) parts.push(`P${assessment.priority}`);
+        assignedPaths.add(parts.map(sanitizeFolderName).join("/"));
+      }
       if (!assignedPaths.size) {
         addPhotoToPath("unsorted", photo);
       } else {

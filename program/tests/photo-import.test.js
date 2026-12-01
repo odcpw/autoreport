@@ -293,3 +293,20 @@ test("the PhotoSorter import action reports when file dates were used", async ()
   assert.equal(scanned, 1);
   assert.equal(state.projectDoc.photoRoot, "photos/resized");
 });
+
+test("exports assessment evidence by chapter, stable question ID, localized type and priority alongside legacy tags", async () => {
+  const browser = loadBrowserScripts(["mini/shared/photo-assessment.js", "mini/shared/photo-import.js"]);
+  for (const [locale, rootName, label] of [["fr-CH", "MSST", "Observation sur place"], ["de-CH", "ASA", "Beobachtung vor Ort"]]) {
+    const root = createDirectory("project");
+    const bytes = Buffer.from("test image");
+    const photo = { path: "photos/resized/a.jpg", file: {name: "a.jpg", bytes}, tags: { training: ["Legacy"] },
+      assessment: { chapterId: 4, questionId: "DEMO-04.01", type: "observation", priority: 1 } };
+    const result = await browser.AutoBerichtPhotoImport.exportTaggedPhotos({ projectHandle: root, photos: [photo], locale });
+    assert.equal(result.count, 1);
+    assert.equal(result.copyCount, 2);
+    for (const path of [[rootName, "04", "DEMO-04.01", label, "P1"], ["Training", "Legacy"]]) {
+      const directory = await getNestedDirectory(root, ["photos", "export", ...path]);
+      assert.equal((await (await directory.getFileHandle("a.jpg")).getFile()).bytes.toString(), "test image");
+    }
+  }
+});

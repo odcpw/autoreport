@@ -285,6 +285,8 @@
       }
       state.activeTagFilters = { report: [], observations: [], training: [] };
       state.filterMode = "all";
+      state.assessmentChapterFilter = null;
+      state.assessmentRatingFilter = "";
       const rawSidecar = await sidecarStorage.readSidecar(state.projectHandle, { allowMissing: true });
       // A flat pre-February sidecar keeps the photo map at the root; lift it
       // into the photos branch so tags and options are read, not dropped.

@@ -1135,7 +1135,7 @@
     types.appendChild(node);
   };
 
-  const createSlideRelDoc = (layoutPartName, imageTargets, hyperlinkTargets = []) => {
+  const createSlideRelDoc = (layoutPartName, imageTargets, hyperlinkTargets = [], chartPart = "") => {
     const relsDoc = parseXml(`<Relationships xmlns="${NS_REL}"/>`, "slide rels");
     const root = relsDoc.documentElement;
 
@@ -1162,6 +1162,13 @@
       root.appendChild(rel);
     });
 
+    if (chartPart) {
+      const rel = relsDoc.createElementNS(NS_REL, "Relationship");
+      rel.setAttribute("Id", "rIdRadar");
+      rel.setAttribute("Type", NS_R + "/chart");
+      rel.setAttribute("Target", "../charts/" + chartPart.split("/").pop());
+      root.appendChild(rel);
+    }
     return serializeXml(relsDoc);
   };
 
@@ -1196,7 +1203,7 @@
     const value = bullet ? trimmed.slice(2) : String(line || "");
     const paragraphProperties = bullet
       ? "<a:pPr marL=\"342900\" indent=\"-285750\"><a:buChar char=\"•\"/></a:pPr>"
-      : "";
+      : options.explicitBullets ? '<a:pPr marL="0" indent="0"><a:buNone/></a:pPr>' : "";
     const lang = options.inherit === true ? "" : " lang=\"en-US\"";
     return `<a:p>${paragraphProperties}${paragraphRunsXml(value, options)}<a:endParaRPr${lang}/></a:p>`;
   };
@@ -1260,7 +1267,7 @@
     ].join("");
   };
 
-  const textPlaceholderShapeXml = ({ id, name, text, phType = "body", idxKey = "", linkRelIds = new Map() }) => {
+  const textPlaceholderShapeXml = ({ id, name, text, phType = "body", idxKey = "", linkRelIds = new Map(), explicitBullets = false }) => {
     const idxAttr = idxKey ? ` idx=\"${xmlEscape(idxKey)}\"` : "";
     return [
       "<p:sp>",
@@ -1270,7 +1277,7 @@
       `<p:nvPr><p:ph type=\"${xmlEscape(phType)}\"${idxAttr}/></p:nvPr>`,
       "</p:nvSpPr>",
       "<p:spPr/>",
-      textBodyXmlInherit(text, { linkRelIds }),
+      textBodyXmlInherit(text, { linkRelIds, explicitBullets }),
       "</p:sp>",
     ].join("");
   };
@@ -1365,6 +1372,9 @@
     body,
     images,
     preservePicPlaceholders = false,
+    radarBounds = null,
+    radarNote = "",
+    explicitBullets = false,
     linkRelIds = new Map(),
   }) => {
     let nextShapeId = 2;
@@ -1412,6 +1422,7 @@
           name: `Body ${nextShapeId}`,
           text: String(body || ""),
           phType: bodySlot.type,
+          explicitBullets,
           idxKey: bodySlot.idxKey || "",
           linkRelIds,
         }));
@@ -1431,6 +1442,13 @@
       nextShapeId += 1;
     }
 
+    if (radarBounds) {
+      shapes.push(window.AutoBerichtPptxV2.graphicFrame(radarBounds, "rIdRadar"));
+      if (radarNote) {
+        shapes.push(textShapeXml({id:51, name:"Profile note", text:radarNote, size:1250,
+          bounds:{x:radarBounds.x, y:radarBounds.y + radarBounds.cy, cx:radarBounds.cx, cy:380000}}));
+      }
+    }
     const picSlots = listPictureSlots(layoutInfo);
     (images || []).forEach((img, index) => {
       const slot = picSlots[index] || picSlots[0];
@@ -1777,8 +1795,13 @@
           continue;
         }
         // eslint-disable-next-line no-await-in-loop
-        const loaded = await loadProjectImage(projectHandle, String(source || ""), binaryCache);
-        materialized.push(loaded);
+        try {
+          const loaded = await loadProjectImage(projectHandle, String(source || ""), binaryCache);
+          materialized.push(loaded);
+        } catch (error) {
+          if (!slide.missingPhotoText || !String(error.message || "").startsWith("Photo not found:")) throw error;
+          slide.body = [slide.body, slide.missingPhotoText].filter(Boolean).join("\n");
+        }
       }
       out.push({
         ...slide,
@@ -1824,15 +1847,33 @@
         `rId${mediaTargets.length + index + 2}`,
       ]));
 
+      let chartPart = "", radarBounds = null;
+      if (slide.radar) {
+        const basename = "asaProfile" + nextSlide;
+        chartPart = "ppt/charts/" + basename + ".xml";
+        setEntryText(templateMap, chartPart, window.AutoBerichtPptxV2.radarXml(slide.radar));
+        setEntryBytes(templateMap, "ppt/embeddings/" + basename + ".xlsx", window.AutoBerichtPptxV2.embeddedScores(slide.radar));
+        setEntryText(templateMap, relsPartNameForPart(chartPart),
+          '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="' + NS_REL + '"><Relationship Id="rId1" Type="' + NS_R + '/package" Target="../embeddings/' + basename + '.xlsx"/></Relationships>');
+        ensureContentTypeOverride(docs.contentTypes, "/" + chartPart, "application/vnd.openxmlformats-officedocument.drawingml.chart+xml");
+        ensureContentTypeDefault(docs.contentTypes, "xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        const size = firstByLocalName(docs.presentation, "sldSz");
+        const width = Number(size.getAttribute("cx")), height = Number(size.getAttribute("cy"));
+        radarBounds = {x: Math.round(width * 0.045), y: Math.round(height * 0.17),
+          cx: Math.round(width * 0.91), cy: Math.round(height * 0.71)};
+      }
       const slideXml = buildSlideXml({
         layoutInfo,
+        radarBounds,
+        radarNote: slide.radar?.t.gap,
+        explicitBullets: slide.explicitBullets === true,
         title: slide.title,
         body: slide.body,
         images: slide.images,
         preservePicPlaceholders: slide.preservePicPlaceholders === true,
         linkRelIds,
       });
-      const slideRelXml = createSlideRelDoc(layoutInfo.partName, mediaTargets, hyperlinkTargets);
+      const slideRelXml = createSlideRelDoc(layoutInfo.partName, mediaTargets, hyperlinkTargets, chartPart);
 
       const slidePart = `ppt/slides/slide${nextSlide}.xml`;
       const slideRelPart = `ppt/slides/_rels/slide${nextSlide}.xml.rels`;
@@ -1880,6 +1921,38 @@
       layoutInfos,
       slides,
     });
+  };
+
+  // Only a v2 report replaces the template's sample pages. Remove orphaned sample pictures,
+  // notes and embedded workbooks as well, so sharing the file shares only its live content.
+  const keepReachableParts = (map) => {
+    const keep = new Set(["[Content_Types].xml"]);
+    const walk = (part) => {
+      const relPath = part ? relsPartNameForPart(part) : "_rels/.rels";
+      if (keep.has(relPath) || !map.has(relPath)) return;
+      keep.add(relPath);
+      const rels = parseXml(getEntryText(map, relPath), relPath);
+      let changed = false;
+      for (const rel of Array.from(rels.documentElement.children)) {
+        const type = rel.getAttribute("Type") || "";
+        if (/\/(thumbnail|extended-properties)$/.test(type)) {
+          rel.remove(); changed = true; continue;
+        }
+        if (rel.getAttribute("TargetMode") === "External") continue;
+        const target = resolveRelativePartName(part, rel.getAttribute("Target"));
+        if (map.has(target) && !keep.has(target)) {
+          keep.add(target); walk(target);
+        }
+      }
+      if (changed) setEntryText(map, relPath, serializeXml(rels));
+    };
+    walk("");
+    for (const name of map.keys()) if (!keep.has(name)) map.delete(name);
+    const types = parseXml(getEntryText(map, "[Content_Types].xml"), "[Content_Types].xml");
+    for (const entry of Array.from(types.documentElement.children)) {
+      if (entry.localName === "Override" && !keep.has(normalizePartName(entry.getAttribute("PartName")))) entry.remove();
+    }
+    setEntryText(map, "[Content_Types].xml", serializeXml(types));
   };
 
   const insertReportSlidesAtAnchor = ({
@@ -1934,14 +2007,15 @@
     notify = () => {},
   }) => {
     if (!projectHandle) throw new Error("Project folder not selected.");
-    if (!project || !Array.isArray(project.chapters)) {
+    const v2 = mode === "report" && project?.asaV2?.version === 2;
+    if (!project || (!v2 && !Array.isArray(project.chapters))) {
       throw new Error("Project content is missing or invalid.");
     }
     if (!sidecarDoc || typeof sidecarDoc !== "object") {
       throw new Error("Sidecar data is missing.");
     }
 
-    const locale = String(project?.meta?.locale || "de-CH");
+    const locale = String(v2 ? project.asaV2.language || project.meta?.locale || "de" : project?.meta?.locale || "de-CH");
     const suffix = localeSuffix(locale);
     const templatePath = mode === "report"
       ? (REPORT_PPT_TEMPLATE_BY_SUFFIX[suffix] || REPORT_PPT_TEMPLATE_BY_SUFFIX.d)
@@ -1966,7 +2040,7 @@
     let plannedSlides = [];
 
     if (mode === "report") {
-      validateReportTemplate(layoutInfos);
+      if (!v2) validateReportTemplate(layoutInfos);
       if (typeof computeSpider !== "function") {
         throw new Error("Spider calculation helper is unavailable.");
       }
@@ -1975,20 +2049,20 @@
         overrides: spiderOverrides || {},
         dirHandle: projectHandle,
       });
-      const spiderImage = await drawSpiderPng(
-        spiderData,
-        String(project?.meta?.company || "").trim() || "Company",
-        project,
-      );
-      plannedSlides = await buildReportSlidePlan({
-        project,
-        sidecarDoc,
-        layoutInfos,
-        toText,
-        compareIdSegments,
-        spiderImage,
-        omitReportPhotos: reportVariant === "idms",
-      });
+      if (v2) {
+        const view = window.AutoBerichtReportV2.buildView(project, spiderData, sidecarDoc.photos);
+        plannedSlides = window.AutoBerichtPptxV2.makePlan({ project, view, omitPhotos: reportVariant === "idms" });
+      } else {
+        const spiderImage = await drawSpiderPng(
+          spiderData,
+          String(project?.meta?.company || "").trim() || "Company",
+          project,
+        );
+        plannedSlides = await buildReportSlidePlan({
+          project, sidecarDoc, layoutInfos, toText, compareIdSegments, spiderImage,
+          omitReportPhotos: reportVariant === "idms",
+        });
+      }
     } else if (mode === "training") {
       const training = buildTrainingSlidePlan({ project, sidecarDoc });
       validateTrainingTemplate(layoutInfos, locale, training.tagsUsed);
@@ -2009,7 +2083,10 @@
       binaryCache,
     });
 
-    if (mode === "report") {
+    if (v2) {
+      writeSlidesToTemplate({ templateMap, layoutInfos, slides: materializedSlides });
+      keepReachableParts(templateMap);
+    } else if (mode === "report") {
       insertReportSlidesAtAnchor({
         templateMap,
         layoutInfos,
@@ -2028,11 +2105,13 @@
     const stamp = formatDateIso(new Date());
     const companySlug = toFileSafeSlug(project?.meta?.company || project?.meta?.projectName || "", "Company");
 
-    const outName = mode === "report"
-      ? reportVariant === "idms"
-        ? `${stamp}-${companySlug}-Bericht-Besprechung-IDMS.pptx`
-        : `${stamp}-${companySlug}-Bericht-Besprechung.pptx`
-      : `${stamp}-${companySlug}-Seminar-Slides.pptx`;
+    let stem = mode === "report" ? "Bericht-Besprechung" : "Seminar-Slides";
+    if (v2) {
+      const span = project.asaV2.scope === "core" ? "1-11" : "1-13";
+      stem = (suffix === "f" ? "Discussion-etat-des-lieux" : "Besprechung-Ist-Aufnahme") + "-" + span;
+    }
+    const variant = mode === "report" && reportVariant === "idms" ? "-IDMS" : "";
+    const outName = `${stamp}-${companySlug}-${stem}${variant}.pptx`;
 
     await writeFileHandle(outputs, outName, outputBytes, `outputs/${outName}`);
 

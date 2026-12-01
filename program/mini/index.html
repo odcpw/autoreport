@@ -6,6 +6,8 @@
   <title>AutoBericht Minimal Chapter Editor</title>
   <link rel="stylesheet" href="shared/ui.css" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="shared/assessment-editor.css" />
+  <link rel="stylesheet" href="shared/assessment-charts.css" />
 </head>
 <body>
   <div class="app">
@@ -25,6 +27,7 @@
     <div class="layout">
       <aside class="sidebar">
         <button id="sidebar-project" class="sidebar-project">Project</button>
+        <button type="button" id="sidebar-assessment" class="sidebar-project" hidden>Selbstbeurteilung</button>
         <h2>Chapters</h2>
         <nav id="chapter-list"></nav>
         <div class="filters">
@@ -267,11 +270,17 @@
   <script src="shared/spider.js"></script>
   <script src="shared/spider-ui.js"></script>
   <script src="shared/spider-chart.js"></script>
+  <script src="shared/assessment-charts.js"></script>
+  <script src="shared/assessment-editor.js"></script>
+  <script src="shared/word-v2.js"></script>
+  <script src="shared/word-v2-docx.js"></script>
   <script src="shared/word-export.js"></script>
+  <script src="shared/pptx-v2.js"></script>
   <script src="shared/pptx-export.js"></script>
   <script src="shared/io-sidecar.js"></script>
   <script src="shared/self-assessment.js"></script>
   <script src="shared/import-self.js"></script>
+  <script src="shared/photo-assessment.js"></script>
   <script src="shared/render.js"></script>
   <script src="shared/elements.js"></script>
   <script src="shared/bind-events.js"></script>

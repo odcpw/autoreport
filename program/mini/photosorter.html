@@ -66,6 +66,22 @@
       <div class="layout-splitter" id="layout-splitter" role="separator" aria-orientation="vertical" tabindex="0"></div>
 
       <aside class="sidebar">
+        <section class="panel assessment-panel" aria-labelledby="assessment-heading" id="assessment-panel" hidden>
+          <h2 id="assessment-heading"></h2>
+          <div id="assessment-filter-field"><label for="assessment-filter"></label><select id="assessment-filter"></select></div>
+          <div id="assessment-rating-field"><label for="assessment-rating"></label><select id="assessment-rating"></select></div>
+          <p id="assessment-hint" hidden></p>
+          <fieldset id="assessment-fields">
+            <label for="assessment-chapter"></label><select id="assessment-chapter"></select>
+            <label for="assessment-question"></label><select id="assessment-question" aria-describedby="assessment-preview assessment-classification"></select>
+            <p id="assessment-preview"></p><dl id="assessment-classification" aria-live="polite"></dl>
+            <label for="assessment-type"></label><select id="assessment-type"></select>
+            <label for="assessment-priority"></label><select id="assessment-priority"></select>
+            <button type="button" id="assessment-save"></button>
+          </fieldset>
+          <button type="button" class="ghost" id="assessment-remove"></button>
+          <span id="assessment-status" role="status"></span>
+        </section>
         <div class="panel panel--report" id="panel-report"></div>
         <div class="panel panel--training" id="panel-training"></div>
 
@@ -158,12 +174,14 @@
   <script src="shared/seeds.js"></script>
   <script src="shared/fs-handle.js"></script>
   <script src="shared/sidecar-storage.js"></script>
+  <script src="shared/photo-assessment.js"></script>
   <script src="shared/photo-import.js"></script>
   <script src="photosorter/state.js"></script>
   <script src="photosorter/elements.js"></script>
   <script src="photosorter/tags.js"></script>
   <script src="photosorter/photos.js"></script>
   <script src="photosorter/io-sidecar.js"></script>
+  <script src="photosorter/assessment.js"></script>
   <script src="photosorter/render.js"></script>
   <script src="photosorter/bind-events.js"></script>
   <script src="photosorter.js"></script>

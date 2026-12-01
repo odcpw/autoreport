@@ -24,6 +24,8 @@
     settingsLibraryHintEl: document.getElementById("settings-library-hint"),
     statusEl: document.getElementById("status"),
     sidebarProjectBtn: document.getElementById("sidebar-project"),
+    sidebarAssessmentBtn: document.getElementById("sidebar-assessment"),
+    chapterFiltersEl: document.querySelector(".sidebar .filters"),
     chapterListEl: document.getElementById("chapter-list"),
     chapterTitleEl: document.getElementById("chapter-title"),
     rowsEl: document.getElementById("rows"),

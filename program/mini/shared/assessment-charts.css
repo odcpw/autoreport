@@ -1,0 +1,31 @@
+.assessment-profiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
+  gap: 1rem;
+}
+.assessment-profiles figure { min-width: 0; margin: 0; }
+.assessment-profiles figcaption { font-weight: 650; }
+.assessment-profiles canvas { width: 100%; height: auto; display: block; }
+.assessment-profiles table { width: 100%; border-collapse: collapse; }
+.assessment-profiles th, .assessment-profiles td {
+  text-align: left;
+  border-bottom: 1px solid #d4dcdd;
+  padding: .25rem .5rem;
+}
+.assessment-report-settings details { margin-block: .55rem; }
+.assessment-report-settings details > details, .assessment-report-settings details > div {
+  margin-inline-start: .5rem;
+}
+.assessment-report-settings label {
+  display: grid;
+  gap: .2rem;
+  margin: .55rem 0;
+  max-width: 60rem;
+}
+.assessment-report-settings input, .assessment-report-settings select,
+.assessment-report-settings textarea { box-sizing: border-box; width: 100%; font: inherit; min-width: 0; }
+.assessment-report-settings textarea { resize: vertical; }
+.assessment-report-settings button { margin: .3rem .5rem .3rem 0; }
+.assessment-proposal { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.assessment-proposal > label, .assessment-proposal > button { margin: .25rem 0; }
+.assessment-report-settings summary, .assessment-profiles summary { cursor: pointer; padding-block: .3rem; }

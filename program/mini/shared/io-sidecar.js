@@ -382,7 +382,8 @@
         runtime.awaitingLocaleBootstrap = false;
         runtime.pendingBootstrapWrite = false;
         renderApi.buildPhotoIndex();
-        state.selectedChapterId = state.project.chapters[0]?.id || "";
+        state.selectedChapterId = window.AutoBerichtAssessmentEditor?.active(state.project)
+          ? window.AutoBerichtAssessmentEditor.VIEW_ID : state.project.chapters[0]?.id || "";
         renderApi.render();
         let warning = "";
         try {
@@ -426,13 +427,18 @@
         warning = ` Folder setup needs attention: ${err.message || err}`;
         debug.logLine("warn", `Project scaffold failed for new project: ${err.message || err}`);
       }
-      setStatus(tf("status_new_project_ready", "New project ready. Choose the report language to load its matching library.{warning}", { warning }));
+      if (runtime.awaitingLocaleBootstrap) {
+        setStatus(tf("status_new_project_ready", "New project ready. Choose the report language to load its matching library.{warning}", { warning }));
+      }
       debug.logLine("info", "New project opened on Project; waiting for explicit locale bootstrap.");
       return { ok: true, source: "empty", warning };
     };
 
     const saveSidecar = async () => {
       if (!runtime.dirHandle) return;
+      if (runtime.awaitingLocaleBootstrap) {
+        throw new Error(t("project_bootstrap_hint", "Select a report language before saving the project."));
+      }
       if (!sidecarStorage?.saveSidecar || !sidecarStorage?.enqueue) {
         throw new Error("Safe sidecar storage module is unavailable.");
       }
@@ -1087,7 +1093,7 @@
       `'${String(sheetName || "").replace(/'/g, "''")}'!${toAbsoluteRangeRef(range)}`
     );
 
-    const quarterWindowFromDate = (date = new Date()) => {
+    const quarterWindowFromDate = (date = new Date(), fixedLength) => {
       const currentQuarter = Math.floor(date.getMonth() / 3) + 1;
       let year = date.getFullYear();
       let quarter = currentQuarter + 1;
@@ -1095,7 +1101,7 @@
         quarter = 1;
         year += 1;
       }
-      const total = Math.max(0, 4 - currentQuarter) + 8;
+      const total = fixedLength ?? (Math.max(0, 4 - currentQuarter) + 8);
       const out = [];
       for (let i = 0; i < total; i += 1) {
         out.push({ year, quarter });
@@ -1123,6 +1129,46 @@
     const resolveActionPlanSheetNames = (locale) => {
       const base = getLocaleBase(locale);
       return ACTION_PLAN_SHEET_NAMES[base] || ACTION_PLAN_SHEET_NAMES.de;
+    };
+
+    const actionPlanV2Labels = {
+      de: {
+        headers: ["Code", "Vereinbarte Massnahme", "Erfolgskriterium", "Bezug / Beleg", "Verantwortlich", "Wirkung prüfen am", "Umsetzen bis", "Status", "Priorität"],
+        summary: "Pro vereinbarter Massnahme ist eine Zeile ausgefüllt. In der Berichtsbasis steht der Bezug zur Selbstbeurteilung.",
+        instructions: ["Im Aktionsplan stehen die im Projekt vereinbarten Massnahmen.", "Prüfen Sie Zuständigkeiten, Termine und Erfolgskriterien mit den Beteiligten.", "Ergänzen Sie den Umsetzungsstand in der Spalte Status und bei Bedarf in der Quartalsplanung.", "Der Code verbindet jede Massnahme mit ihrer Zeile in der Berichtsbasis."],
+        horizon: "Planungshorizont", decision: "Vereinbart", empty: "Erfassen Sie zuerst eine vereinbarte Massnahme im Aktionsplan.",
+      },
+      fr: {
+        headers: ["Code", "Mesure convenue", "Critère de réussite", "Référence / justificatif", "Responsable", "Vérifier l’effet le", "À réaliser d’ici au", "Statut", "Priorité"],
+        summary: "Chaque mesure convenue occupe une ligne. La base du rapport indique son lien avec l’autoévaluation.",
+        instructions: ["Le plan d’action réunit les mesures convenues dans le projet.", "Vérifiez avec les personnes concernées les responsabilités, les échéances et les critères de réussite.", "Indiquez l’avancement dans la colonne Statut et, si nécessaire, dans la planification trimestrielle.", "Le code relie chaque mesure à sa ligne dans la base du rapport."],
+        horizon: "Horizon de planification", decision: "Convenue", empty: "Saisissez d’abord une mesure convenue dans le plan d’action.",
+      },
+      it: {
+        headers: ["Codice", "Misura concordata", "Criterio di riuscita", "Riferimento / prova", "Responsabile", "Verificare l’efficacia il", "Attuare entro il", "Stato", "Priorità"],
+        summary: "Ogni riga corrisponde a una misura concordata. La base del rapporto indica il legame con l’autovalutazione.",
+        instructions: ["Il piano d’azione riunisce le misure concordate nel progetto.", "Verificate con le persone coinvolte responsabilità, scadenze e criteri di riuscita.", "Indicate l’avanzamento nella colonna Stato e, se necessario, nella pianificazione trimestrale.", "Il codice collega ogni misura alla relativa riga della base del rapporto."],
+        horizon: "Orizzonte di pianificazione", decision: "Concordata", empty: "Inserite prima una misura concordata nel piano d’azione.",
+      },
+    };
+
+    const buildAgreedActionRows = (project) => {
+      const { actions } = window.AutoBerichtReportV2.buildView(project);
+      const { chapters = [], questions = [] } = project.asaV2;
+      return actions.map((action) => {
+        const chapter = chapters.find((item) => String(item.id) === String(action.chapter));
+        const question = questions.find((item) => item.id === action.questionId);
+        const reference = [action.questionId, action.evidence].filter(Boolean).join("\n");
+        return {
+          reportRef: action.questionId || "",
+          chapter: chapter ? [chapter.id, chapter.title].join(" · ") : action.chapter,
+          theme: question?.text || "", finding: action.evidence || "",
+          recommendation: action.text, priority: action.priority,
+          code: action.measureId || action.id, reference,
+          verification: action.verification, checkDate: action.verificationDate,
+          owner: action.owner, due: action.due,
+        };
+      });
     };
 
     const buildActionPlanReportRows = () => {
@@ -1318,7 +1364,69 @@
       setEntryText(templateMap, tablePart, serializeXml(tableDoc));
     };
 
-    const patchActionPlanWorkbook = (templateMap, sourceRows, locale) => {
+    const writeActionPlanDate = (sheetDoc, row, column, value, style, date1904) => {
+      const cell = setInlineStringCellValue(sheetDoc, row, column, value);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return;
+      const time = Date.parse(value + "T00:00:00Z");
+      if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== value) return;
+      const epoch = date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30);
+      const serial = (time - epoch) / 86400000;
+      if (serial < 0) return;
+      const number = sheetDoc.createElementNS(XML_NS, "v");
+      number.textContent = String(!date1904 && serial <= 60 ? serial - 1 : serial);
+      cell.replaceChildren(number);
+      cell.setAttribute("t", "n");
+      cell.setAttribute("s", style);
+    };
+
+    const populateAgreedActionPlan = (templateMap, sheetParts, planDoc, tableDoc, range, rows, labels, quarterWindow, wrappedStyle) => {
+      const first = range.start.row + 1;
+      const last = range.start.row + rows.length;
+      rebuildReportRows(planDoc, first, range.end.row, last);
+      range.end.row = last;
+      const ref = `A${range.start.row}:${indexToColLetter(range.end.col)}${last}`;
+      tableDoc.documentElement.setAttribute("ref", ref);
+      getFirstChild(tableDoc.documentElement, "autoFilter")?.setAttribute("ref", ref);
+      const columns = getChildElements(tableDoc.documentElement, "tableColumn");
+      labels.headers.forEach((label, i) => {
+        setInlineStringCellValue(planDoc, range.start.row, indexToColLetter(i), label);
+        columns[i].setAttribute("name", label);
+      });
+      setInlineStringCellValue(planDoc, 2, "A", labels.summary);
+      updateSheetDimension(planDoc, `A1:${indexToColLetter(range.end.col)}${getMaxSheetRowNumber(planDoc)}`);
+      const styles = parseXml(getEntryText(templateMap, "xl/styles.xml"), "xl/styles.xml");
+      const cellXfs = getFirstChild(styles.documentElement, "cellXfs");
+      const formats = getChildElements(cellXfs, "xf");
+      const base = ensureSheetCell(planDoc, first, "G").getAttribute("s") || "0";
+      const dateFormat = formats[Number(base)].cloneNode(true);
+      dateFormat.setAttribute("numFmtId", "14");
+      dateFormat.setAttribute("applyNumberFormat", "1");
+      cellXfs.appendChild(dateFormat);
+      cellXfs.setAttribute("count", String(formats.length + 1));
+      setEntryText(templateMap, "xl/styles.xml", serializeXml(styles));
+      const wb = parseXml(getEntryText(templateMap, "xl/workbook.xml"), "xl/workbook.xml");
+      const date1904 = ["1", "true"].includes(getFirstChild(wb.documentElement, "workbookPr")?.getAttribute("date1904"));
+      rows.forEach((a, i) => {
+        const row = first + i;
+        [a.code, a.recommendation, a.verification, a.reference, a.owner].forEach((value, col) => {
+          const cell = setInlineStringCellValue(planDoc, row, indexToColLetter(col), value);
+          if (wrappedStyle) cell.setAttribute("s", wrappedStyle);
+        });
+        writeActionPlanDate(planDoc, row, "F", a.checkDate, String(formats.length), date1904);
+        writeActionPlanDate(planDoc, row, "G", a.due, String(formats.length), date1904);
+        setInlineStringCellValue(planDoc, row, "I", a.priority);
+      });
+      const guidance = ["Hinweise", "Instructions", "Istruzioni"].map((name) => sheetParts.get(name)).find(Boolean);
+      if (guidance) {
+        const doc = parseXml(getEntryText(templateMap, guidance), guidance);
+        labels.instructions.forEach((value, i) => setInlineStringCellValue(doc, 3 + i, "A", value));
+        const period = (q) => `${q.year}-Q${q.quarter}`;
+        setInlineStringCellValue(doc, 7, "A", `${labels.horizon} · ${period(quarterWindow[0])} – ${period(quarterWindow.at(-1))}`);
+        setEntryText(templateMap, guidance, ensureWorksheetNamespaceAliases(serializeXml(doc)));
+      }
+    };
+
+    const patchActionPlanWorkbook = (templateMap, sourceRows, locale, agreedLabels) => {
       const sheetNames = resolveActionPlanSheetNames(locale);
       const sheetParts = resolveSheetParts(templateMap);
       const reportPart = sheetParts.get(sheetNames.report);
@@ -1366,8 +1474,8 @@
         setInlineStringCellValue(reportDoc, rowNo, "D", source.finding);
         setInlineStringCellValue(reportDoc, rowNo, "E", source.recommendation);
         setInlineStringCellValue(reportDoc, rowNo, "F", source.priority);
-        setInlineStringCellValue(reportDoc, rowNo, "G", "");
-        setInlineStringCellValue(reportDoc, rowNo, "H", "");
+        setInlineStringCellValue(reportDoc, rowNo, "G", agreedLabels?.decision || "");
+        setInlineStringCellValue(reportDoc, rowNo, "H", source.code || "");
         setFormulaCellValue(
           reportDoc,
           rowNo,
@@ -1379,7 +1487,12 @@
       }
       updateReportTableRange(templateMap, reportTablePart, reportTableRange, lastReportRow, sheetNames.plan);
 
-      const quarterWindow = quarterWindowFromDate(new Date());
+      const quarterWindow = quarterWindowFromDate(new Date(), agreedLabels ? ACTION_PLAN_TEMPLATE_MAX_QUARTERS : undefined);
+      if (agreedLabels) {
+        const wrapStyle = ensureSheetCell(reportDoc, reportFirstDataRow, "D").getAttribute("s");
+        populateAgreedActionPlan(templateMap, sheetParts, planDoc, planTableDoc, planTableRange, sourceRows, agreedLabels, quarterWindow, wrapStyle);
+        setEntryText(templateMap, planTablePart, serializeXml(planTableDoc));
+      }
       for (let i = 0; i < ACTION_PLAN_TEMPLATE_MAX_QUARTERS; i += 1) {
         const item = quarterWindow[i];
         const colLetter = indexToColLetter(ACTION_PLAN_PLAN_QUARTER_START_COL + i);
@@ -1532,7 +1645,13 @@
         throw new Error("ZIP workbook helpers are unavailable.");
       }
 
-      const locale = String(state.project?.meta?.locale || "de-CH");
+      const assessment = state.project?.asaV2;
+      const locale = String(assessment?.language || state.project?.meta?.locale || "de-CH");
+      const agreedLabels = assessment?.version === 2 ? actionPlanV2Labels[getLocaleBase(locale)] : null;
+      const sourceRows = agreedLabels ? buildAgreedActionRows(state.project) : buildActionPlanReportRows();
+      if (!sourceRows.length) {
+        throw new Error(agreedLabels?.empty || "No included report items available for action plan export.");
+      }
       const templatePath = resolveActionPlanTemplatePath(locale);
       const templateFile = await resolveProjectOrBundledTemplateFile(
         runtime.dirHandle,
@@ -1541,14 +1660,9 @@
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       );
 
-      const sourceRows = buildActionPlanReportRows();
-      if (!sourceRows.length) {
-        throw new Error("No included report items available for action plan export.");
-      }
-
       const entries = await unzipAllEntries(await templateFile.arrayBuffer());
       const templateMap = new Map(entries.map((entry) => [normalizeZipPartName(entry.name), entry]));
-      patchActionPlanWorkbook(templateMap, sourceRows, locale);
+      patchActionPlanWorkbook(templateMap, sourceRows, locale, agreedLabels);
 
       const outputBytes = buildZipStore(Array.from(templateMap.values()));
       const outputsDir = await getOutputsDirectory(runtime.dirHandle);
@@ -1866,6 +1980,13 @@
       if (!requestedLocale) {
         throw new Error("Select a report language before loading seed content.");
       }
+      const isNewAssessment = runtime.awaitingLocaleBootstrap && deps.asaV2 && /^(de|fr)(?:-|$)/i.test(requestedLocale);
+      const assessment = isNewAssessment ? (options.assessment || await deps.asaV2.loadSeed(requestedLocale)) : null;
+      if (isNewAssessment && assessment?.version !== 2) {
+        throw new Error(/^fr/i.test(requestedLocale)
+          ? "Le questionnaire MSST ne s’est pas chargé. Sélectionnez de nouveau la langue."
+          : "Der ASA-Fragebogen konnte nicht geladen werden. Bitte die Sprache erneut auswählen.");
+      }
       const seedBase = await loadSeedKnowledgeBase(requestedLocale);
       if (!seedBase) {
         throw new Error(`Knowledge base seed not found for locale ${requestedLocale}.`);
@@ -1878,11 +1999,12 @@
         locale: requestedLocale,
         createdAt: existingMeta.createdAt || project?.meta?.createdAt || new Date().toISOString(),
       };
+      if (assessment) project.asaV2 = assessment;
       project = normalizeHelpers.normalizeProject(project, ctx.i18n.setLocale);
       state.project = project;
       normalizeHelpers.syncObservationChapterRows(state.project, runtime.sidecarDoc);
       state.spiderOverrides = runtime.sidecarDoc?.spider?.overrides || {};
-      state.selectedChapterId = "__project__";
+      state.selectedChapterId = assessment ? window.AutoBerichtAssessmentEditor.VIEW_ID : "__project__";
       runtime.awaitingLocaleBootstrap = false;
       runtime.pendingBootstrapWrite = options.deferSave === true;
       renderApi.buildPhotoIndex();

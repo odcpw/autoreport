@@ -88,8 +88,7 @@ const buildWorkbook = () => {
   return new Uint8Array(XLSX.write(workbook, { type: "array", bookType: "xlsx" }));
 };
 
-const runImport = async ({ root }) => {
-  const workbookBytes = buildWorkbook();
+const runImport = async ({ root, workbookBytes = buildWorkbook() }) => {
   const picked = new MemoryFile("Selbstbeurteilung.xlsx", workbookBytes);
   const context = loadBrowserScripts([
     "mini/shared/self-assessment.js",
@@ -112,12 +111,17 @@ const runImport = async ({ root }) => {
   const statuses = [];
   let saves = 0;
   let renders = 0;
+  let activatedV2 = false;
   const handler = context.AutoBerichtImportSelf.createHandler(
     { runtime: { dirHandle: root }, debug: { logLine() {} }, setStatus: (message) => statuses.push(message), state: { project }, i18n: testI18n },
-    { renderRows() { renders += 1; }, saveSidecar: async () => { saves += 1; } },
+    {
+      renderRows() { renders += 1; },
+      saveSidecar: async () => { saves += 1; },
+      onV2Imported(data) { activatedV2 = data === project.asaV2; },
+    },
   );
   await handler();
-  return { project, statuses, saves, renders, workbookBytes };
+  return { project, statuses, saves, renders, workbookBytes, activatedV2 };
 };
 
 test("self-assessment import applies answers and copies the workbook into inputs", async () => {
@@ -146,4 +150,26 @@ test("a failed copy into inputs keeps the imported answers and says so", async (
   assert.equal(result.saves, 1);
   assert.match(result.statuses.at(-1), /^Imported self-assessment answers \(2\)\. Could not copy Selbstbeurteilung\.xlsx to inputs: disk full$/);
   assert.equal((await root.getDirectoryHandle("inputs")).children.has("Selbstbeurteilung.xlsx"), true);
+});
+
+
+test("the normal import picker activates and saves a new-format catalog while retaining existing project records", async () => {
+  const root = new MemoryDir("project");
+  const workbook = XLSX.utils.book_new();
+  const firm = XLSX.utils.aoa_to_sheet([
+    ["Frage-Nr.", "Kapitel", "Frage", "Antwort", "Beispiel"],
+    ["IS-01.01", 1, "Synthetic item", "Ja", "example"],
+  ]);
+  XLSX.utils.book_append_sheet(workbook, firm, "Firm");
+  const bytes = new Uint8Array(XLSX.write(workbook, { type: "array", bookType: "xlsx" }));
+  const result = await runImport({ root, workbookBytes: bytes });
+  assert.equal(result.activatedV2, true);
+  assert.equal(result.project.asaV2.questions[0].firm, "yes");
+  assert.equal(result.project.asaV2.questions[0].firmNote, "example");
+  assert.equal(result.project.chapters[0].rows[0].id, "1.1.1");
+  assert.equal(result.project.chapters[0].rows[0].customer, undefined);
+  assert.equal(result.saves, 1);
+  assert.equal(result.renders, 1);
+  const copy = await (await root.getDirectoryHandle("inputs")).getFileHandle("Selbstbeurteilung.xlsx");
+  assert.equal(Buffer.compare(Buffer.from(copy.bytes), Buffer.from(bytes)), 0);
 });

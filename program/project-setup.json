@@ -66,6 +66,14 @@
     {
       "source": "templates/Selbstbeurteilung Integrierte Sicherheit i.V14.xlsx",
       "target": "templates/Selbstbeurteilung Integrierte Sicherheit i.V14.xlsx"
+    },
+    {
+      "source": "templates/Vorlage IST-Aufnahme-Bericht v2 DE.docx",
+      "target": "templates/Vorlage IST-Aufnahme-Bericht v2 DE.docx"
+    },
+    {
+      "source": "templates/Vorlage IST-Aufnahme-Bericht v2 FR.docx",
+      "target": "templates/Vorlage IST-Aufnahme-Bericht v2 FR.docx"
     }
   ]
 }

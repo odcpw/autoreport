@@ -11,6 +11,10 @@
     };
 
     const openModal = async () => {
+      if (window.AutoBerichtAssessmentEditor?.active(state.project) && deps.openAssessment) {
+        deps.openAssessment("adjustment");
+        return;
+      }
       if (!elements.spiderModal) return;
       try {
         setStatus(t("status_spider_recalculating"));

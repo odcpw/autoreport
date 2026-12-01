@@ -174,3 +174,92 @@ test("viewer separates persistent identity from filtered position and retains th
   render.renderViewer();
   assert.equal(elements.photoNumberEl.textContent, "Photo 1123");
 });
+
+test("assessment assignment persists with legacy tags, supports reassignment and can be removed without losing notes", async () => {
+  const initial = { chapterId: 4, questionId: "DEMO-4", type: "observation", priority: 1 };
+  const key = "photos/resized/a.jpg";
+  const fixture = project({
+    "a.jpg": photo({ photoNumber: 8, notes: "Sample note", tags: { ...tags(), training: ["Example"] }, assessment: initial }),
+    "b.jpg": photo(),
+  }, 8);
+  const first = await open(fixture);
+  assert.deepEqual(JSON.parse(JSON.stringify(first.state.photos[0].assessment)), initial);
+  first.state.assessmentChapterFilter = 4;
+  assert.equal(first.photos.getCurrentPhoto().photoNumber, 8);
+  first.state.photos[0].assessment = { chapterId: 13, questionId: "DEMO-13", type: "improvement", priority: 2 };
+  assert.equal(first.photos.getCurrentPhoto(), null);
+  first.state.assessmentChapterFilter = 13;
+  assert.equal(first.photos.getCurrentPhoto().notes, "Sample note");
+  await first.photos.scanPhotos();
+  await first.io.flushAutosave();
+  assert.equal(fixture.read().photos.photos[key].assessment.questionId, "DEMO-13");
+  const second = await open(fixture);
+  assert.equal(second.state.photos[0].assessment.priority, 2);
+  second.state.photos[0].assessment = null;
+  await second.io.saveProjectSidecar();
+  const record = fixture.read().photos.photos[key];
+  assert.equal(Object.hasOwn(record, "assessment"), false);
+  assert.equal(record.photoNumber, 8);
+  assert.equal(record.notes, "Sample note");
+  assert.deepEqual(record.tags.training, ["Example"]);
+  assert.deepEqual(fixture.read().report, fixture.original.report);
+});
+
+test("Suva-level filter resolves live questions and distinguishes 0%, open, N/A and unassigned", () => {
+  const browser = loadBrowserScripts(["mini/shared/photo-assessment.js", "mini/photosorter/photos.js"]);
+  const catalog = { chapters: [{ id: 4 }, { id: 13 }], questions: [0, .25, .5, .75, 1, null, "na"].map((suva, i) =>
+    ({ id: "DEMO-"+i, chapter: 4, suva, kind: "question" })) };
+  const state = { currentIndex: 0, sidecarDoc: { report: { project: { asaV2: catalog } } }, photos: catalog.questions.map((q) =>
+    ({ path: q.id, assessment: { chapterId: q.chapter, questionId: q.id, type: "positive", priority: null } })) };
+  state.photos.push({ path: "unlinked" });
+  const api = browser.AutoBerichtPhotoSorterPhotos.init({ state, i18n: {} }, {});
+  const model = browser.AutoBerichtPhotoAssessment;
+  state.photos.filter(x => x.assessment).forEach(x => assert.equal(model.validAssignment(x.assessment, catalog), true));
+  assert.equal(model.validAssignment({ ...state.photos[0].assessment, chapterId: 13 }, catalog), false);
+  assert.equal(model.validShape({ ...state.photos[0].assessment, type: "observation", chapterId: 13 }), false);
+  assert.equal(model.validShape({ ...state.photos[0].assessment, priority: 5 }), false);
+  for (const [i, key] of ["0","25","50","75","100","open","na"].entries()) {
+    state.assessmentRatingFilter = key;
+    assert.equal(api.getFilteredPhotos().length, 1);
+    assert.equal(api.getCurrentPhoto().path, "DEMO-"+i);
+  }
+  catalog.questions[0].suva = 0.75;
+  state.assessmentRatingFilter = "75";
+  assert.equal(api.getFilteredPhotos().length, 2);
+  state.assessmentChapterFilter = 13;
+  assert.equal(api.getFilteredPhotos().length, 0);
+  state.assessmentChapterFilter = null;
+  state.assessmentRatingFilter = "";
+  state.filterMode = "unsorted";
+  assert.equal(api.getFilteredPhotos().length, 1);
+  assert.equal(api.getFilteredPhotos()[0].path, "unlinked");
+});
+
+test("report photo controls group the same photo by question and chapter and display its assessment caption", () => {
+  const document = { createElement() { return { addEventListener(event, action) { this[event] = action; }, setAttribute() {} }; } };
+  const browser = loadBrowserScripts(["mini/shared/photo-assessment.js", "mini/shared/render.js"], { document });
+  const make = (num, questionId, type) => ({ photoNumber: num, notes: "Example "+num, tags: {report: ["legacy"]},
+    assessment: {chapterId: 4, questionId, type, priority: 1} });
+  const state = { project: {meta: {locale: "de-CH"}, asaV2: {language: "fr"}}, photoOverlay: {} };
+  const photoOverlayTitle = {};
+  const api = browser.AutoBerichtRender.init({
+    state, runtime: {sidecarDoc: {photos: {photos: {
+      "photos/resized/b.jpg": make(2, "DEMO-B", "observation"),
+      "photos/resized/a.jpg": make(1, "DEMO-A", "positive"),
+    }}}}, elements: {photoOverlayTitle, photoOverlayEl: {classList: {add() {}}, setAttribute() {}}},
+    i18n, markdown: {escapeHtml: String, formatInlineMarkdown: String},
+  }, {stateHelpers: {}, normalizeHelpers: {}});
+  api.buildPhotoIndex();
+  assert.equal(api.getPhotosForTag("legacy").length, 2);
+  const byChapter = api.createAssessmentPhotoPill(null, 4);
+  assert.equal(byChapter.textContent, "Photos (2)");
+  assert.equal(byChapter.title, "Chapitre 4");
+  assert.equal(api.createAssessmentPhotoPill("DEMO-missing", 4), null);
+  byChapter.click();
+  assert.match(photoOverlayTitle.textContent, /Photo 1 .*DEMO-A.*Point positif.*P1.*Example 1/);
+  api.stepPhotoOverlay(1);
+  assert.match(photoOverlayTitle.textContent, /Photo 2 .*DEMO-B.*Observation sur place.*P1.*Example 2/);
+  api.createAssessmentPhotoPill("DEMO-B", 4).click();
+  assert.equal(state.photoOverlay.items.length, 1);
+  assert.equal(state.photoOverlay.items[0].path, "photos/resized/b.jpg");
+});

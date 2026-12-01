@@ -15,6 +15,8 @@
     AutoBerichtPhotoSorterState: ["getLayoutConfig", "createState", "createRuntime"],
     AutoBerichtPhotoSorterTags: ["createEmptyTagOptions"],
     AutoBerichtPhotoSorterPhotos: ["init"],
+    AutoBerichtPhotoSorterAssessment: ["init"],
+    AutoBerichtPhotoAssessment: ["validAssignment"],
     AutoBerichtPhotoSorterSidecar: ["init"],
     AutoBerichtPhotoSorterRender: ["init"],
     AutoBerichtPhotoSorterBindEvents: ["bind"],
@@ -132,6 +134,29 @@
     }
   };
 
+  const assessmentUi = modules.AutoBerichtPhotoSorterAssessment.init({
+    state,
+    photosApi,
+    model: modules.AutoBerichtPhotoAssessment,
+    assign(photo, value) {
+      if (!photo || photo !== photosApi.getCurrentPhoto()) return;
+      photo.assessment = value;
+      state.keepPath = photo.path;
+      syncCurrentIndex(photo.path);
+      ioApi.scheduleAutosave();
+      renderApi.renderAll();
+    },
+    filter(chapterId, rating) {
+      const path = photosApi.getCurrentPhoto()?.path;
+      state.assessmentChapterFilter = chapterId;
+      state.assessmentRatingFilter = rating;
+      state.keepPath = "";
+      syncCurrentIndex(path);
+      renderApi.renderAll();
+    },
+  });
+  actions.renderAssessment = assessmentUi.render;
+
   actions.toggleTag = (group, tag) => {
     const current = photosApi.getCurrentPhoto?.();
     if (!current) return;
@@ -168,6 +193,8 @@
 
   actions.clearTagFilters = () => {
     state.activeTagFilters = { report: [], observations: [], training: [] };
+    state.assessmentChapterFilter = null;
+    state.assessmentRatingFilter = "";
     state.filterMode = "all";
     state.keepPath = "";
     syncCurrentIndex();
@@ -219,6 +246,8 @@
     current.tags.report = [];
     current.tags.observations = [];
     current.tags.training = [];
+    current.assessment = null;
+    syncCurrentIndex(current.path);
     ioApi.scheduleAutosave?.();
     renderApi.renderAll();
   };

@@ -17,7 +17,7 @@
     const { t, tf } = i18n;
 
     const maybeOpenSettings = (result) => {
-      if (result && result.source && result.source !== "sidecar") {
+      if (result?.source === "empty" && runtime.awaitingLocaleBootstrap) {
         state.selectedChapterId = "__project__";
         if (renderApi?.render) renderApi.render();
       }
@@ -150,7 +150,10 @@
       elements.settingsCoInitialsEl.value = state.project.meta?.coModeratorInitials || "";
       elements.settingsCompanyEl.value = state.project.meta?.company || "";
       elements.settingsCompanyIdEl.value = state.project.meta?.companyId || "";
-      elements.settingsLocaleEl.value = state.project.meta?.locale || "";
+      const assessment = window.AutoBerichtAssessmentEditor?.active(state.project);
+      elements.settingsLocaleEl.disabled = !!assessment;
+      elements.settingsLocaleEl.value = assessment ? state.project.asaV2.language + "-CH" : state.project.meta?.locale || "";
+      elements.settingsLocaleEl.title = assessment ? window.AutoBerichtAssessmentEditor.strings(state.project).languageHint : "";
       if (elements.settingsBackupMinutesEl) {
         const minutes = Number(state.project.meta?.autobackupMinutes);
         elements.settingsBackupMinutesEl.value = Number.isFinite(minutes) ? String(minutes) : "30";

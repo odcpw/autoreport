@@ -90,11 +90,12 @@ test("production entry points stop instead of substituting no-op core modules", 
   });
 });
 
-const createIo = ({ files, project, normalizeProject, seedOverrides }) => {
+const createIo = ({ files, project, normalizeProject, seedOverrides, asaV2 }) => {
   const statuses = [];
   let renders = 0;
   const context = loadBrowserScripts([
     "mini/shared/sidecar-storage.js",
+    "mini/shared/assessment-editor.js",
     "mini/shared/io-sidecar.js",
   ], {
     location: { href: "http://localhost/mini/index.html", protocol: "http:" },
@@ -141,6 +142,7 @@ const createIo = ({ files, project, normalizeProject, seedOverrides }) => {
       render() { renders += 1; },
     },
     spiderModule: {},
+    asaV2,
   });
   return { io, state, runtime, statuses, get renders() { return renders; } };
 };
@@ -196,6 +198,48 @@ test("language bootstrap selects the matching user library and saves immediately
   assert.equal(fixture.runtime.pendingBootstrapWrite, false);
   const saved = JSON.parse(fixture.runtime.dirHandle.read("project_sidecar.json"));
   assert.equal(saved.report.project.meta.libraryMarker, "french");
+});
+
+test("a failed ASA catalog load can be retried before any empty sidecar is written", async () => {
+  let available = false;
+  const asaV2 = {
+    loadSeed: async (locale) => {
+      assert.equal(locale, "fr-CH");
+      if (!available) throw new Error("Catalog unavailable");
+      return { version: 2, language: "fr", questions: [], chapters: [] };
+    },
+  };
+  const fixture = createIo({
+    files: {},
+    asaV2,
+    seedOverrides: { readSeedFromHttp: async () => ({ meta: { locale: "fr-CH" } }) },
+  });
+  await fixture.io.loadProjectFromFolder();
+  await assert.rejects(fixture.io.bootstrapProjectFromSeed("fr-CH"), /Catalog unavailable/);
+  assert.equal(fixture.runtime.awaitingLocaleBootstrap, true);
+  await assert.rejects(fixture.io.saveSidecar(), /language/i);
+  assert.equal(fixture.runtime.dirHandle.read("project_sidecar.json"), undefined);
+
+  available = true;
+  await fixture.io.bootstrapProjectFromSeed("fr-CH");
+  const saved = JSON.parse(fixture.runtime.dirHandle.read("project_sidecar.json"));
+  assert.equal(saved.report.project.asaV2.language, "fr");
+  assert.equal(fixture.state.selectedChapterId, "__assessment_v2__");
+  await fixture.io.loadProjectFromFolder();
+  assert.equal(fixture.state.selectedChapterId, "__assessment_v2__");
+});
+
+test("Italian projects retain their existing chapter editor and seed", async () => {
+  const fixture = createIo({
+    files: {},
+    asaV2: { loadSeed: () => assert.fail("No v2 catalog should be requested for Italian") },
+    seedOverrides: { readSeedFromHttp: async () => ({ meta: { locale: "it-CH" } }) },
+  });
+  await fixture.io.loadProjectFromFolder();
+  await fixture.io.bootstrapProjectFromSeed("it-CH");
+  assert.equal(fixture.state.project.meta.locale, "it-CH");
+  assert.equal(fixture.state.project.asaV2, undefined);
+  assert.equal(fixture.state.selectedChapterId, "__project__");
 });
 
 test("new-project bootstrap ingests a legacy user library without chapterFrontMatter migration", async () => {

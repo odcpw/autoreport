@@ -42,14 +42,14 @@
     const suvaLabel = String(options.suvaLabel || "Suva");
     const spiderRows = Array.isArray(rows) ? rows : [];
     const labels = spiderRows.map((row) => String(row?.displayLabel || row?.label || row?.id || ""));
-    const companyValues = spiderRows.map((row) => Number(row?.company || 0));
-    const consultantValues = spiderRows.map((row) => Number(row?.consultant || 0));
+    const companyValues = spiderRows.map(row => row.company);
+    const consultantValues = spiderRows.map(row => row.consultant);
 
     const cx = Math.round(width * 0.5);
     const cy = Math.round(height * 0.46);
     const radius = Math.round(Math.min(width, height) * 0.31);
     const count = labels.length || 1;
-    const steps = 5;
+    const steps = options.v2 ? 4 : 5;
     const maxValue = 100;
 
     ctx.clearRect(0, 0, width, height);
@@ -105,26 +105,60 @@
       });
     });
 
-    const drawPolygon = (values, stroke, fill) => {
-      ctx.beginPath();
-      values.forEach((value, index) => {
-        const pct = Math.max(0, Math.min(maxValue, Number(value || 0))) / maxValue;
-        const angle = (-Math.PI / 2) + (Math.PI * 2 * index) / count;
-        const x = cx + Math.cos(angle) * radius * pct;
-        const y = cy + Math.sin(angle) * radius * pct;
-        if (index === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+    if (options.v2) {
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.font = "11px " + FONT_FAMILY;
+      ctx.fillStyle = "#4b5563";
+      for (let step = 0; step <= steps; step++) {
+        ctx.fillText((step * 25) + "%", cx + 4, cy - radius * step / steps + 5);
+      }
+    }
+
+    const drawSeries = (values, stroke, fill, marker) => {
+      const points = values.map((value, index) => {
+        if (!Number.isFinite(value)) return null;
+        const distance = radius * Math.max(0, Math.min(100, value)) / 100;
+        const angle = -Math.PI / 2 + 2 * Math.PI * index / count;
+        return { x: cx + Math.cos(angle) * distance, y: cy + Math.sin(angle) * distance };
       });
-      ctx.closePath();
-      ctx.fillStyle = fill;
+      if (!points.some(Boolean)) return;
+      ctx.beginPath();
       ctx.strokeStyle = stroke;
       ctx.lineWidth = 2;
-      ctx.fill();
+      if (points.every(Boolean)) {
+        points.forEach((point, index) => {
+          if (index === 0) ctx.moveTo(point.x, point.y);
+          else ctx.lineTo(point.x, point.y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      } else {
+        points.forEach((point, index) => {
+          const next = points[(index + 1) % points.length];
+          if (!point || !next) return;
+          ctx.moveTo(point.x, point.y);
+          ctx.lineTo(next.x, next.y);
+        });
+      }
       ctx.stroke();
+      if (options.v2) {
+        points.filter(Boolean).forEach(point => {
+          if (marker === "square") {
+            ctx.strokeRect(point.x - 5, point.y - 5, 10, 10);
+          } else {
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, 3, 0, 2 * Math.PI);
+            ctx.fillStyle = stroke;
+            ctx.fill();
+          }
+        });
+      }
     };
 
-    drawPolygon(companyValues, "#2563eb", "rgba(37,99,235,0.14)");
-    drawPolygon(consultantValues, "#dc2626", "rgba(220,38,38,0.11)");
+    drawSeries(companyValues, "#2563eb", "rgba(37,99,235,0.14)", "square");
+    drawSeries(consultantValues, "#dc2626", "rgba(220,38,38,0.11)", "circle");
 
     const legendTopY = height - 52;
     const legendLineHeight = 18;

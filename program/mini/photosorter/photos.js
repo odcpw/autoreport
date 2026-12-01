@@ -21,6 +21,7 @@
         fileHandle: fileHandle || null,
         file: file || null,
         notes: previous?.notes || "",
+        assessment: previous?.assessment ? { ...previous.assessment } : null,
         tags,
       };
     };
@@ -124,13 +125,14 @@
     };
 
     const isPhotoUnsorted = (photo) => {
+      if (photo?.assessment?.questionId) return false;
       if (!photo?.tags) return true;
       const { report, observations, training } = photo.tags;
       return !((report || []).length || (observations || []).length || (training || []).length);
     };
 
     const hasActiveTagFilters = () => (
-      ["report", "observations", "training"].some(
+      !!state.assessmentChapterFilter || !!state.assessmentRatingFilter || ["report", "observations", "training"].some(
         (group) => (state.activeTagFilters?.[group] || []).length > 0
       )
     );
@@ -148,6 +150,16 @@
       let filtered = state.photos;
       if (state.filterMode === "unsorted") {
         filtered = filtered.filter((photo) => isPhotoUnsorted(photo) || photo.path === state.keepPath);
+      }
+      if (state.assessmentChapterFilter) {
+        filtered = filtered.filter((photo) => photo.assessment?.chapterId === state.assessmentChapterFilter);
+      }
+      if (state.assessmentRatingFilter) {
+        const model = window.AutoBerichtPhotoAssessment;
+        const catalog = state.sidecarDoc?.report?.project?.asaV2;
+        const matchingIds = new Set((catalog?.questions || []).filter((q) => q.kind !== "context"
+          && model.ratingKey(q) === state.assessmentRatingFilter).map((q) => `${q.chapter}:${q.id}`));
+        filtered = filtered.filter((photo) => photo.assessment && matchingIds.has(`${photo.assessment.chapterId}:${photo.assessment.questionId}`));
       }
       if (hasActiveTagFilters()) {
         filtered = filtered.filter(photoMatchesActiveTagFilters);
@@ -209,6 +221,8 @@
           notes: photo.notes || "",
           tags: photo.tags,
         };
+        if (photo.assessment) output[photo.path].assessment = { ...photo.assessment };
+        else delete output[photo.path].assessment;
       });
       return output;
     };

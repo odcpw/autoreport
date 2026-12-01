@@ -6,6 +6,14 @@ Create safety reports with the local browser application and your own reusable l
 2. Choose your project folder in the application. Keep project folders separate from this installation.
 3. For a new project, choose its language; the app creates the folders and copies the templates it needs.
 
+## ASA assessment v2
+
+New German and French projects open the approved 125-question assessment on one page. Select a response in the browser or import the firm's Excel workbook. Use PhotoSorter to link evidence to the same chapter and question, compare firm and Suva profiles, and generate the structured Word report, PowerPoint presentation and Excel action plan. The two language catalogues ship as JSON. Project answers and photographs stay in the chosen project folder.
+
+The editable [German](templates/Vorlage%20IST-Aufnahme-Bericht%20v2%20DE.docx) and [French](templates/Vorlage%20IST-Aufnahme-Bericht%20v2%20FR.docx) Word templates contain the report structure. Each chapter opens with the firm and Suva ratings, then presents positive findings, improvements and proposed measures with priorities. Chapter 4 also includes field observations. To change the layout for a project, edit its Word template in `templates/` and retain the documented [insertion marks](templates/README.md).
+
+[Deutscher Schnellstart](guides/quickstart_de.md) · [Guide rapide en français](guides/quickstart_fr.md)
+
 ## Find what you need
 
 | Location | Purpose |

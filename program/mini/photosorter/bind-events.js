@@ -23,7 +23,7 @@
       const hasVisiblePhotos = photosApi.getFilteredPhotos().length > 0;
       const hasFilters =
         state.filterMode !== "all"
-        || ["report", "observations", "training"].some((group) => (state.activeTagFilters?.[group] || []).length > 0);
+        || !!photosApi.hasActiveTagFilters?.();
       if (elements.loadSidecarBtn) elements.loadSidecarBtn.disabled = !hasProject;
       if (elements.pickPhotosBtn) elements.pickPhotosBtn.disabled = !hasProject;
       if (elements.saveSidecarBtn) elements.saveSidecarBtn.disabled = !hasProject;
@@ -226,7 +226,7 @@
             setStatus,
             photos: state.photos,
             tagOptions: state.tagOptions,
-            locale: state.sidecarDoc?.report?.project?.meta?.locale || document.documentElement?.getAttribute("lang") || "de-CH",
+            locale: state.sidecarDoc?.report?.project?.asaV2?.language || state.sidecarDoc?.report?.project?.meta?.locale || document.documentElement?.getAttribute("lang") || "de-CH",
             translate: tf,
           });
           if (result?.count !== undefined) {
@@ -402,7 +402,7 @@
 
     window.addEventListener("keydown", (event) => {
       const target = event.target;
-      const isInput = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+      const isInput = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target?.tagName === "SELECT";
       if (isInput) return;
       if (event.key.toLowerCase() === "a") {
         event.preventDefault();

@@ -98,6 +98,8 @@
     activeTagFilters: { report: [], observations: [], training: [] },
     photos: [],
     filterMode: "all",
+    assessmentChapterFilter: null,
+    assessmentRatingFilter: "",
     // Path of the photo that was just tagged while "Show Unsorted" is active.
     // It stays visible until the user moves on, so the tag click is confirmed.
     keepPath: "",
