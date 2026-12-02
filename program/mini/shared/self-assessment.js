@@ -116,6 +116,7 @@
 /* The assessment catalog belongs to the imported workbook and the project sidecar. */
 (() => {
   const workbookRoles = new WeakMap();
+  const companyReturns = new WeakSet();
   const questionIdPattern = /^IS-(\d{2})\.(\d{2})$/i;
   const text = (value) => value == null ? "" : String(value);
   const token = (value) => text(value).normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
@@ -283,10 +284,18 @@
     }
     if (tables.company) {
       const c = tables.company;
-      c.rows.forEach((row, i) => {
-        if (i <= c.header || !row[0]) return;
-        data.company.push({ id: i - c.header, label: text(row[0]), value: c.display(i, 1), hint: text(row[2]) });
-      });
+      // The three-tab company form displays its list of requested evidence
+      // immediately below the basic data. Its code list is a reading aid.
+      const end = c.rows.findIndex((row, i) => i > c.header
+        && ["anhange", "anhaenge", "annexes"].includes(token(row[0])));
+      const compact = end >= 0 && !tables.suva && !tables.mapping && !tables.attachments
+        && c.rows.slice(end + 1).some(row => token(row[0]) === "code");
+      if (compact) companyReturns.add(data);
+      const limit = compact ? end : c.rows.length;
+      for (let i = c.header + 1; i < limit; i += 1) {
+        const row = c.rows[i];
+        if (row[0]) data.company.push({ id: i - c.header, label: text(row[0]), value: c.display(i, 1), hint: text(row[2]) });
+      }
     }
     if (tables.adjust) {
       const a = tables.adjust;
@@ -374,8 +383,10 @@
     actions: ["slot", ["priority", "questionId", "chapter", "checkDate", "measure", "successCriteria", "owner", "due"]],
   };
 
-  function mergeAssessment(previous, incoming) {
+  function mergeAssessment(previous, incoming, catalog = previous) {
     const result = { ...previous, ...incoming };
+    const companyReturn = companyReturns.has(incoming);
+    const companyIds = new Map((catalog?.company || []).map(row => [token(row.label), row.id]));
     // A firm may return just its form. An omitted internal sheet represents
     // no source update, including for rows with previously imported ratings.
     const roles = workbookRoles.get(incoming);
@@ -397,16 +408,25 @@
       const removed = group === "actions" ? new Set(previous?.removedActionSlots || []) : new Set();
       const rows = [];
       for (const item of incoming[group]) {
-        const id = item[key];
+        let id = item[key];
+        if (companyReturn && group === "company") {
+          // A missing rubric shifts every later worksheet row. The localized
+          // rubric label identifies the matching field in the full catalog.
+          const label = token(item.label);
+          id = companyIds.get(label) ?? ("company:" + label);
+        }
         if (removed.has(id)) continue;
         const old = existing.get(id);
         existing.delete(id);
-        const next = { ...old, ...item };
+        const next = { ...old, ...item, [key]: id };
+        if (companyReturn && old && group === "questions") next.help = old.help;
+        if (companyReturn && old && group === "company") next.hint = old.hint;
         const before = original[id];
         if (group === "chapters" && !next.title && old?.title) next.title = old.title;
         const imported = {};
         for (const field of fields) {
           let role = group === "questions" ? questionFields[field] : null;
+          if (companyReturn && group === "questions" && field === "attachmentCodes") role = "attachments";
           if (group === "chapters") role = ["override", "overrideReason"].includes(field) ? "adjust" : "report";
           if (old && role && !hasSheet(role)) {
             next[field] = old[field];
@@ -436,6 +456,10 @@
           (empty(old[field]) && empty(before[field])) || JSON.stringify(old[field]) === JSON.stringify(before[field]))) continue;
         if (before) baseline[id] = before;
         rows.push({ ...old });
+      }
+      if (companyReturn && group === "company" && previous) {
+        const order = new Map(previous.company.map((item, index) => [item.id, index]));
+        rows.sort((a, b) => (order.get(a.id) ?? rows.length) - (order.get(b.id) ?? rows.length));
       }
       baselines[group] = baseline;
       result[group] = rows;
@@ -470,5 +494,11 @@
     return mergeAssessment(null, data);
   }
 
-  window.AutoBerichtAsaV2 = { parseWorkbook, mergeAssessment, chapterScores, chartProfiles, loadSeed };
+  async function applyWorkbook(previous, incoming) {
+    if (!companyReturns.has(incoming)) return mergeAssessment(previous, incoming);
+    const catalog = previous?.language === incoming.language ? previous : await loadSeed(incoming.language);
+    return mergeAssessment(previous || catalog, incoming, catalog);
+  }
+
+  window.AutoBerichtAsaV2 = { parseWorkbook, mergeAssessment, applyWorkbook, chapterScores, chartProfiles, loadSeed };
 })();

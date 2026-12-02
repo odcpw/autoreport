@@ -206,3 +206,71 @@ test("public catalogs are blank, localized and have the agreed stable inventory 
   assert.equal(next.questions[0].firm, null);
   await assert.rejects(() => api({ fetch: async () => ({ ok: true, json: async () => ({ version: 2 }) }) }).loadSeed("de"));
 });
+
+test("a compact company return updates the firm's inputs without replacing the full private catalog", async () => {
+  const model = api({ fetch: async url => ({ ok: true, json: async () => readSeed(url.includes("_fr.") ? "fr" : "de") }) });
+  for (const lang of ["de", "fr"]) {
+    const fr = lang === "fr";
+    const yes = fr ? "Oui" : "Ja";
+    const no = fr ? "Non" : "Nein";
+    const full = await model.loadSeed(lang);
+    const workbook = XLSX.utils.book_new();
+    const add = (name, rows) => XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), name);
+    add("Instructions", [["ASA"]]);
+    add("Information", [
+      fr ? ["Rubrique", "Données de l’entreprise"] : ["Betriebsangabe", "Angaben der Firma"],
+      ...full.company.filter(field => field.id !== 8).map(field => [field.label, "field " + field.id]),
+      [fr ? "Annexes" : "Anhänge"],
+      ["Code", fr ? "Pièce et exemple" : "Unterlage und Beispiel"],
+      ...full.attachments.map(file => [file.code, file.example]),
+    ]);
+    const seen = new Set();
+    add("Formular", [
+      [fr ? "Nº de question" : "Frage-Nr.", fr ? "Chapitre" : "Kapitel", fr ? "Question" : "Frage", fr ? "Réponse" : "Antwort"],
+      ...full.questions.map((q, i) => {
+        const codes = q.attachmentCodes.filter(code => !seen.has(code));
+        codes.forEach(code => seen.add(code));
+        const answer = i === 0 ? no : i === 1 ? yes : i === 2 ? "N/A" : null;
+        return [q.id, q.chapter, q.text, answer, q.kind === "context" ? "ISO 9001" : "", codes.join(", ")];
+      }),
+    ]);
+    const incoming = model.parseWorkbook(workbook);
+    assert.equal(incoming.company.length, 14);
+    assert.equal(incoming.questions.flatMap(q => q.attachmentCodes).length, 21);
+    assert.equal(incoming.questions[0].help, "");
+
+    // Match real existing cases, where the private data came from an earlier workbook.
+    // These values are part of the original import baseline, not protected local edits.
+    full.questions[0].suva = 0;
+    full.questions[0].suvaNote = "Private source";
+    full.questions[0].recommendation = "Private recommendation";
+    full.company[7].value = "Private certificates";
+    full.attachments[0].reference = "retained.pdf";
+    full.chapters[0].override = 0;
+    full.chapters[0].findings = "Private finding";
+    full.actions = [{ slot: 1, measure: "Private action" }];
+    full.v14 = [{ id: "1.1.1", note: "Private archive" }];
+    const previous = model.mergeAssessment(null, full);
+    const merged = await model.applyWorkbook(previous, incoming);
+    assert.deepEqual(plain(merged.company.map(c => c.id)), plain(previous.company.map(c => c.id)));
+    assert.ok(merged.company.every(c => c.value === (c.id === 8 ? "Private certificates" : "field " + c.id)));
+    assert.deepEqual(plain(merged.questions.map(q => [q.help, q.attachmentCodes, q.ekasId, q.culture])),
+      plain(previous.questions.map(q => [q.help, q.attachmentCodes, q.ekasId, q.culture])));
+    assert.deepEqual(plain(merged.attachments), plain(previous.attachments));
+    assert.deepEqual(plain(merged.v14), plain(previous.v14));
+    assert.deepEqual(plain(merged.actions), plain(previous.actions));
+    assert.equal(merged.chapters[0].findings, previous.chapters[0].findings);
+    assert.equal(merged.questions[0].suvaNote, previous.questions[0].suvaNote);
+    assert.equal(merged.questions[0].recommendation, previous.questions[0].recommendation);
+    assert.deepEqual(plain(merged.questions.slice(0, 4).map(q => q.firm)), ["no", "yes", "na", null]);
+    assert.equal(merged.questions.find(q => q.kind === "context").firmNote, "ISO 9001");
+    assert.equal(model.chapterScores(merged)[0].firm, 0.5);
+    assert.equal(model.chapterScores(merged)[0].suva, 0);
+    const fresh = await model.applyWorkbook(null, incoming);
+    assert.equal(fresh.company.length, 15);
+    assert.equal(fresh.questions.flatMap(q => q.attachmentCodes).length, 45);
+    assert.equal(fresh.questions.filter(q => q.help).length, 125);
+    assert.equal(model.chapterScores(fresh)[0].suva, null);
+    assert.deepEqual(plain(await model.applyWorkbook(merged, incoming)), plain(merged));
+  }
+});

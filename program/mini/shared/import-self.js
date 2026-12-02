@@ -141,7 +141,7 @@
       const imported = v2?.parseWorkbook(workbook, window.XLSX);
       let applied;
       if (imported) {
-        state.project.asaV2 = v2.mergeAssessment(state.project.asaV2, imported);
+        state.project.asaV2 = await v2.applyWorkbook(state.project.asaV2, imported);
         applied = imported.questions.length;
         await deps.onV2Imported?.(state.project.asaV2);
       } else {
