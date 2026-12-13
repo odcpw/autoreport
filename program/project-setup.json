@@ -56,6 +56,14 @@
       "target": "templates/Vorlage Aktionsplan i.V01.xlsx"
     },
     {
+      "source": "templates/Selbstbeurteilung_Firmenversion_DE.xlsx",
+      "target": "templates/Selbstbeurteilung_Firmenversion_DE.xlsx"
+    },
+    {
+      "source": "templates/Selbstbeurteilung_Firmenversion_FR.xlsx",
+      "target": "templates/Selbstbeurteilung_Firmenversion_FR.xlsx"
+    },
+    {
       "source": "templates/Selbstbeurteilung Integrierte Sicherheit d.V14.xlsx",
       "target": "templates/Selbstbeurteilung Integrierte Sicherheit d.V14.xlsx"
     },
