@@ -2347,12 +2347,7 @@
     {
       "id": 1,
       "title": "Principes directeurs et objectifs",
-      "measures": [
-        "Fixer pour chaque secteur des objectifs de sécurité chiffrés et datés. Continuer à les suivre après le projet.",
-        "Faire régulièrement le point avec les équipes sur les objectifs de sécurité et les ajustements nécessaires.",
-        "Montrer l’exemple en tant que cadre et intervenir dès qu’une situation dangereuse se présente.",
-        "Choisir les priorités à long terme à partir de la solution par branche, des analyses d’événements et des entretiens de sécurité."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2362,12 +2357,7 @@
     {
       "id": 2,
       "title": "Organisation",
-      "measures": [
-        "Préciser dans le cahier des charges de chaque cadre ses tâches, ses pouvoirs de décision et ses responsabilités.",
-        "Prendre un mandat concret pour clarifier ce qui incombe aux cadres et le soutien à attendre du préposé à la sécurité.",
-        "Consigner les dangers, les mesures de protection et les responsabilités dès la préparation des travaux.",
-        "Désigner une personne de contact dans chaque secteur et prévoir la formation nécessaire."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2377,12 +2367,7 @@
     {
       "id": 3,
       "title": "Formation",
-      "measures": [
-        "Avant la première intervention, instruire le personnel nouvellement engagé ou temporaire au poste de travail, y compris sur les règles vitales.",
-        "Désigner des personnes expérimentées comme interlocutrices. Leur faire montrer les gestes critiques, puis demander aux collègues de les reproduire.",
-        "Lors des entretiens individuels, partir de faits observés pour parler de la sécurité au travail et de l’exemple donné par les cadres.",
-        "Inscrire systématiquement la SST à l’ordre du jour des séances d’équipe et noter les prochaines étapes."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2392,12 +2377,7 @@
     {
       "id": 4,
       "title": "Règles de sécurité",
-      "measures": [
-        "Mettre les règles de sécurité en vigueur à disposition sur le lieu de travail et s’exercer à les appliquer lors de brèves instructions.",
-        "Définir les équipements de protection pour chaque travail et en montrer l’utilisation. Les cadres donnent l’exemple.",
-        "Contrôler les dispositifs de protection des machines et faire corriger les défauts.",
-        "À l’achat, demander les documents de sécurité nécessaires. Prévoir les mesures de protection dès la préparation des travaux."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2407,12 +2387,7 @@
     {
       "id": 5,
       "title": "Dangers",
-      "measures": [
-        "Comparer l’inventaire des dangers avec la solution par branche. Ajouter les travaux, les équipements et les modes de fonctionnement manquants.",
-        "Utiliser les résultats pour préparer les travaux, instruire le personnel et choisir les mesures de protection.",
-        "Analyser les accidents professionnels, les presque-accidents et les dégâts matériels. Les cadres établissent les faits avec les personnes concernées.",
-        "Tirer les enseignements des événements et, si nécessaire, actualiser l’appréciation des risques pour les travaux comparables."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2422,12 +2397,7 @@
     {
       "id": 6,
       "title": "Mesures",
-      "measures": [
-        "Choisir les mesures selon le principe STOP. Examiner d’abord si le danger peut être supprimé ou réduit par des moyens techniques.",
-        "Choisir les solutions avec le personnel à partir des dangers identifiés, des analyses d’événements et des entretiens de sécurité.",
-        "Pour chaque mesure, désigner une personne responsable et fixer un délai. Suivre les points en suspens jusqu’à leur réalisation.",
-        "Vérifier sur place avec les personnes concernées si la solution réduit le risque et convient au travail quotidien."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2437,12 +2407,7 @@
     {
       "id": 7,
       "title": "Organisation en cas d’urgence",
-      "measures": [
-        "Pour les postes de travail isolés, préciser comment donner l’alarme et comment les secours peuvent atteindre la personne.",
-        "Lors d’un exercice, vérifier sur place si l’alarme, les premiers secours et le sauvetage fonctionnent.",
-        "Lors des visites, vérifier que les extincteurs et les autres moyens de secours restent accessibles.",
-        "Corriger les lacunes constatées et organiser une nouvelle instruction si nécessaire."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2452,12 +2417,7 @@
     {
       "id": 8,
       "title": "Participation",
-      "measures": [
-        "Avant de modifier un poste de travail, demander aux personnes concernées quels dangers elles voient et ce qui les aiderait.",
-        "Prévoir un moyen simple de signaler un danger ou de proposer une amélioration.",
-        "Tester les propositions utiles avec les personnes concernées et les informer des suites données.",
-        "Convenir en équipe des situations où il faut dire STOP et de l’appui que les cadres apporteront."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2467,12 +2427,7 @@
     {
       "id": 9,
       "title": "Protection de la santé",
-      "measures": [
-        "Définir des emplacements adaptés aux substances dangereuses et respecter les indications du fabricant pour le stockage et la manipulation.",
-        "Se procurer les fiches de données de sécurité à jour et les rendre accessibles au personnel sur le lieu de travail.",
-        "Montrer au poste de travail comment utiliser les substances et appliquer les mesures de protection correspondantes.",
-        "Prévoir les aides au levage dès la préparation des travaux. Vérifier avec le personnel si elles réduisent la charge physique."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2482,12 +2437,7 @@
     {
       "id": 10,
       "title": "Audits et contrôles",
-      "measures": [
-        "Former les cadres de terrain à mener des entretiens de sécurité au poste de travail et à exploiter leurs observations.",
-        "Fixer la fréquence et les thèmes des entretiens selon les risques. Consigner brièvement les observations.",
-        "Convenir des mesures à prendre à la suite des entretiens et des audits, puis en vérifier l’efficacité au poste de travail.",
-        "Comparer le nombre d’accidents et les jours d’absence aux objectifs et discuter des résultats avec les équipes."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2497,12 +2447,7 @@
     {
       "id": 11,
       "title": "Absences",
-      "measures": [
-        "Désigner une personne de contact et préciser à qui et comment annoncer une absence imprévue.",
-        "En cas d’absence prolongée, convenir du prochain contact avec la personne concernée.",
-        "Lors de l’entretien de retour, discuter du soutien qui faciliterait la reprise.",
-        "Si le travail a contribué à l’absence, adapter le poste ou le déroulement du travail."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2512,12 +2457,7 @@
     {
       "id": 12,
       "title": "Sécurité durant les loisirs",
-      "measures": [
-        "Rechercher les situations qui se répètent dans les accidents de loisirs du personnel.",
-        "Choisir un thème pertinent avec les personnes intéressées.",
-        "Proposer une activité à participation libre, par exemple un contrôle des vélos en début de saison.",
-        "Demander ensuite aux personnes participantes ce qu’elles ont repris dans leur quotidien."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2527,12 +2467,7 @@
     {
       "id": 13,
       "title": "GSE",
-      "measures": [
-        "Demander au personnel quels aspects du travail pèsent le plus sur sa santé.",
-        "Essayer un changement avec une équipe, par exemple rendre les pauses ou les horaires plus prévisibles.",
-        "Entraîner les cadres à aborder les situations de surcharge et à proposer un soutien.",
-        "Après quelques semaines, vérifier avec l’équipe si la charge a diminué."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",

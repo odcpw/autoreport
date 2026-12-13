@@ -5,12 +5,13 @@
 Choisissez le français lors de la création du projet. Les 125 questions figurent sur une seule page. Répondez directement dans le navigateur ou utilisez **Importer le questionnaire Excel** pour reprendre les réponses de l’entreprise. Une nouvelle importation utilise les numéros de question pour retrouver les réponses.
 
 - **Entreprise** choisit Oui, Non ou N/A. **Suva** évalue la mise en œuvre de 0 % à 100 % par paliers de 25 %, ou indique N/A. Les réponses ouvertes et non applicables sont exclues des moyennes. La question sur les systèmes ISO est descriptive.
-- Ouvrez **Notes et correspondances** pour consulter les pièces, la piste de discussion, la catégorie CFST, l’indice FK et la culture de prévention. Dans PhotoSorter, associez chaque photo au chapitre et à la question.
+- Ouvrez **Notes et correspondances** pour consulter les pièces, la piste de discussion, la catégorie CFST, l’indice FK et la culture de prévention. Dans PhotoSorter, choisissez un ou plusieurs des dix chapitres en haut à droite. La formation et les observations restent séparées.
 - **Ajuster les profils par chapitre** permet de préciser la valeur Suva et de motiver l’ajustement. Les deux radars couvrent les chapitres 1 à 11 et 1 à 13.
-- Dans **Modifier le rapport**, choisissez le périmètre, rédigez la synthèse et adaptez les propositions. Reprenez les mesures convenues dans le plan d’action avec leur priorité, leur responsable, leur échéance et le contrôle de leur efficacité.
+- Rédigez la synthèse de direction au chapitre 0. Les chapitres 1 à 10 reprennent les questions de l’autoévaluation. Cochez **Include** et **Done** pour les textes à publier. Les notes internes restent dans le projet. Les observations se trouvent en 4.8.
+- Saisissez les mesures convenues dans le **Plan d’action** avec leur priorité, leur responsable, leur échéance et le contrôle de leur efficacité.
 - La vue du projet génère le rapport Word, la présentation PowerPoint et le plan d’action Excel dans `outputs/`. Les réponses, les notes et les attributions de photos sont sauvegardées dans le fichier local `project_sidecar.json`.
 
-Le modèle Word du dossier de projet `templates/` se modifie directement dans Word. Chaque chapitre présente les deux évaluations, les constats positifs, le potentiel d’amélioration et les mesures proposées avec leur priorité. Le chapitre 4 comprend aussi les observations sur le terrain. Les repères en `$$` indiquent où AutoBericht insère le contenu. [Repères du modèle Word](../templates/README.md)
+Le modèle Word du dossier de projet `templates/` se modifie directement dans Word. Chacun des dix chapitres présente les deux évaluations sur une échelle à dix niveaux, les constats positifs, le potentiel d’amélioration et les mesures proposées avec leur priorité. Le chapitre 4 comprend aussi les observations sur le terrain. Les repères en `$$` indiquent où AutoBericht insère le contenu. [Repères du modèle Word](../templates/README.md)
 
 Les sections suivantes présentent les commandes en anglais des outils de projet et de l’ancienne vue par chapitre.
 

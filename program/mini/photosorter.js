@@ -13,10 +13,9 @@
     AutoBerichtFsHandle: ["saveHandle", "loadHandle", "requestHandlePermission"],
     AutoBerichtPhotoImport: ["importRawPhotos", "exportTaggedPhotos"],
     AutoBerichtPhotoSorterState: ["getLayoutConfig", "createState", "createRuntime"],
+    AutoBerichtPhotoAssessment: ["reportChapter", "reportChapters"],
     AutoBerichtPhotoSorterTags: ["createEmptyTagOptions"],
     AutoBerichtPhotoSorterPhotos: ["init"],
-    AutoBerichtPhotoSorterAssessment: ["init"],
-    AutoBerichtPhotoAssessment: ["validAssignment"],
     AutoBerichtPhotoSorterSidecar: ["init"],
     AutoBerichtPhotoSorterRender: ["init"],
     AutoBerichtPhotoSorterBindEvents: ["bind"],
@@ -134,35 +133,16 @@
     }
   };
 
-  const assessmentUi = modules.AutoBerichtPhotoSorterAssessment.init({
-    state,
-    photosApi,
-    model: modules.AutoBerichtPhotoAssessment,
-    assign(photo, value) {
-      if (!photo || photo !== photosApi.getCurrentPhoto()) return;
-      photo.assessment = value;
-      state.keepPath = photo.path;
-      syncCurrentIndex(photo.path);
-      ioApi.scheduleAutosave();
-      renderApi.renderAll();
-    },
-    filter(chapterId, rating) {
-      const path = photosApi.getCurrentPhoto()?.path;
-      state.assessmentChapterFilter = chapterId;
-      state.assessmentRatingFilter = rating;
-      state.keepPath = "";
-      syncCurrentIndex(path);
-      renderApi.renderAll();
-    },
-  });
-  actions.renderAssessment = assessmentUi.render;
-
   actions.toggleTag = (group, tag) => {
     const current = photosApi.getCurrentPhoto?.();
     if (!current) return;
     const currentPath = current.path;
     const list = new Set(current.tags[group] || []);
-    if (list.has(tag)) {
+    const chapters = modules.AutoBerichtPhotoAssessment;
+    if (group === "report" && chapters.reportChapters(current).includes(tag)) {
+      for (const value of list) if (chapters.reportChapter(value) === tag) list.delete(value);
+      if (String(current.assessment?.chapterId) === tag) current.assessment = null;
+    } else if (list.has(tag)) {
       list.delete(tag);
     } else {
       list.add(tag);
@@ -193,8 +173,6 @@
 
   actions.clearTagFilters = () => {
     state.activeTagFilters = { report: [], observations: [], training: [] };
-    state.assessmentChapterFilter = null;
-    state.assessmentRatingFilter = "";
     state.filterMode = "all";
     state.keepPath = "";
     syncCurrentIndex();
@@ -243,11 +221,10 @@
   actions.setPhotoUnsorted = () => {
     const current = photosApi.getCurrentPhoto?.();
     if (!current) return;
+    current.assessment = null;
     current.tags.report = [];
     current.tags.observations = [];
     current.tags.training = [];
-    current.assessment = null;
-    syncCurrentIndex(current.path);
     ioApi.scheduleAutosave?.();
     renderApi.renderAll();
   };

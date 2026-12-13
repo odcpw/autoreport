@@ -113,7 +113,7 @@
         await ioApi.bootstrapProjectFromSeed(assessment.language + "-CH", { assessment, deferSave: true });
       } else {
         state.project.meta.locale = assessment.language + "-CH";
-        ctx.i18n.setLocale(state.project.meta.locale);
+        normalizeHelpers.normalizeProject(state.project, ctx.i18n.setLocale);
       }
       renderApi.openAssessment(null, true);
     },

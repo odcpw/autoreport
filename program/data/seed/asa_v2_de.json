@@ -2347,12 +2347,7 @@
     {
       "id": 1,
       "title": "Leitbild und Ziele",
-      "measures": [
-        "Sicherheitsziele je Bereich mit Zielwert und Termin festlegen und nach Projektende weiterverfolgen.",
-        "Mit den Teams regelmässig besprechen, wo sie bei den Sicherheitszielen stehen und was sich ändern soll.",
-        "Als Führungskraft die Regeln vorleben und unsichere Situationen direkt ansprechen.",
-        "Aus der Branchenlösung und den Erkenntnissen aus Ereignissen und Sicherheitsgesprächen längerfristige Schwerpunkte ableiten."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2362,12 +2357,7 @@
     {
       "id": 2,
       "title": "Organisation",
-      "measures": [
-        "Für jede Führungsfunktion Aufgaben, Entscheidungsbefugnisse und Verantwortung im Stellenbeschrieb festhalten.",
-        "Mit den Führungskräften an einem konkreten Auftrag klären, was sie selbst übernehmen und wo der SiBe unterstützt.",
-        "Gefährdungen, Schutzmassnahmen und Zuständigkeiten bereits in der Arbeitsvorbereitung (AVOR) festhalten.",
-        "Festlegen, wer in den Bereichen die erste Ansprechperson ist, und die nötige Ausbildung einplanen."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2377,12 +2367,7 @@
     {
       "id": 3,
       "title": "Ausbildung",
-      "measures": [
-        "Neue und temporäre Mitarbeitende vor dem ersten Einsatz am Arbeitsplatz instruieren, auch zu den lebenswichtigen Regeln.",
-        "Erfahrene Mitarbeitende als Ansprechpersonen einsetzen und kritische Handgriffe zeigen und nachmachen lassen.",
-        "Sicheres Arbeiten und Führungsverhalten anhand konkreter Beobachtungen im Mitarbeitendengespräch besprechen.",
-        "AS&GS in Teamsitzungen fest traktandieren und die nächsten Schritte festhalten."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2392,12 +2377,7 @@
     {
       "id": 4,
       "title": "Sicherheitsregeln",
-      "measures": [
-        "Die aktuellen Sicherheitsregeln am Einsatzort zugänglich machen und mit kurzen Instruktionen einüben.",
-        "Schutzausrüstung je Arbeit festlegen und die Anwendung zeigen. Führungskräfte gehen mit gutem Beispiel voran.",
-        "Schutzeinrichtungen an Maschinen überprüfen und Mängel beheben lassen.",
-        "Bei der Beschaffung die nötigen Sicherheitsunterlagen einfordern. Bei Aufträgen Schutzmassnahmen schon in der AVOR planen."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2407,12 +2387,7 @@
     {
       "id": 5,
       "title": "Gefährdungen",
-      "measures": [
-        "Die Gefährdungsermittlung mit der Branchenlösung abgleichen und fehlende Arbeiten, Arbeitsmittel und Betriebszustände ergänzen.",
-        "Die Ergebnisse in der Arbeitsvorbereitung, in Instruktionen und bei der Auswahl von Schutzmassnahmen verwenden.",
-        "Berufsunfälle, Beinaheereignisse und Sachschäden abklären. Die Linie sammelt die Fakten mit den Beteiligten.",
-        "Aus Ereignisabklärungen lernen und bei Bedarf die Risikobeurteilung für vergleichbare Arbeiten aktualisieren."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2422,12 +2397,7 @@
     {
       "id": 6,
       "title": "Massnahmen",
-      "measures": [
-        "Massnahmen nach dem STOP-Prinzip auswählen. Zuerst prüfen, ob die Gefahr beseitigt oder technisch begrenzt werden kann.",
-        "Mit den Mitarbeitenden Lösungen aus der Gefährdungsermittlung, Ereignisbehandlung und Sicherheitsgesprächen auswählen.",
-        "Für jede Massnahme festhalten, wer sie bis wann umsetzt, und offene Punkte bis zur Erledigung verfolgen.",
-        "Mit den Betroffenen vor Ort prüfen, ob die Lösung das Risiko senkt und sich im Alltag bewährt."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2437,12 +2407,7 @@
     {
       "id": 7,
       "title": "Notfall",
-      "measures": [
-        "Für Alleinarbeitsplätze klären, wie Mitarbeitende alarmieren und wie Hilfe zum Einsatzort gelangt.",
-        "Mit einer Übung prüfen, ob Alarmierung, Erste Hilfe und Rettung am Einsatzort funktionieren.",
-        "Beim Rundgang prüfen, ob Feuerlöscher und weitere Notfallmittel frei zugänglich sind.",
-        "Erkannte Lücken beheben und die Betroffenen bei Bedarf nachschulen."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2452,12 +2417,7 @@
     {
       "id": 8,
       "title": "Mitwirkung",
-      "measures": [
-        "Mitarbeitende vor Änderungen am Arbeitsplatz direkt fragen, wo sie Gefahren sehen und was ihnen helfen würde.",
-        "Eine einfache Möglichkeit anbieten, Gefahren zu melden und Verbesserungen vorzuschlagen.",
-        "Geeignete Vorschläge mit den Betroffenen erproben und ihnen sagen, was daraus geworden ist.",
-        "Im Team besprechen, wann Mitarbeitende STOPP sagen und wie die Führungskräfte sie dabei unterstützen."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2467,12 +2427,7 @@
     {
       "id": 9,
       "title": "Gesundheit",
-      "measures": [
-        "Für gefährliche Stoffe geeignete Lagerorte festlegen und die Herstellerangaben zum Lagern und Handhaben beachten.",
-        "Aktuelle Sicherheitsdatenblätter einholen und für die Mitarbeitenden am Einsatzort zugänglich machen.",
-        "Den Umgang mit den verwendeten Stoffen und die dazugehörigen Schutzmassnahmen am Arbeitsplatz instruieren.",
-        "Hebehilfen früh in der AVOR einplanen und mit den Betroffenen prüfen, ob sie die Arbeit tatsächlich entlasten."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2482,12 +2437,7 @@
     {
       "id": 10,
       "title": "Audit und Kontrolle",
-      "measures": [
-        "Führungskräfte der Linie darin schulen, am Arbeitsplatz Sicherheitsgespräche zu führen und Beobachtungen auszuwerten.",
-        "Intervalle und Themen der Sicherheitsgespräche nach den Risiken festlegen und Beobachtungen kurz dokumentieren.",
-        "Massnahmen aus Sicherheitsgesprächen und Audits vereinbaren und ihre Wirkung am Arbeitsplatz überprüfen.",
-        "Unfallzahlen und Ausfalltage mit den Zielen vergleichen und die Ergebnisse mit den Teams besprechen."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2497,12 +2447,7 @@
     {
       "id": 11,
       "title": "Absenzen",
-      "measures": [
-        "Für ungeplante Absenzen eine Ansprechperson und den Meldeweg vereinbaren.",
-        "Bei längerer Abwesenheit mit der betroffenen Person den nächsten Kontakt abmachen.",
-        "Im Rückkehrgespräch besprechen, welche Unterstützung beim Wiedereinstieg hilft.",
-        "Hat die Arbeit zur Absenz beigetragen, den Arbeitsplatz oder Ablauf anpassen."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2512,12 +2457,7 @@
     {
       "id": 12,
       "title": "Freizeitsicherheit",
-      "measures": [
-        "In den Freizeitunfällen des Betriebs nach wiederkehrenden Mustern suchen.",
-        "Mit interessierten Mitarbeitenden ein passendes Thema auswählen.",
-        "Eine freiwillige Mitmachaktion anbieten, etwa einen Velocheck vor der Saison.",
-        "Die Teilnehmenden später fragen, was sie im Alltag übernommen haben."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",
@@ -2527,12 +2467,7 @@
     {
       "id": 13,
       "title": "BGM",
-      "measures": [
-        "Mitarbeitende fragen, was ihre Gesundheit bei der Arbeit am stärksten belastet.",
-        "Mit einem Team eine Änderung erproben, etwa planbarere Pausen oder Schichten.",
-        "Führungskräfte darin üben, Überlastung anzusprechen und Unterstützung anzubieten.",
-        "Nach einigen Wochen mit dem Team prüfen, ob die Belastung gesunken ist."
-      ],
+      "measures": [],
       "override": null,
       "overrideReason": "",
       "findings": "",

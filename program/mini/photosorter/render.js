@@ -46,7 +46,8 @@
       };
       state.photos.forEach((photo) => {
         ["report", "observations", "training"].forEach((group) => {
-          (photo.tags?.[group] || []).forEach((tag) => {
+          const tags = group === "report" ? window.AutoBerichtPhotoAssessment.reportChapters(photo) : photo.tags?.[group];
+          (tags || []).forEach((tag) => {
             const key = String(tag || "").trim();
             if (!key) return;
             counts[group].set(key, (counts[group].get(key) || 0) + 1);
@@ -227,15 +228,12 @@
       }
 
       const current = photosApi.getCurrentPhoto();
-      const selected = new Set(current?.tags?.[group] || []);
+      const selected = new Set(group === "report" ? window.AutoBerichtPhotoAssessment.reportChapters(current) : current?.tags?.[group] || []);
       const filteredSet = new Set(state.activeTagFilters?.[group] || []);
       const canTag = !!current;
       const filteredOptions = (state.tagOptions?.[group] || [])
         .filter((option) => option.label.toLowerCase().includes((config.filter || "").toLowerCase()));
 
-      const { chapters, rest } = config.splitChapters
-        ? tagsApi.splitChapterOptions(filteredOptions)
-        : { chapters: [], rest: filteredOptions };
       const counts = config.counts || new Map();
       const formatLabel = (option) => {
         if (!state.showTagCounts) return option.label;
@@ -243,28 +241,10 @@
         return `(${count}) ${option.label}`;
       };
 
-      if (config.splitChapters) {
-        const chapterRow = document.createElement("div");
-        chapterRow.className = "panel__chapters";
-        chapters.forEach((option) => {
-          const labelText = formatLabel(option);
-          chapterRow.appendChild(createSplitTagButton({
-            group,
-            option,
-            labelText,
-            selected: selected.has(option.value),
-            filtered: filteredSet.has(option.value),
-            chapter: true,
-            canTag,
-          }));
-        });
-        container.append(chapterRow);
-      }
-
       const tagsEl = document.createElement("div");
       tagsEl.className = "panel__tags";
 
-      rest.forEach((option) => {
+      filteredOptions.forEach((option) => {
         const labelText = formatLabel(option);
         tagsEl.appendChild(createSplitTagButton({
           group,
@@ -272,21 +252,21 @@
           labelText,
           selected: selected.has(option.value),
           filtered: filteredSet.has(option.value),
-          chapter: false,
+          chapter: group === "report",
           canTag,
         }));
       });
 
-      container.append(title, description, controls, tagsEl);
+      if (group === "report") container.append(title, tagsEl);
+      else container.append(title, description, controls, tagsEl);
     };
 
     const renderPanels = () => {
       const counts = buildTagCounts();
       renderTagPanel("report", {
         title: "Report",
-        description: tHint("photosorter_report_description", "Chapters and subchapters (1.x / 1.2 etc.)"),
+        description: "",
         filter: state.tagFilters.report,
-        splitChapters: true,
         allowAdd: false,
         counts: counts.report,
       });
@@ -321,7 +301,6 @@
       }
       renderViewer();
       renderPanels();
-      actions.renderAssessment?.();
       actions.enableActions();
     };
 

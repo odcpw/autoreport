@@ -283,6 +283,9 @@
     if (options.styleId) {
       pPrParts.push(`<w:pStyle w:val="${xmlEscape(options.styleId)}"/>`);
     }
+    if (options.sectionHeading) {
+      pPrParts.push("<w:keepNext/>", '<w:spacing w:before="150" w:after="60"/>');
+    }
     if (options.align) {
       pPrParts.push(`<w:jc w:val="${xmlEscape(options.align)}"/>`);
     }
@@ -400,7 +403,7 @@
 
   const buildChapter0Xml = (chapter, toText, options = {}) => {
     const rows = buildChapterRows(chapter, toText).filter((entry) => entry.kind === "finding");
-    if (!rows.length) return paragraphXml("(No included findings)");
+    if (!rows.length) return "";
     const numId = String(options?.numId || "").trim();
     return rows.map((entry, index) => {
       const label = alphaLabel(index);
@@ -461,13 +464,13 @@
     };
   };
 
-  const buildChapterTableXml = (chapter, toText, locale = "de-CH") => {
+  const buildChapterTableXml = (chapter, toText, locale = "de-CH", asa = false) => {
     const rows = buildChapterRows(chapter, toText);
     const chapterMeta = chapter?.meta || {};
     const positivesText = chapterMeta.positivesInclude === true && chapterMeta.positivesDone === true
       ? String(chapterMeta.positivesText || "").trim()
       : "";
-    if (!rows.length && !positivesText) return paragraphXml("(No included findings)");
+    if (!rows.length && !positivesText) return "";
     const chapterId = String(chapter?.id || "");
     const widthCol1 = 3150;
     const widthCol2 = 5220;
@@ -560,7 +563,10 @@
       let findingCell = "";
       if (chapterId === "4.8") {
         const headingText = stripLeadingNumber(String(entry.title || "").trim() || heading) || heading;
-        findingCell = `${paragraphXml(headingText, { styleId: "Heading3" })}${multiParagraphXml(entry.finding || "")}`;
+        const title = asa
+          ? paragraphXml(entry.id + " " + headingText, { bold: true })
+          : paragraphXml(headingText, { styleId: "Heading3" });
+        findingCell = title + multiParagraphXml(entry.finding || "");
       } else {
         const findingLines = String(entry.finding || "").split(/\r?\n/);
         const headingTextRaw = String(findingLines.shift() || "").trim()
@@ -876,7 +882,8 @@
     const chapters = Array.isArray(project?.chapters) ? project.chapters : [];
     const chapterById = new Map(chapters.map((chapter) => [String(chapter?.id || ""), chapter]));
     const rows = Array.isArray(spiderData?.effective?.chapters_1_11) ? spiderData.effective.chapters_1_11 : [];
-    const displayRows = rows.map((row) => {
+    const asa = project?.asaV2?.version === 2;
+    const displayRows = rows.filter(row => !asa || Number(row.id) <= 10).map((row) => {
       const id = String(row?.id || "");
       const chapter = chapterById.get(id);
       const displayLabel = chapter && formatChapterLabel
@@ -888,6 +895,7 @@
       };
     });
     return spiderChart.drawToBlob(displayRows, {
+      v2: asa,
       width: 760,
       height: 500,
       dpr: 2,
@@ -911,6 +919,53 @@
     return `${d}.${m}.${y}`;
   };
 
+  // The original Word layout also serves the longer legacy questionnaire.
+  // Omit only the optional chapter blocks and their cached contents entries.
+  const tenChapterLayout = xml => {
+    const paragraphs = [...xml.matchAll(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g)];
+    const removed = new Set();
+    const anchors = new Set();
+    for (let n = 11; n <= 14; n++) {
+      const thermo = paragraphs.findIndex(([p]) => hasMarker(p, "THERMO" + n + "$$"));
+      if (thermo < 0) continue;
+      const end = paragraphs.findIndex(([p],i) => i > thermo && hasMarker(p, "CHAPTER" + n + "$$"));
+      if (end < 0) throw new Error("Missing Word chapter marker " + n);
+      let start = thermo;
+      if (/<w:pStyle w:val="Heading1"/.test(paragraphs[start-1]?.[0])) start--;
+      if (/<w:br w:type="page"/.test(paragraphs[start-1]?.[0])) start--;
+      for (let index = start; index <= end; index++) {
+        const [p] = paragraphs[index];
+        for (const match of p.matchAll(/<w:bookmarkStart\b[^>]*w:name="([^"]+)"/g)) anchors.add(match[1]);
+        removed.add(index);
+      }
+    }
+    // Without the old subchapters Word would renumber the field observations
+    // to 4.1. Keep the 4.8 reference used by the editor and PhotoSorter.
+    const fourth = paragraphs.findIndex(([p]) => hasMarker(p, "CHAPTER4$$"));
+    const observations = paragraphs.findIndex(([p]) => hasMarker(p, "CHAPTER4.8$$"));
+    const observationTitle = paragraphs.findIndex(([p], i) => i > fourth && i < observations
+      && p.includes('<w:pStyle w:val="Heading2"/>'));
+    let index = 0;
+    return xml.replace(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g, p => {
+      const current = index++;
+      if (removed.has(current)) return "";
+      if (fourth >= 0 && current === observationTitle && !p.includes("<w:numPr>")) {
+        return p.replace('<w:pStyle w:val="Heading2"/>',
+          '<w:pStyle w:val="Heading2"/><w:numPr><w:numId w:val="0"/></w:numPr>')
+          .replace(/<w:t\b[^>]*>/, tag => tag + (hasMarker(p, "4.8") ? "" : "4.8. "));
+      }
+      const anchor = p.match(/w:anchor="([^"]+)"/)?.[1];
+      if (anchors.has(anchor) && /<w:pStyle w:val="TOC\d+"/.test(p)) return "";
+      return p;
+    });
+  };
+
+  const buildAssessmentChapter = (chapter, locale) =>
+    window.AutoBerichtReportV2.sections(chapter,locale).map(part =>
+      paragraphXml(part.title, { bold: true, sectionHeading: true })
+      + (part.lines.map(line => multiParagraphXml(line)).join("") || paragraphXml(""))
+    ).join("");
+
   const exportReportDocx = async ({
     project,
     projectHandle,
@@ -921,26 +976,8 @@
     notify = () => {},
   }) => {
     if (!projectHandle) throw new Error("Project folder not selected.");
-    if (project?.asaV2?.version === 2) {
-      const score = typeof computeSpider === "function"
-        ? await computeSpider({ project, overrides: spiderOverrides, dirHandle: projectHandle })
-        : null;
-      const source = window.AutoBerichtReportV2;
-      const view = source.buildView(project, score, await source.getPhotoBranch(projectHandle));
-      const path = "templates/Vorlage IST-Aufnahme-Bericht v2 " + view.locale.toUpperCase() + ".docx";
-      const templateFile = await resolveWordTemplateFile(projectHandle, path, notify);
-      const bytes = await window.AutoBerichtWordV2.build({
-        view, templateFile, readFile: path => tryReadProjectFile(projectHandle, path),
-        imageToPng: file => resizeImage(file, 1280), getImageDimensions, notify,
-      });
-      const outputs = await getOutputsDirectory(projectHandle);
-      const date = new Date().toLocaleDateString("sv-SE");
-      const slug = toFileSafeSlug(view.meta.company || view.meta.projectName, view.labels.firm);
-      const label = view.locale === "fr" ? "Rapport-etat-des-lieux" : "Bericht-Ist-Aufnahme";
-      const name = date + "-" + slug + "-" + label + ".docx";
-      await writeFileHandle(outputs, name, bytes, "outputs/" + name);
-      return { savedAs: "outputs/" + name };
-    }
+    const asa = project?.asaV2?.version === 2;
+    if (asa) project = { ...project, meta: window.AutoBerichtReportV2.reportMeta(project) };
     const templatePath = resolveWordTemplatePath(project?.meta?.locale || "de-CH");
     const templateFile = await resolveWordTemplateFile(projectHandle, templatePath, notify);
     const entries = await unzipAllEntries(await templateFile.arrayBuffer());
@@ -962,6 +999,7 @@
     let documentXml = getText("word/document.xml");
     if (!documentXml) throw new Error("Template missing word/document.xml");
 
+    if (asa) documentXml = tenChapterLayout(documentXml);
     const markerMap = {
       "NAME$$": project?.meta?.projectName || project?.meta?.company || "",
       "COMPANY$$": project?.meta?.company || "",
@@ -1007,10 +1045,12 @@
       let replacement = "";
       if (String(chapter.id) === "0") {
         replacement = buildChapter0Xml(chapter, toText, { numId: chapter0ListNumId });
+      } else if (asa && /^(?:[1-9]|10)$/.test(chapter.id)) {
+        replacement = buildAssessmentChapter(chapter, project.meta.locale);
       } else {
         // Keep one explicit spacer paragraph before floating chapter tables.
         // This mirrors the manual "space + paragraph break" workaround in templates.
-        replacement = `${paragraphXml(" ")}${buildChapterTableXml(chapter, toText, project?.meta?.locale || "de-CH")}`;
+        replacement = `${paragraphXml(" ")}${buildChapterTableXml(chapter, toText, project?.meta?.locale || "de-CH", asa)}`;
       }
       const patched = replaceParagraphMarker(documentXml, marker, replacement);
       if (!patched.replaced) {
@@ -1094,7 +1134,7 @@
       return true;
     };
 
-  const insertChapterThermos = (spiderData) => {
+    const insertChapterThermos = (spiderData) => {
       const scoreMap = buildThermoScoreMap(spiderData);
       if (!scoreMap.size) return;
       const chapterIds = new Set();
@@ -1163,6 +1203,15 @@
       });
     }
 
+    // Keep the header table cells and the cover spacing when the project has no logo.
+    if (!logoLargeFile) documentXml = replaceParagraphMarker(documentXml, "LOGO_BIG$$", "<w:p/>").xml;
+    if (!logoSmallFile) {
+      for (const part of headerParts) {
+        const xml = getText(part);
+        if (xml) setText(part, replaceParagraphMarker(xml, "LOGO_SMALL$$", "<w:p/>").xml);
+      }
+    }
+
     // The spider picture and thermo bars are best effort: a failure is reported
     // in the export notice but must not block the report itself.
     try {
@@ -1172,6 +1221,7 @@
         overrides: spiderOverrides || {},
         dirHandle: projectHandle,
       });
+      insertChapterThermos(spiderData);
       const spiderBlob = await drawSpiderPng(
         spiderData,
         String(project?.meta?.company || "").trim() || "Company",
@@ -1187,7 +1237,6 @@
         align: "center",
       });
       if (!spiderInserted) notify("Word export: template has no SPIDER$$ marker; spider picture was skipped");
-      insertChapterThermos(spiderData);
     } catch (err) {
       notify(`Word export: spider picture skipped (${err.message || err})`);
     }

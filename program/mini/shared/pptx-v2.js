@@ -67,10 +67,9 @@
     return pages;
   };
 
-  const makePlan = ({ project, view, omitPhotos }) => {
+  const makePlan = ({ project, view, omitPhotos, photoLayout }) => {
     const locale = view.locale?.startsWith("fr") ? "fr-CH" : "de-CH";
     const t = labels[locale.slice(0, 2)];
-    const all = project.asaV2.scope !== "core";
     const meta = view.meta || project.meta || {};
     const title = meta.company || meta.projectName || t.title;
     const slides = [];
@@ -84,64 +83,30 @@
     const cover = [t.title, labelled(t.project, meta.projectId), [meta.address,
       [meta.plz, meta.city].filter(present).join(" ")].filter(present).join(", ")].filter(present);
     slides.push({ layout: "ab_titleandtext", title, body: cover.join("\n"), images: [] });
-    const companyFacts = (view.company || []).filter(field => present(field.value))
-      .map(field => [field.label, field.value].filter(present).join(" · "));
-    if (companyFacts.length) textSlides(t.companyInfo, companyFacts);
     if (view.context) textSlides(t.context, [view.context]);
-    // Keep each summary heading with its findings. In a short case all five areas fit on one slide.
-    let summaryPage = [], summaryHeight = 0;
-    const flushSummary = () => {
-      if (summaryPage.length) slides.push({layout:"ab_titleandtext", title:view.labels?.summary || t.summary, body:summaryPage.join("\n"), images:[]});
-      summaryPage = []; summaryHeight = 0;
-    };
-    for (const item of view.summary || []) {
-      const items = (item.items || []).map(asText).filter(Boolean);
-      for (const page of paginate(items.map(bullet), 80, 10)) {
-        const lines = ["**" + item.title + "**", ...page.split("\n")];
-        const height = lines.reduce((count,line) => count + Math.max(1, Math.ceil(line.length / 80)), 0);
-        if (summaryHeight + height > 10) flushSummary();
-        summaryPage.push(...lines); summaryHeight += height;
-      }
+    if (view.summary.length) textSlides(t.summary, view.summary.map(bullet));
+    const rows = view.profiles;
+    if (rows.length) {
+      slides.push({layout:"ab_titleandtext", title:t.profile + " 1–10", images:[], radar:{rows,t,locale}});
     }
-    flushSummary();
-
-    const groups = all ? [view.profiles?.core, view.profiles?.extended] : [view.profiles?.core];
-    groups.filter(rows => rows?.length).forEach(rows => {
-      const bounds = rows[0].id + "–" + rows.at(-1).id;
-      const title = t.profile + " " + bounds;
-      slides.push({ layout: "ab_titleandtext", title, images: [], radar: { rows, t, locale } });
-    });
-
-    for (const ch of view.chapters || []) {
-      const chapterTitle = [ch.id, String(ch.title || "").replace(/^\d+[.\s]+/, "")].join(" ").trim();
+    for (const ch of view.chapters) {
+      const chapterTitle = ch.id + " " + ch.title;
       const body = [];
       if (Number.isFinite(ch.company) || Number.isFinite(ch.consultant)) {
         body.push(joined([labelled(t.firm, score(ch.company, t, locale)), labelled(t.observer, score(ch.consultant, t, locale))]));
       }
-      if (present(ch.overrideReason)) body.push("**" + t.adjustment + "**", ch.overrideReason);
-      section(body, t.findings, ch.findings);
-      section(body, t.positive, ch.positive);
-      section(body, t.improve, ch.improvements);
-      section(body, t.solutions, (ch.measures || []).map(m => {
-        if (typeof m === "string") return m;
-        const details = joined([labelled(t.priority,m.priority), labelled(t.owner,m.owner), labelled(t.due,m.due)]);
-        return [asText(m), details].filter(Boolean).join("\n");
-      }));
-      section(body, t.observation, (ch.observations || []).map(o => [
-        asText(o), o.measure, labelled(t.source, o.source), labelled(t.priority, o.priority)
-      ].filter(present).join("\n")));
-      section(body, t.evidence, ch.evidence);
-      if (body.length) textSlides(chapterTitle, body);
-      if (!omitPhotos) {
-        for (const photo of ch.photos || []) {
-          if (!photo.path) continue;
-          const kind = {positive: t.positive, improvement: t.improve, observation: t.observation}[photo.type];
-          const photoHeading = [chapterTitle, labelled(t.photo, photo.number) || t.photo].join(" · ");
-          const caption = [joined([photo.questionId, kind, labelled(t.priority,photo.priority)]), photo.notes].filter(present);
-          const pages = paginate(caption, 39, 9);
-          slides.push({ layout: "ab_textandpicture", title: photoHeading, body: pages.shift() || "", missingPhotoText:t.noPhoto, images: [photo.path] });
-          if (pages.length) textSlides(photoHeading, pages);
-        }
+      for (const part of ch.sections) section(body, part.title, part.lines);
+      const pictures = omitPhotos ? [] : [...ch.photos];
+      if (ch.id === "4.8" && pictures.length && body.length) {
+        const pages = paginate(body, 42, 10);
+        slides.push({layout:"ab_textandpicture", title:chapterTitle, body:pages.shift(),
+          missingPhotoText:t.noPhoto, images:[pictures.shift()]});
+        pages.forEach(text => textSlides(chapterTitle, [text]));
+      } else if (body.length) textSlides(chapterTitle, body);
+      while (pictures.length) {
+        const images = pictures.splice(0, 6);
+        slides.push({layout:photoLayout(images.length), title:chapterTitle, body:"",
+          missingPhotoText:t.noPhoto, images});
       }
     }
     const actionLines = [];

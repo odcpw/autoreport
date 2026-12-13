@@ -326,12 +326,52 @@
     return project;
   };
 
-  const normalizeProject = (project, setLocale) => {
+  // ASA owns answers and scores. The ordinary report rows own the consultant's
+  // writing and review decisions. Match by question ID even after a reimport.
+  const syncAssessmentChapters = (project, library) => {
+    const assessment = project?.asaV2;
+    if (assessment?.version !== 2) return;
+    const fresh = !!library;
+    const byId = new Map(project.chapters.map(ch => [String(ch.id), ch]));
+    const writing = [byId.get("0"), byId.get("4.8")].filter(Boolean);
+    const archived = [];
+    for (const ch of project.chapters) {
+      if (writing.includes(ch)) continue;
+      const old = (ch.rows || []).filter(row => row.type !== "asa");
+      if (!fresh && old.length) archived.push({ ...ch, rows: old });
+    }
+    // An older Sidecar can contain work on the previous, differently numbered
+    // questionnaire. Retain it without treating it as an answer to a new point.
+    if (archived.length) project.previousQuestionnaire = archived;
+
+    for (let n = 1; n <= 10; n++) {
+      const id = String(n);
+      const chapter = byId.get(id) || { id, rows: [], meta: {} };
+      const source = assessment.chapters.find(c => c.id === n);
+      const rows = new Map((chapter.rows || []).filter(r => r.type === "asa").map(r => [r.id, r]));
+      const questions = assessment.questions.filter(q => q.chapter === n && q.kind !== "context")
+        .sort((a,b) => a.id.localeCompare(b.id));
+      chapter.title = source?.title || stateHelpers.getChapterTitle?.({id}, project.meta.locale) || id;
+      chapter.rows = questions.map(q => {
+        const existing = rows.get(q.id);
+        const row = existing || { id: q.id, type: "asa", sectionId: id, master: library?.get(q.id) || null };
+        row.titleOverride = q.text;
+        ensureWorkstateDefaults(row);
+        return row;
+      });
+      ensureChapterMetaDefaults(chapter);
+      writing.push(chapter);
+    }
+    project.chapters = writing.sort((a,b) => compareIdSegments(a.id,b.id));
+  };
+
+  const normalizeProject = (project, setLocale, library) => {
     if (!project) return project;
     ensureObservationChapter(project);
     ensureManagementSummaryChapter(project);
     ensureProjectMeta(project, setLocale);
     localizeObservationChapter(project);
+    syncAssessmentChapters(project, library);
     (project.chapters || []).forEach((chapter) => {
       ensureChapterMetaDefaults(chapter);
       (chapter.rows || []).forEach((row) => {

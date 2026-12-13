@@ -35,9 +35,9 @@ test("Excel action plans use approved actions and preserve the legacy report wor
       if (!legacy) project.asaV2 = {
         version:2, language, scope:"core", company:[],
         chapters:[{id:1,title:"Test",measures:["unused proposal"]}],
-        questions:[{id:"IS-01.01",chapter:1,text:"Test question",suvaNote:"Observed example",recommendation:"unselected advice"}],
+        questions:[{id:"IS-01.01",chapter:1,text:"Test question",suvaNote:"private source note",recommendation:"unselected advice"}],
         actions:[
-          {slot:31,questionId:"IS-01.01",chapter:"1",measure:"=literal action",priority:"1",owner:"Owner 1",due:"2027-02-01",successCriteria:"Success 1",checkDate:"2027-04-05"},
+          {slot:31,evidence:"Observed example",questionId:"IS-01.01",chapter:"1",measure:"=literal action",priority:"1",owner:"Owner 1",due:"2027-02-01",successCriteria:"Success 1",checkDate:"2027-04-05"},
           {slot:12,chapter:"1",measure:"Chapter-only action",due:"after review"},
           ...Array.from({length:5},(_,i)=>({slot:i+60,chapter:"1",measure:"Extra "+i})),
           {slot:22,chapter:"12",measure:"Excluded scope"},{slot:14,chapter:"1",measure:""},
@@ -85,7 +85,7 @@ test("Excel action plans use approved actions and preserve the legacy report wor
     assert.equal(result.range,"A4:T11");
     assert.equal(new Set(result.headers).size,20);
     assert.ok(result.headers.every(Boolean));
-    assert.doesNotMatch(result.workbookText,/unused proposal|unselected advice|Excluded scope|legacy advice/);
+    assert.doesNotMatch(result.workbookText,/unused proposal|unselected advice|private source note|Excluded scope|legacy advice/);
     assert.match(result.emptyMessage,language==="fr"?/mesure convenue/:/vereinbarte Massnahme/);
   }
 });

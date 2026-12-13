@@ -1153,7 +1153,7 @@
     };
 
     const buildAgreedActionRows = (project) => {
-      const { actions } = window.AutoBerichtReportV2.buildView(project);
+      const actions = window.AutoBerichtReportV2.agreedActions(project.asaV2);
       const { chapters = [], questions = [] } = project.asaV2;
       return actions.map((action) => {
         const chapter = chapters.find((item) => String(item.id) === String(action.chapter));
@@ -2000,7 +2000,8 @@
         createdAt: existingMeta.createdAt || project?.meta?.createdAt || new Date().toISOString(),
       };
       if (assessment) project.asaV2 = assessment;
-      project = normalizeHelpers.normalizeProject(project, ctx.i18n.setLocale);
+      project = normalizeHelpers.normalizeProject(project, ctx.i18n.setLocale,
+        assessment ? seeds.buildLibraryMap?.(seedBase) : undefined);
       state.project = project;
       normalizeHelpers.syncObservationChapterRows(state.project, runtime.sidecarDoc);
       state.spiderOverrides = runtime.sidecarDoc?.spider?.overrides || {};

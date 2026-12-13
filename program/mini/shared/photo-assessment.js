@@ -43,5 +43,13 @@
   const validAssignment = (a, catalog) => validShape(a)
     && (catalog?.chapters || []).some((c) => c.id === a.chapterId)
     && questionsFor(catalog, a.chapterId).some((q) => q.id === a.questionId);
-  window.AutoBerichtPhotoAssessment = { labels, validChapter, questionsFor, questionFor, ratingKey, ratingLabel, validShape, validAssignment };
+  // Old sidecars may link a section or an individual ASA question. Group
+  // those links for display without rewriting the original saved assignments.
+  const reportChapter = tag => /^(10|[1-9])(?:\.|$)/.exec(String(tag).trim())?.[1];
+  const reportChapters = photo => {
+    const tags = (photo?.tags?.report || []).map(reportChapter);
+    if (photo?.assessment) tags.push(reportChapter(photo.assessment.chapterId));
+    return [...new Set(tags.filter(Boolean))];
+  };
+  window.AutoBerichtPhotoAssessment = { reportChapter, reportChapters, labels, validChapter, questionsFor, questionFor, ratingKey, ratingLabel, validShape, validAssignment };
 })();

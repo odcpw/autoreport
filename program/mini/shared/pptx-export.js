@@ -1267,7 +1267,7 @@
     ].join("");
   };
 
-  const textPlaceholderShapeXml = ({ id, name, text, phType = "body", idxKey = "", linkRelIds = new Map(), explicitBullets = false }) => {
+  const textPlaceholderShapeXml = ({ id, name, text, bounds, phType = "body", idxKey = "", linkRelIds = new Map(), explicitBullets = false }) => {
     const idxAttr = idxKey ? ` idx=\"${xmlEscape(idxKey)}\"` : "";
     return [
       "<p:sp>",
@@ -1276,7 +1276,9 @@
       "<p:cNvSpPr/>",
       `<p:nvPr><p:ph type=\"${xmlEscape(phType)}\"${idxAttr}/></p:nvPr>`,
       "</p:nvSpPr>",
-      "<p:spPr/>",
+      bounds
+        ? '<p:spPr><a:xfrm><a:off x="' + bounds.x + '" y="' + bounds.y + '"/><a:ext cx="' + bounds.cx + '" cy="' + bounds.cy + '"/></a:xfrm></p:spPr>'
+        : "<p:spPr/>",
       textBodyXmlInherit(text, { linkRelIds, explicitBullets }),
       "</p:sp>",
     ].join("");
@@ -1422,6 +1424,8 @@
           name: `Body ${nextShapeId}`,
           text: String(body || ""),
           phType: bodySlot.type,
+          // A two-column layout can inherit the full-width body from its master.
+          bounds: images?.length ? bodySlot.bounds : null,
           explicitBullets,
           idxKey: bodySlot.idxKey || "",
           linkRelIds,
@@ -1668,6 +1672,12 @@
         images: [],
       });
 
+      // Whole-chapter tags also work when a legacy report has no included sections.
+      if (!omitReportPhotos) {
+        chunkArray(ensureMapArray(reportMap, chapterId), 6).forEach(images => slides.push({
+          layout: pickSectionPhotoLayout(layoutInfos, images.length), title: chapterLabel, body: "", images,
+        }));
+      }
       const sections = buildSectionBlocks(chapter, chapterId, locale);
       for (let s = 0; s < sections.length; s += 1) {
         const section = sections[s];
@@ -1803,6 +1813,7 @@
           slide.body = [slide.body, slide.missingPhotoText].filter(Boolean).join("\n");
         }
       }
+      if (images.length && !materialized.length && slide.missingPhotoText) slide.layout = "ab_titleandtext";
       out.push({
         ...slide,
         images: materialized,
@@ -2008,6 +2019,10 @@
   }) => {
     if (!projectHandle) throw new Error("Project folder not selected.");
     const v2 = mode === "report" && project?.asaV2?.version === 2;
+    if (v2) project = {...project, meta:window.AutoBerichtReportV2.reportMeta(project)};
+    // PhotoSorter may have saved in another tab since this editor opened.
+    const latestPhotos = await window.AutoBerichtReportV2?.getPhotoBranch(projectHandle);
+    if (latestPhotos) sidecarDoc = { ...sidecarDoc, photos:latestPhotos };
     if (!project || (!v2 && !Array.isArray(project.chapters))) {
       throw new Error("Project content is missing or invalid.");
     }
@@ -2051,7 +2066,10 @@
       });
       if (v2) {
         const view = window.AutoBerichtReportV2.buildView(project, spiderData, sidecarDoc.photos);
-        plannedSlides = window.AutoBerichtPptxV2.makePlan({ project, view, omitPhotos: reportVariant === "idms" });
+        plannedSlides = window.AutoBerichtPptxV2.makePlan({
+          project, view, omitPhotos: reportVariant === "idms",
+          photoLayout: count => pickSectionPhotoLayout(layoutInfos, count),
+        });
       } else {
         const spiderImage = await drawSpiderPng(
           spiderData,
@@ -2107,7 +2125,7 @@
 
     let stem = mode === "report" ? "Bericht-Besprechung" : "Seminar-Slides";
     if (v2) {
-      const span = project.asaV2.scope === "core" ? "1-11" : "1-13";
+      const span = "1-10";
       stem = (suffix === "f" ? "Discussion-etat-des-lieux" : "Besprechung-Ist-Aufnahme") + "-" + span;
     }
     const variant = mode === "report" && reportVariant === "idms" ? "-IDMS" : "";

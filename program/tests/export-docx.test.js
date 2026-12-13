@@ -220,16 +220,16 @@ test("French Word export inserts Chapter 0 customer context at the real DOCX bou
   assert.equal(notices.some((message) => /using the bundled/.test(message)), false);
 });
 
-test("v2 Word reports preserve edited template paragraphs, native chapters, scoped profiles and agreed actions", async () => {
+test("ASA reports keep the original summary, ten thermometers and reviewed three-part chapters", async () => {
   for (const [language, scope] of [["de", "all"], ["fr", "core"]]) {
     const chartCalls = [];
     const photoPath = "photos/resized/beleg.png";
     const neutralImage = new Uint8Array(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+yB0UAAAAASUVORK5CYII=", "base64"));
-    const templateName = "Vorlage IST-Aufnahme-Bericht v2 " + language.toUpperCase() + ".docx";
+    const templateName = "Vorlage IST-Aufnahme-Bericht " + (language === "de" ? "d" : "f") + ".V01.docx";
     const app = loadBrowserScripts([
       "mini/shared/markdown.js", "mini/shared/report-rows.js", "mini/shared/word-docx-zip.js",
       "mini/shared/word-docx-xml.js","mini/shared/sidecar-storage.js", "mini/shared/word-v2.js",
-      "mini/shared/word-v2-docx.js", "mini/shared/word-export.js",
+      "mini/shared/state.js", "mini/shared/normalize.js", "mini/shared/photo-assessment.js", "mini/shared/word-export.js",
     ], {
       Blob, Response, DecompressionStream, location: { href: "http://localhost/mini/index.html" },
       createImageBitmap: async () => ({ width: 760, height: 500, close() {} }),
@@ -262,22 +262,41 @@ test("v2 Word reports preserve edited template paragraphs, native chapters, scop
         recommendation:"Inspect the guard",findingType:"improvement"}],
       actions:[{slot:2,questionId:"IS-04.01",measure:"Agreed work",priority:"2",due:"2026-11-20",owner:"Team",successCriteria:"Guard checked"}],
     };
-    const project={meta:{company:"Fiktiver Betrieb",locale:language+"-CH",reportSummary:{introduction:"Edited summary",positive:"Safe & clear"}},asaV2:data};
+    const project = {meta:{company:"Fiktiver Betrieb",locale:language+"-CH"},chapters:[],asaV2:data};
+    app.AutoBerichtNormalize.normalizeProject(project);
+    const summary = project.chapters.find(c => c.id === "0");
+    summary.meta.frontMatterText = "Customer context";
+    Object.assign(summary.rows[0].workstate, {recommendationText:"Edited summary",includeFinding:true,done:true});
+    const fourth = project.chapters.find(c => c.id === "4");
+    Object.assign(fourth.meta, {positivesText:"Safe & clear",positivesInclude:true,positivesDone:true});
+    Object.assign(fourth.rows[0].workstate, {findingText:"Reviewed finding",recommendationText:"Reviewed advice",
+      priority:2,includeFinding:true,done:true});
+    app.AutoBerichtNormalize.normalizeProject(project);
     const scores = data.chapters.map(ch=>({id:String(ch.id),company:ch.id===1?0:null,consultant:ch.id===1?75:null}));
     const output=await app.AutoBerichtWordExport.exportReportDocx({project,projectHandle:root,computeSpider:async()=>({effective:{chapters_1_11:scores.slice(0,11),chapters_1_13:scores}})});
     const result=(await root.getDirectoryHandle("outputs")).children.get(path.basename(output.savedAs)).bytes;
     const entries=await zip.unzipAllEntries(result.buffer.slice(result.byteOffset,result.byteOffset+result.byteLength));
     const xml=new TextDecoder().decode(entries.find(x=>x.name==="word/document.xml").data);
-    for(const text of ["Project-specific template wording","Edited summary","Safe &amp; clear","Agreed work","Guard checked","Suggested only","Example &amp; context","Visible on site","Inspect the guard","75"]) assert.ok(xml.includes(text),text);
-    assert.doesNotMatch(xml,/\b[A-Z]+\d*_V2\$\$/);
-    assert.equal(xml.includes('w:name="asa_ch13"'),scope==="all");
-    assert.equal(xml.includes('w:anchor="asa_ch13"'),scope==="all");
-    assert.deepEqual(chartCalls.map(c=>c.count),scope==="all"?[11,13]:[11]);
+    const headings = language === "de"
+      ? ["Positive Feststellungen","Verbesserungspotenzial","Lösungsansätze und Vorschläge","Priorität 2"]
+      : ["Constats positifs","Potentiel d’amélioration","Pistes de solution et propositions","Priorité 2"];
+    for (const text of ["Project-specific template wording","Customer context","Edited summary","Safe &amp; clear",
+      "Reviewed finding","Reviewed advice", ...headings]) assert.ok(xml.includes(text),text);
+    assert.doesNotMatch(xml,/Suggested only|Example &amp; context|Visible on site|Inspect the guard|Documented observation|Agreed work/);
+    for (const part of entries.filter(e => /^word\/(document|header\d+)\.xml$/.test(e.name))) {
+      assert.doesNotMatch(new TextDecoder().decode(part.data), /(?:CHAPTER|THERMO|SPIDER|LOGO_BIG|LOGO_SMALL)[0-9.]*\$\$/);
+    }
+    const grids = [...xml.matchAll(/<w:tblGrid>(.*?)<\/w:tblGrid>/gs)];
+    assert.equal(grids.filter(([grid]) => (grid.match(/<w:gridCol\b/g) || []).length === 11).length, 10);
+    assert.deepEqual(chartCalls.map(c=>c.count), [10]);
     assert.ok(chartCalls.every(c=>c.options.v2));
-    assert.equal(entries.filter(x=>/profil-(11|13)\.png$/.test(x.name)).length,chartCalls.length);
-    assert.ok(entries.some(x=>/beleg\.png$/.test(x.name)));
+    assert.ok(entries.some(x=>/autobericht_spider\.png$/.test(x.name)));
     assert.ok(!entries.some(x=>x.name.includes("vbaProject")));
-    const view=app.AutoBerichtReportV2.buildView(project,{effective:{chapters_1_13:scores}},photoDoc.photos);
+    const photosOnDisk = await app.AutoBerichtReportV2.getPhotoBranch(root);
+    const view=app.AutoBerichtReportV2.buildView(project,{effective:{chapters_1_11:scores.slice(0,11)}},photosOnDisk);
+    assert.equal(view.chapters.length,10);
+    assert.equal(view.chapters[3].photos[0],photoPath);
+    assert.equal(view.actions[0].verification,"Guard checked");
     assert.equal(view.actions.length,1);assert.equal(view.actions[0].id,"action-2");
     assert.equal(view.chapters[0].company,0);assert.equal(view.chapters[1].company,null);
   }

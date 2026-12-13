@@ -8,9 +8,11 @@ Create safety reports with the local browser application and your own reusable l
 
 ## ASA assessment v2
 
-New German and French projects open the approved 125-question assessment on one page. Select a response in the browser or import the firm's Excel workbook. Use PhotoSorter to link evidence to the same chapter and question, compare firm and Suva profiles, and generate the structured Word report, PowerPoint presentation and Excel action plan. The two language catalogues ship as JSON. Project answers and photographs stay in the chosen project folder.
+New German and French projects use the ASA self-assessment. Enter responses directly or import the firm's Excel workbook. Reimport matches questions by ID. The assessment keeps the company answers, Suva ratings and internal notes in the project folder.
 
-The editable [German](templates/Vorlage%20IST-Aufnahme-Bericht%20v2%20DE.docx) and [French](templates/Vorlage%20IST-Aufnahme-Bericht%20v2%20FR.docx) Word templates contain the report structure. Each chapter opens with the firm and Suva ratings, then presents positive findings, improvements and proposed measures with priorities. Chapter 4 also includes field observations. To change the layout for a project, edit its Word template in `templates/` and retain the documented [insertion marks](templates/README.md).
+Write the management summary in chapter 0 and the report in chapters 1–10. Each chapter uses the questions from the self-assessment and the original **Include** and **Done** controls. The V01 Word template retains the front matter and ten-step comparison bars. The three sections cover positive findings, areas for improvement and proposed solutions. Chapter 4.8 keeps the field observations. Keep the [insertion marks](templates/README.md) when editing the project template.
+
+In PhotoSorter, choose any of the ten report chapters, training topics and observation tags. Report PowerPoint uses chapter photos and reviewed observations. IDMS omits photos. Enter agreed actions separately for the Excel action plan.
 
 [Deutscher Schnellstart](guides/quickstart_de.md) · [Guide rapide en français](guides/quickstart_fr.md)
 

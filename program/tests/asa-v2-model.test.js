@@ -192,7 +192,7 @@ test("public catalogs are blank, localized and have the agreed stable inventory 
     assert.ok(d.attachments.every(a => a.reference === ""));
     assert.equal(d.actions.length + d.v14.length, 0);
     assert.equal(d.chapters.length, 13);
-    assert.ok(d.chapters.every(c => c.override === null && !c.findings && c.measures.length === 4));
+    assert.ok(d.chapters.every(c => c.override === null && !c.findings && c.measures.length === 0));
     const { core, all } = model.chartProfiles(d);
     assert.deepEqual(plain(all.map(c => c.total)), [11,14,14,12,11,7,9,5,17,8,7,3,6]);
     assert.equal(core.length, 11);

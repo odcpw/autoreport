@@ -1,6 +1,4 @@
 (() => {
-  const stateHelpers = window.AutoBerichtPhotoSorterState || {};
-
   const isUnsortedLabel = (value) => String(value || "").trim().toLowerCase() === "unsorted";
 
   const normalizeIncomingOptions = (options) => {
@@ -28,7 +26,7 @@
   };
 
   const isNumericTag = (value) => /^\d+(?:\.\d+)*$/.test(value);
-  const getSortLocale = () => document.documentElement?.getAttribute("lang") || "de";
+  const getSortLocale = () => window.document?.documentElement?.getAttribute?.("lang") || "de";
 
   const compareNumericTags = (a, b) => {
     const left = String(a.value || a.label || "");
@@ -71,26 +69,20 @@
     });
   };
 
-  const isTopLevelChapterTag = (value) => {
-    const val = String(value || "").trim();
-    return !val.includes("."); // anything without a dot is treated as top-level and excluded
+  const buildReportTagOptionsFromProject = project => {
+    const locale = project?.meta?.locale || getSortLocale();
+    return Array.from({ length: 10 }, (_, i) => {
+      const value = String(i + 1);
+      const title = project?.asaV2?.chapters?.find(ch => ch.id === i + 1)?.title;
+      const label = window.AutoBerichtState?.formatChapterLabel({ id: value, title }, locale);
+      return { value, label: label || value };
+    });
   };
-  const isZeroChapterTag = (value) => String(value || "").trim().startsWith("0.");
-  const isObservationChapterTag = (value) => /^4\.8(?:\.|$)/.test(String(value || "").trim());
 
   const normalizeTagOptions = (options) => {
     const incoming = normalizeIncomingOptions(options);
-    const report = (incoming.report || [])
-      .map(normalizeTagOption)
-      .filter(Boolean)
-      // Keep only 1.x style entries; drop anything without a dot (top-level)
-      .filter((opt) => !isTopLevelChapterTag(opt.value))
-      // Drop 0.x chapters (Management Summary) from tag options
-      .filter((opt) => !isZeroChapterTag(opt.value))
-      // 4.8 belongs to observations, not report chapter tags.
-      .filter((opt) => !isObservationChapterTag(opt.value));
     return {
-      report,
+      report: buildReportTagOptionsFromProject(),
       observations: (incoming.observations || []).map(normalizeTagOption).filter(Boolean),
       training: (incoming.training || []).map(normalizeTagOption).filter(Boolean),
     };
@@ -114,95 +106,8 @@
     return normalized;
   };
 
-  const buildReportTagOptionsFromProject = (project) => {
-    if (!project?.chapters) return null;
-    const tags = new Map();
-    const addTag = (value, label) => {
-      const val = String(value || "").trim();
-      if (!val || isUnsortedLabel(val)) return;
-      let lbl = String(label || val).trim();
-      if (lbl && !(lbl === val || lbl.startsWith(`${val} `) || lbl.startsWith(`${val}.`))) {
-        lbl = `${val} ${lbl}`;
-      }
-      if (!tags.has(val)) tags.set(val, lbl || val);
-    };
-    const shouldSkipSection = (sectionId) => {
-      const normalized = String(sectionId || "").trim();
-      const topLevel = normalized.split(".")[0];
-      // Skip top-level chapter IDs (no dot) and specific exclusion chapters.
-      return !normalized.includes(".")
-        || ["11", "12", "13", "14"].includes(topLevel)
-        || isObservationChapterTag(normalized);
-    };
-    project.chapters.forEach((chapter) => {
-      // Do not include whole-chapter tags; we only want 1.1-style sections
-      (chapter.rows || []).forEach((row) => {
-        if (row.kind === "section") {
-          if (!shouldSkipSection(row.id)) {
-            addTag(row.id, row.title || row.id);
-          }
-          return;
-        }
-        if (row.sectionId) {
-          if (!shouldSkipSection(row.sectionId)) {
-            addTag(row.sectionId, row.sectionLabel || row.sectionId);
-          }
-        }
-      });
-    });
-    const options = Array.from(tags.entries()).map(([value, label]) => ({ value, label }));
-    return sortOptionsForGroup("report", options);
-  };
-
-  const splitChapterOptions = (options) => {
-    const chapters = [];
-    const rest = [];
-    options.forEach((option) => {
-      const value = String(option.value || "");
-      if (isNumericTag(value) && !value.includes(".")) {
-        chapters.push(option);
-      } else {
-        rest.push(option);
-      }
-    });
-    return { chapters, rest };
-  };
-
   const createEmptyTagOptions = () => ensureTagOptions({});
   const EMPTY_TAG_OPTIONS = createEmptyTagOptions();
-
-  const buildReportTagOptionsFromStructure = (items) => {
-    if (!Array.isArray(items)) return [];
-    const tags = new Map();
-    const addTag = (value, label) => {
-      const val = String(value || "").trim();
-      if (!val || isUnsortedLabel(val)) return;
-      if (!val.includes(".")) return; // only 1.x style tags
-      if (isZeroChapterTag(val)) return; // exclude 0.x
-      let lbl = String(label || val).trim();
-      if (lbl && !(lbl === val || lbl.startsWith(`${val} `) || lbl.startsWith(`${val}.`))) {
-        lbl = `${val} ${lbl}`;
-      }
-      if (!tags.has(val)) tags.set(val, lbl || val);
-    };
-    const shouldSkipSection = (sectionId) => {
-      const normalized = String(sectionId || "").trim();
-      const topLevel = normalized.split(".")[0];
-      return ["11", "12", "13", "14"].includes(topLevel) || isObservationChapterTag(normalized);
-    };
-    items.forEach((item) => {
-      if (!item) return;
-      if (item.chapter) {
-        addTag(String(item.chapter), item.chapterLabel || "");
-      }
-      const sectionId = String(item.id || "").split(".").slice(0, 2).join(".");
-      if (sectionId && item.sectionLabel && !shouldSkipSection(sectionId)) {
-        addTag(sectionId, item.sectionLabel);
-      }
-    });
-    const options = Array.from(tags.entries()).map(([value, label]) => ({ value, label }));
-    return sortOptionsForGroup("report", options);
-  };
 
   window.AutoBerichtPhotoSorterTags = {
     isUnsortedLabel,
@@ -211,8 +116,6 @@
     normalizePhotoTags,
     ensureTagOptions,
     buildReportTagOptionsFromProject,
-    buildReportTagOptionsFromStructure,
-    splitChapterOptions,
     sortOptionsForGroup,
     dedupeOptions,
     createEmptyTagOptions,

@@ -107,7 +107,8 @@
             index.get(key).push(entry);
           }
         }
-        const reportTags = data?.tags?.report || [];
+        const reportTags = new Set(data?.tags?.report || []);
+        for (const id of window.AutoBerichtPhotoAssessment?.reportChapters(data) || []) reportTags.add(id);
         reportTags.forEach((tag) => {
           const key = String(tag || "").trim();
           if (!key) return;
@@ -1349,6 +1350,19 @@
       subtitle.textContent = chapterLabel;
       chapterPreviewBody.appendChild(subtitle);
 
+      if (state.project.asaV2 && /^(?:[1-9]|10)$/.test(chapter.id)) {
+        for (const part of window.AutoBerichtReportV2.sections(chapter, state.project.asaV2.language)) {
+          const heading = document.createElement("h3");
+          heading.textContent = part.title;
+          chapterPreviewBody.append(heading);
+          for (const line of part.lines) {
+            const block = document.createElement("p");
+            block.innerHTML = previewWordLikeHtml(line);
+            chapterPreviewBody.append(block);
+          }
+        }
+        return;
+      }
       const rows = buildChapterPreviewRows(chapter);
       if (String(chapter?.id || "") === "0") {
         const summaryList = createChapter0PreviewList(rows);
@@ -2117,18 +2131,6 @@
         }
         elements.sidebarProjectBtn.classList.toggle("active", state.selectedChapterId === PROJECT_VIEW_ID);
       }
-      if (assessmentEditor?.active(state.project)) {
-        if (elements.chapterFiltersEl) elements.chapterFiltersEl.hidden = true;
-        for (const chapter of state.project.asaV2.chapters) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.textContent = chapter.id + " · " + chapter.title;
-          button.title = button.textContent;
-          button.addEventListener("click", () => openAssessment("chapter-" + chapter.id));
-          chapterListEl.appendChild(button);
-        }
-        return;
-      }
       const orderedChapters = [...state.project.chapters].sort((a, b) =>
         stateHelpers.compareIdSegments(a.id, b.id),
       );
@@ -2242,7 +2244,9 @@
       const badge = document.createElement("span");
       badge.className = "badge";
       const answerState = stateHelpers.getAnswerState(row);
-      if (answerState === 1) {
+      if (row.assessment?.firm === "na") {
+        badge.textContent = "Answer: N/A";
+      } else if (answerState === 1) {
         badge.textContent = "Answer: Yes";
       } else if (answerState === 0) {
         badge.textContent = "Answer: No";
@@ -2524,32 +2528,47 @@
       recLabel.textContent = "Recommendation";
       recLabel.appendChild(createMarkdownHint());
 
-      const levelGroup = document.createElement("div");
-      levelGroup.className = "level-group";
-      [1, 2, 3, 4].forEach((level) => {
-        const label = document.createElement("label");
-        label.className = "level-radio";
-        const input = document.createElement("input");
-        input.type = "radio";
-        input.name = `level-${row.id}`;
-        input.value = String(level);
-        input.checked = ws.selectedLevel === level;
-        input.addEventListener("change", () => {
-          ws.selectedLevel = level;
+      const recControls = document.createElement("div");
+      recControls.className = "field-controls recommendation-header-controls";
+      if (row.type === "asa") {
+        const rating = document.createElement("select");
+        rating.setAttribute("aria-label", "Suva · " + row.id);
+        for (const value of ["", 0, .25, .5, .75, 1, "na"]) {
+          const text = value === "" ? "—" : value === "na" ? "N/A" : (value * 100) + "%";
+          rating.add(new Option("Suva · " + text, String(value)));
+        }
+        rating.value = String(row.assessment.suva ?? "");
+        rating.addEventListener("change", () => {
+          row.assessment.suva = rating.value === "" ? null : rating.value === "na" ? "na" : Number(rating.value);
           scheduleAutosave();
           renderRows();
         });
-        label.appendChild(input);
-        const pct = typeof stateHelpers.levelToPct === "function"
-          ? stateHelpers.levelToPct(level)
-          : (level - 1) * 25;
-        label.appendChild(document.createTextNode(`${pct}%`));
-        levelGroup.appendChild(label);
-      });
-
-      const recControls = document.createElement("div");
-      recControls.className = "field-controls recommendation-header-controls";
-      recControls.appendChild(levelGroup);
+        recControls.append(rating);
+      } else {
+        const levelGroup = document.createElement("div");
+        levelGroup.className = "level-group";
+        [1, 2, 3, 4].forEach((level) => {
+          const label = document.createElement("label");
+          label.className = "level-radio";
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = `level-${row.id}`;
+          input.value = String(level);
+          input.checked = ws.selectedLevel === level;
+          input.addEventListener("change", () => {
+            ws.selectedLevel = level;
+            scheduleAutosave();
+            renderRows();
+          });
+          label.appendChild(input);
+          const pct = typeof stateHelpers.levelToPct === "function"
+            ? stateHelpers.levelToPct(level)
+            : (level - 1) * 25;
+          label.appendChild(document.createTextNode(`${pct}%`));
+          levelGroup.appendChild(label);
+        });
+        recControls.appendChild(levelGroup);
+      }
 
       const libraryGroup = createLibraryGroup(
         ws.libraryAction || "off",
@@ -2716,7 +2735,9 @@
       if (shouldFilterRow(row, ws)) return null;
       const card = document.createElement("div");
       card.className = "row-card";
-      const score = isSummaryRow ? null : stateHelpers.calculateScore(row);
+      const score = row.type === "asa"
+        ? (Number.isFinite(row.assessment.suva) ? Math.round(row.assessment.suva * 100) : null)
+        : isSummaryRow ? null : stateHelpers.calculateScore(row);
       const isObservationRow = row.type === "field_observation";
       const photoKind = isObservationRow ? "observations" : "report";
       const photoTag = isObservationRow
@@ -2730,7 +2751,7 @@
           && candidate.kind === "section"
           && String(candidate.id || "") === String(row.sectionId || "")
         ));
-      const showPhotoPill = !isSummaryRow
+      const showPhotoPill = row.type !== "asa" && !isSummaryRow
         && !options.hidePhotoPill
         && (isObservationRow || !hasParentSectionPill);
       const headerPayload = createRowHeader(row, score, {
@@ -2741,6 +2762,23 @@
       const selfDetails = createSelfAssessmentDetails(row, { isSummary: isSummaryRow });
       if (headerPayload) {
         card.appendChild(headerPayload.header);
+      }
+      if (row.type === "asa") {
+        const q = row.assessment;
+        const t = assessmentEditor.strings(state.project);
+        const source = document.createElement("details");
+        source.className = "asa-details";
+        const label = document.createElement("summary");
+        label.textContent = t.detail;
+        source.append(label);
+        for (const [title, text] of [[t.firmNote,q.firmNote], [t.suvaNote,q.suvaNote],
+            [t.recommendation,q.recommendation], [t.help,q.help]]) {
+          if (!text) continue;
+          const item = document.createElement("p");
+          item.textContent = title + " · " + text;
+          source.append(item);
+        }
+        card.append(source);
       }
       if (selfDetails) {
         card.appendChild(selfDetails);
@@ -2879,6 +2917,31 @@
       return card;
     };
 
+    // Previous drafts and workbook notes are references, never approved report text.
+    const renderAssessmentNotes = chapter => {
+      const assessment = state.project.asaV2;
+      if (!assessment) return;
+      const previous = state.project.meta?.reportSummary;
+      const source = assessment.chapters.find(c => String(c.id) === chapter.id);
+      const notes = (chapter.id === "0"
+        ? [previous?.introduction, previous?.positive, previous?.improvements, previous?.critical,
+          previous?.recommendations, previous?.next]
+        : [source?.positives, source?.improvements, source?.findings]).filter(text => text?.trim());
+      if (!notes.length) return;
+      const details = document.createElement("details");
+      details.className = "asa-details";
+      const label = document.createElement("summary");
+      label.textContent = assessment.language === "fr"
+        ? "Notes internes du chapitre (hors rapport)" : "Interne Kapitelnotizen (ohne Export)";
+      details.append(label);
+      for (const note of notes) {
+        const text = document.createElement("p");
+        text.textContent = note;
+        details.append(text);
+      }
+      rowsEl.append(details);
+    };
+
     const renderRows = () => {
       rowsEl.innerHTML = "";
       if (assessmentEditor && state.selectedChapterId === assessmentEditor.VIEW_ID) {
@@ -2890,7 +2953,7 @@
         assessmentEditor.render(rowsEl, ctx, {
           changed: () => scheduleAutosave(),
           importWorkbook: () => elements.importSelfBtn?.click(),
-          photoPill: (id, chapter) => createAssessmentPhotoPill(id, chapter),
+          photoPill: (id, chapter) => id ? createAssessmentPhotoPill(id, chapter) : createPhotoPill(String(chapter)),
           exports: () => {
             state.selectedChapterId = PROJECT_VIEW_ID;
             render();
@@ -2911,6 +2974,7 @@
       const chapter = state.project.chapters.find((c) => c.id === state.selectedChapterId);
       if (!chapter) return;
       renderChapterTitle(chapter);
+      renderAssessmentNotes(chapter);
       const chapterFrontMatterCard = createChapterFrontMatterCard(chapter);
       if (chapterFrontMatterCard) rowsEl.appendChild(chapterFrontMatterCard);
       const chapterPositivesCard = createChapterPositivesCard(chapter);
@@ -2934,6 +2998,15 @@
         const displayId = displayIds.get(row.id);
         const allowReorder = chapter.id === "4.8" || chapter.id === "0";
         const reorderControls = allowReorder ? createReorderControls(chapter, row) : null;
+        if (row.type === "asa") {
+          const q = state.project.asaV2.questions.find(item => item.id === row.id);
+          if (!q) return;
+          // Read the live answer instead of storing a second copy in the report.
+          row = { ...row, assessment: q, customer: {
+            answer: q.firm === "yes" ? 1 : q.firm === "no" ? 0 : null,
+            comment: q.firmNote, evidence: (q.attachmentCodes || []).join(", "),
+          }};
+        }
         const card = createRowCard(row, { chapter, displayId, reorderControls });
         if (card) rowsEl.appendChild(card);
       });

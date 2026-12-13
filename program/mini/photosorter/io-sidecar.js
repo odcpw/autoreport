@@ -304,11 +304,6 @@
           i18n.setLocale(sidecar.report.project.meta.locale);
         }
         state.tagOptions = tagsApi.ensureTagOptions(state.projectDoc.photoTagOptions);
-        const reportOptions = tagsApi.buildReportTagOptionsFromProject(sidecar?.report?.project);
-        if (reportOptions && reportOptions.length) {
-          state.tagOptions.report = reportOptions;
-          state.projectDoc.photoTagOptions.report = reportOptions;
-        }
         await fillMissingTagsFromLibrary();
         state.photoRootName = state.projectDoc.photoRoot || "";
         setStatus(t("status_photosorter_loaded_sidecar"));
@@ -322,12 +317,6 @@
         let statusMessage = t("status_photosorter_fresh");
         if (knowledgeBase) {
           const nextOptions = tagsApi.ensureTagOptions(knowledgeBase.tags || {});
-          const reportOptions = tagsApi.buildReportTagOptionsFromStructure
-            ? tagsApi.buildReportTagOptionsFromStructure(knowledgeBase.structure?.items || [])
-            : null;
-          if (reportOptions && reportOptions.length) {
-            nextOptions.report = reportOptions;
-          }
           state.tagOptions = nextOptions;
           state.projectDoc.photoTagOptions = structuredClone(nextOptions);
           await fillMissingTagsFromLibrary();
@@ -351,6 +340,8 @@
         setStatus(statusMessage);
         debug.logLine("info", "project_sidecar.json does not exist yet.");
       }
+      state.tagOptions.report = tagsApi.buildReportTagOptionsFromProject(state.sidecarDoc?.report?.project);
+      state.projectDoc.photoTagOptions.report = state.tagOptions.report;
       // A sidecar reload/project switch must rebuild entries from that document,
       // not reuse the previous project's in-memory numbers, notes or tags.
       state.photos = [];

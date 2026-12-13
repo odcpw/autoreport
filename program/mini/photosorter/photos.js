@@ -141,7 +141,9 @@
       ["report", "observations", "training"].every((group) => {
         const active = state.activeTagFilters?.[group] || [];
         if (!active.length) return true;
-        const assigned = new Set(photo?.tags?.[group] || []);
+        const assigned = new Set(group === "report"
+          ? window.AutoBerichtPhotoAssessment.reportChapters(photo)
+          : photo?.tags?.[group] || []);
         return active.every((tag) => assigned.has(tag));
       })
     );
