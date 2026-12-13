@@ -419,7 +419,7 @@
     return out;
   };
 
-  const buildPhotoFileMap = (sidecarDoc) => {
+  const buildPhotoFileMap = (sidecarDoc, orderedPhotos) => {
     const reportMap = new Map();
     const trainingMap = new Map();
     const photos = sidecarDoc?.photos?.photos || {};
@@ -431,7 +431,7 @@
       map.get(key).push(relPath);
     };
 
-    Object.entries(photos).forEach(([relPath, photo]) => {
+    (orderedPhotos || Object.entries(photos)).forEach(([relPath, photo]) => {
       const tags = photo?.tags || {};
       (tags.report || []).forEach((tag) => addToMap(reportMap, tag, relPath));
       (tags.observations || []).forEach((tag) => addToMap(reportMap, tag, relPath));
@@ -1375,7 +1375,6 @@
     images,
     preservePicPlaceholders = false,
     radarBounds = null,
-    radarNote = "",
     explicitBullets = false,
     linkRelIds = new Map(),
   }) => {
@@ -1448,10 +1447,6 @@
 
     if (radarBounds) {
       shapes.push(window.AutoBerichtPptxV2.graphicFrame(radarBounds, "rIdRadar"));
-      if (radarNote) {
-        shapes.push(textShapeXml({id:51, name:"Profile note", text:radarNote, size:1250,
-          bounds:{x:radarBounds.x, y:radarBounds.y + radarBounds.cy, cx:radarBounds.cx, cy:380000}}));
-      }
     }
     const picSlots = listPictureSlots(layoutInfo);
     (images || []).forEach((img, index) => {
@@ -1553,7 +1548,8 @@
     return REPORT_LAYOUTS.sectionPhotoHigh;
   };
 
-  const buildReportSlidePlan = async ({
+  const buildReportSlidePlan = ({
+    view = null,
     project,
     sidecarDoc,
     layoutInfos,
@@ -1567,7 +1563,11 @@
       return compareAlphaNumeric(a?.id, b?.id);
     });
 
-    const { reportMap } = buildPhotoFileMap(sidecarDoc);
+    const { reportMap } = buildPhotoFileMap(sidecarDoc, view?.photos);
+    const asa = window.AutoBerichtPptxV2;
+    const radar = view && asa.profile(view);
+    const byChapter = new Map(view?.chapters.map(ch => [ch.id, ch]));
+    const photoOptions = view ? {missingPhotoText:radar.t.noPhoto} : {};
     const slides = [];
 
     const locale = String(project?.meta?.locale || "de-CH");
@@ -1576,6 +1576,8 @@
       const chapter = chapters[i];
       const chapterId = String(chapter?.id || "").trim();
       if (!chapterId) continue;
+      const meeting = byChapter.get(chapterId);
+      if (view && !meeting && chapterId !== "0" && chapterId !== "4.8") continue;
       const chapterTitle = resolveLocalizedText(chapter?.title, locale).trim();
 
       if (chapterId === "0") {
@@ -1588,16 +1590,17 @@
         });
 
         const lines = buildSummaryRecommendationLines(chapter, toText);
-        chunkArray(lines, 3).forEach((chunk) => {
+        const pages = view ? asa.findingPages(lines) : chunkArray(lines, 3).map(chunk => chunk.join("\n\n"));
+        pages.forEach((body) => {
           slides.push({
             layout: REPORT_LAYOUTS.summaryText,
             title: summaryTitle,
-            body: chunk.join("\n\n"),
+            body,
             images: [],
           });
         });
         const summaryAssessment = assessmentSummaryTitle(locale);
-        if (!(spiderImage instanceof Blob)) {
+        if (!radar && !(spiderImage instanceof Blob)) {
           throw new Error("Spider chart image is missing for report summary section.");
         }
         slides.push({
@@ -1610,13 +1613,16 @@
           layout: REPORT_LAYOUTS.chapterSnapshot,
           title: summaryAssessment,
           body: "",
-          images: [spiderImage],
+          images: radar ? [] : [spiderImage],
+          radar,
         });
         continue;
       }
 
       if (chapterId === "4.8") {
-        const displaySectionId = resolveSpecial48DisplaySectionId(chapters);
+        const ordered = orderObservationRows(chapter).filter(isIncludedRow);
+        if (view && !ordered.length) continue;
+        const displaySectionId = view ? "" : resolveSpecial48DisplaySectionId(chapters);
         const separatorTitle = `${displaySectionId} ${chapterTitle || ""}`.trim();
         slides.push({
           layout: REPORT_LAYOUTS.observationSeparator,
@@ -1625,29 +1631,28 @@
           images: [],
         });
 
-        const ordered = orderObservationRows(chapter).filter((row) => isIncludedRow(row));
         let item = 0;
         for (let r = 0; r < ordered.length; r += 1) {
           const row = ordered[r];
           item += 1;
-          const displayId = `${displaySectionId}.${item}`;
+          const displayId = view ? item + "." : `${displaySectionId}.${item}`;
           const obsTag = resolveObservationTag(row, locale);
           const obsTitle = resolveObservationTitle(row, obsTag, locale);
           const fullTitle = `${displayId} ${obsTitle}`.trim();
           const finding = String(resolveFindingText(row, toText) || "").trim();
 
           const photos = omitReportPhotos ? [] : ensureMapArray(reportMap, obsTag);
-          // Observation finding text needs a body placeholder.
-          // Use the text-capable layout for the first slide, then continue
-          // remaining photos on pure photo layouts.
-          const firstLayout = REPORT_LAYOUTS.observationTextPhotoLow;
+          // The first picture belongs beside the finding. Further views
+          // keep its title and use the template's full photo layouts.
           const firstSlots = photos.length > 0 ? 1 : 0;
-          slides.push({
-            layout: firstLayout,
+          const pages = view && finding ? asa.findingPages([finding], firstSlots ? 38 : 80) : [finding];
+          pages.forEach((body, index) => slides.push({
+            layout: REPORT_LAYOUTS.observationTextPhotoLow,
             title: fullTitle,
-            body: finding,
-            images: photos.slice(0, firstSlots),
-          });
+            body,
+            images: index === 0 ? photos.slice(0, firstSlots) : [],
+            ...photoOptions,
+          }));
 
           const remaining = photos.slice(firstSlots);
           const chunks = chunkArray(remaining, 6);
@@ -1656,6 +1661,7 @@
             slides.push({
               layout,
               title: fullTitle,
+              ...photoOptions,
               body: "",
               images: chunk,
             });
@@ -1672,12 +1678,19 @@
         images: [],
       });
 
+      if (meeting) {
+        for (const body of asa.findingPages(meeting.findings)) {
+          slides.push({layout: REPORT_LAYOUTS.sectionText, title: chapterLabel, body, images: []});
+        }
+      }
+
       // Whole-chapter tags also work when a legacy report has no included sections.
       if (!omitReportPhotos) {
-        chunkArray(ensureMapArray(reportMap, chapterId), 6).forEach(images => slides.push({
-          layout: pickSectionPhotoLayout(layoutInfos, images.length), title: chapterLabel, body: "", images,
+        chunkArray(meeting?.photos || ensureMapArray(reportMap, chapterId), 6).forEach(images => slides.push({
+          layout: pickSectionPhotoLayout(layoutInfos, images.length), title: chapterLabel, body: "", images, ...photoOptions,
         }));
       }
+      if (meeting) continue;
       const sections = buildSectionBlocks(chapter, chapterId, locale);
       for (let s = 0; s < sections.length; s += 1) {
         const section = sections[s];
@@ -1705,6 +1718,7 @@
       }
     }
 
+    if (view) slides.push(...asa.actionSlides(view.actions, radar.t));
     return slides;
   };
 
@@ -1876,7 +1890,6 @@
       const slideXml = buildSlideXml({
         layoutInfo,
         radarBounds,
-        radarNote: slide.radar?.t.gap,
         explicitBullets: slide.explicitBullets === true,
         title: slide.title,
         body: slide.body,
@@ -1934,42 +1947,28 @@
     });
   };
 
-  // Only a v2 report replaces the template's sample pages. Remove orphaned sample pictures,
-  // notes and embedded workbooks as well, so sharing the file shares only its live content.
-  const keepReachableParts = (map) => {
-    const keep = new Set(["[Content_Types].xml"]);
-    const walk = (part) => {
-      const relPath = part ? relsPartNameForPart(part) : "_rels/.rels";
-      if (keep.has(relPath) || !map.has(relPath)) return;
-      keep.add(relPath);
-      const rels = parseXml(getEntryText(map, relPath), relPath);
-      let changed = false;
-      for (const rel of Array.from(rels.documentElement.children)) {
-        const type = rel.getAttribute("Type") || "";
-        if (/\/(thumbnail|extended-properties)$/.test(type)) {
-          rel.remove(); changed = true; continue;
-        }
-        if (rel.getAttribute("TargetMode") === "External") continue;
-        const target = resolveRelativePartName(part, rel.getAttribute("Target"));
-        if (map.has(target) && !keep.has(target)) {
-          keep.add(target); walk(target);
-        }
-      }
-      if (changed) setEntryText(map, relPath, serializeXml(rels));
-    };
-    walk("");
-    for (const name of map.keys()) if (!keep.has(name)) map.delete(name);
-    const types = parseXml(getEntryText(map, "[Content_Types].xml"), "[Content_Types].xml");
-    for (const entry of Array.from(types.documentElement.children)) {
-      if (entry.localName === "Override" && !keep.has(normalizePartName(entry.getAttribute("PartName")))) entry.remove();
+  // Only fill the stock V01 cover. Leave a moderator's own cover, dates
+  // and all other template slides in place, including hidden slides.
+  const fillReportCover = (templateMap, partName, company) => {
+    const doc = parseXml(getEntryText(templateMap, partName), partName);
+    const paragraphs = Array.from(doc.getElementsByTagNameNS(NS_A, "p"))
+      .map(p => Array.from(p.getElementsByTagNameNS(NS_A, "t")));
+    const text = runs => runs.map(run => run.textContent).join("").trim();
+    if (!paragraphs.some(runs => text(runs) === "XXX")) return;
+    for (const runs of paragraphs) {
+      const value = text(runs);
+      if (value !== "XXX" && value !== "2026-03-17") continue;
+      runs[0].textContent = value === "XXX" ? company : formatDateIso();
+      runs.slice(1).forEach(run => { run.textContent = ""; });
     }
-    setEntryText(map, "[Content_Types].xml", serializeXml(types));
+    setEntryText(templateMap, partName, serializeXml(doc));
   };
 
   const insertReportSlidesAtAnchor = ({
     templateMap,
     layoutInfos,
     slides,
+    company,
     anchorText = REPORT_PPT_ANCHOR,
   }) => {
     const docs = getPresentationDocs(templateMap);
@@ -1982,6 +1981,7 @@
       throw new Error(`Report template anchor is ambiguous: ${anchorText}`);
     }
     const anchorEntry = matches[0];
+    if (company && entries[0] !== anchorEntry) fillReportCover(templateMap, entries[0].slidePartName, company);
     const insertBeforeNode = anchorEntry.node.nextSibling;
 
     if (anchorEntry.node.parentNode) {
@@ -2055,7 +2055,7 @@
     let plannedSlides = [];
 
     if (mode === "report") {
-      if (!v2) validateReportTemplate(layoutInfos);
+      validateReportTemplate(layoutInfos);
       if (typeof computeSpider !== "function") {
         throw new Error("Spider calculation helper is unavailable.");
       }
@@ -2064,23 +2064,16 @@
         overrides: spiderOverrides || {},
         dirHandle: projectHandle,
       });
-      if (v2) {
-        const view = window.AutoBerichtReportV2.buildView(project, spiderData, sidecarDoc.photos);
-        plannedSlides = window.AutoBerichtPptxV2.makePlan({
-          project, view, omitPhotos: reportVariant === "idms",
-          photoLayout: count => pickSectionPhotoLayout(layoutInfos, count),
-        });
-      } else {
-        const spiderImage = await drawSpiderPng(
-          spiderData,
-          String(project?.meta?.company || "").trim() || "Company",
-          project,
-        );
-        plannedSlides = await buildReportSlidePlan({
-          project, sidecarDoc, layoutInfos, toText, compareIdSegments, spiderImage,
-          omitReportPhotos: reportVariant === "idms",
-        });
-      }
+      const view = v2 ? window.AutoBerichtReportV2.buildView(project, spiderData, sidecarDoc.photos) : null;
+      const spiderImage = v2 ? null : await drawSpiderPng(
+        spiderData,
+        String(project?.meta?.company || "").trim() || "Company",
+        project,
+      );
+      plannedSlides = buildReportSlidePlan({
+        project, view, sidecarDoc, layoutInfos, toText, compareIdSegments, spiderImage,
+        omitReportPhotos: reportVariant === "idms",
+      });
     } else if (mode === "training") {
       const training = buildTrainingSlidePlan({ project, sidecarDoc });
       validateTrainingTemplate(layoutInfos, locale, training.tagsUsed);
@@ -2101,13 +2094,11 @@
       binaryCache,
     });
 
-    if (v2) {
-      writeSlidesToTemplate({ templateMap, layoutInfos, slides: materializedSlides });
-      keepReachableParts(templateMap);
-    } else if (mode === "report") {
+    if (mode === "report") {
       insertReportSlidesAtAnchor({
         templateMap,
         layoutInfos,
+        company: v2 && project.meta.company,
         slides: materializedSlides,
       });
     } else {
@@ -2123,13 +2114,10 @@
     const stamp = formatDateIso(new Date());
     const companySlug = toFileSafeSlug(project?.meta?.company || project?.meta?.projectName || "", "Company");
 
-    let stem = mode === "report" ? "Bericht-Besprechung" : "Seminar-Slides";
-    if (v2) {
-      const span = "1-10";
-      stem = (suffix === "f" ? "Discussion-etat-des-lieux" : "Besprechung-Ist-Aufnahme") + "-" + span;
-    }
+    const stem = mode === "report" ? "Bericht-Besprechung" : "Seminar-Slides";
+    const format = v2 ? "-" + window.AutoBerichtReportV2.reportFormat(project) : "";
     const variant = mode === "report" && reportVariant === "idms" ? "-IDMS" : "";
-    const outName = `${stamp}-${companySlug}-${stem}${variant}.pptx`;
+    const outName = `${stamp}-${companySlug}-${stem}${format}${variant}.pptx`;
 
     await writeFileHandle(outputs, outName, outputBytes, `outputs/${outName}`);
 
@@ -2157,6 +2145,7 @@
   };
 
   window.AutoBerichtPptxExport = {
+    buildReportSlidePlan,
     exportReportPptx,
     exportReportPptxIdms,
     exportTrainingPptx,

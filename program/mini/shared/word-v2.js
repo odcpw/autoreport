@@ -73,38 +73,28 @@
   function buildView(project, spiderData, photoBranch) {
     const meta = reportMeta(project);
     const locale = project.asaV2.language;
-    const byId = new Map(project.chapters.map(ch => [String(ch.id), ch]));
-    const summary = byId.get("0");
     const rows = window.AutoBerichtReportRows;
-    const summaryText = rows.buildChapterRows(summary).map(r => clean(r.recommendation)).filter(Boolean);
     const profiles = (spiderData?.effective?.chapters_1_11 || []).filter(row => Number(row.id) <= 10);
     const photos = Object.entries(photoBranch?.photos || {}).sort(([a,x],[b,y]) =>
       (x.photoNumber || Infinity) - (y.photoNumber || Infinity) || a.localeCompare(b));
     const chapters = [];
+    const paired = reportFormat(project) === "A";
     for (const chapter of project.chapters) {
       const id = String(chapter.id);
-      if (!/^(?:[1-9]|10|4\.8)$/.test(id)) continue;
+      if (!/^(?:[1-9]|10)$/.test(id)) continue;
       const title = rows.stripLeadingNumber(window.AutoBerichtState.getChapterTitle(chapter, meta.locale));
-      if (id === "4.8") {
-        for (const row of rows.orderRowsForChapter(chapter).filter(rows.isReportReadyRow)) {
-          const tag = row.tag || row.titleOverride;
-          const pictures = photos.filter(([,p]) => p.tags?.observations?.includes(tag)).map(([path]) => path);
-          const text = [rows.resolveFindingText(row), rows.resolveRecommendationText(row)].filter(Boolean);
-          const priority = rows.resolvePriorityText(row);
-          if (priority) text.push((isFrench(locale) ? "Priorité " : "Priorität ") + priority);
-          chapters.push({id, title:row.titleOverride || tag || title, sections:[{title, lines:text}], photos:pictures});
-        }
-        continue;
-      }
       const score = profiles.find(s => String(s.id) === id);
       const pictures = photos.filter(([,p]) => window.AutoBerichtPhotoAssessment.reportChapters(p).includes(id))
         .map(([path]) => path);
-      const parts = reportFormat(project) === "A" ? pointSections(chapter, locale) : sections(chapter, locale);
-      chapters.push({id,title,company:score?.company,consultant:score?.consultant,
-        sections:parts, photos:pictures});
+      // The meeting presents findings. Proposed solutions remain in Word.
+      const findings = paired
+        ? rows.buildChapterRows(chapter).filter(r => r.kind === "finding" && clean(r.finding))
+          .map(r => r.id + " " + clean(r.finding))
+        : sections(chapter, locale).slice(0, 2).flatMap(part => part.lines)
+          .flatMap(line => line.split(/\r?\n/)).map(clean).filter(Boolean);
+      chapters.push({id, title, company:score?.company, consultant:score?.consultant, findings, photos:pictures});
     }
-    return {locale, meta, context:clean(summary?.meta?.frontMatterText), summary:summaryText,
-      profiles, chapters, actions:agreedActions(project.asaV2, 10)};
+    return {locale, meta, profiles, chapters, photos, actions:agreedActions(project.asaV2, 10)};
   }
   window.AutoBerichtReportV2 = { reportFormat, pointSections, sections, reportMeta, agreedActions, buildView, getPhotoBranch };
 })();

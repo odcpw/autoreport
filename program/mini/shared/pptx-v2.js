@@ -1,24 +1,18 @@
-/* Editable, project-specific slides for the ASA self-assessment. */
+/* ASA-specific content for the common Berichtsbesprechung template. */
 (() => {
   const drawing = "http://schemas.openxmlformats.org/drawingml/2006/main";
   const chart = "http://schemas.openxmlformats.org/drawingml/2006/chart";
   const relations = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
   const labels = {
     de: {
-      title: "Besprechung der Ist-Aufnahme", summary: "Kurzfassung", context: "Ausgangslage",
-      profile: "Beurteilung der Kapitel", firm: "Firma", observer: "Suva", chapter: "Kapitel",
-      findings: "Feststellungen", positive: "Was gut funktioniert", improve: "Verbesserungspotenzial",
-      solutions: "Lösungsansätze", evidence: "Nachweise", photo: "Foto", observation: "Beobachtung",
-      actions: "Vereinbarte Massnahmen", owner: "Verantwortlich", due: "Termin", check: "Wirksamkeitskontrolle",
-      adjustment: "Begründung der Suva-Bewertung", gap: "Kapitel ohne Bewertung bleiben frei. Ein Punkt in der Mitte entspricht 0 %.", companyInfo: "Angaben zur Firma", noPhoto: "Bilddatei im Projektordner nicht verfügbar.", priority: "Priorität", project: "Projekt", empty: "Offen", scope: "Kapitel", source: "Quelle",
+      firm:"Firma", observer:"Suva", chapter:"Kapitel", priority:"Priorität",
+      actions:"Vereinbarte Massnahmen", owner:"Verantwortlich", due:"Termin",
+      check:"Wirksamkeitskontrolle", evidence:"Nachweise", noPhoto:"Bilddatei im Projektordner nicht verfügbar.",
     },
     fr: {
-      title: "Discussion de l’état des lieux", summary: "Synthèse", context: "Situation initiale",
-      profile: "Évaluation des chapitres", firm: "Entreprise", observer: "Suva", chapter: "Chapitre",
-      findings: "Constats", positive: "Points forts", improve: "Points à améliorer",
-      solutions: "Pistes de solution", evidence: "Justificatifs", photo: "Photo", observation: "Observation",
-      actions: "Mesures convenues", owner: "Responsable", due: "Échéance", check: "Vérification de l’efficacité",
-      adjustment: "Motif de l’évaluation de la Suva", gap: "Les chapitres sans évaluation restent vides. Un point au centre correspond à 0 %.", companyInfo: "Données de l’entreprise", noPhoto: "Fichier image indisponible dans le dossier du projet.", priority: "Priorité", project: "Projet", empty: "En suspens", scope: "Chapitres", source: "Source",
+      firm:"Entreprise", observer:"Suva", chapter:"Chapitre", priority:"Priorité",
+      actions:"Mesures convenues", owner:"Responsable", due:"Échéance",
+      check:"Vérification de l’efficacité", evidence:"Justificatifs", noPhoto:"Fichier image indisponible dans le dossier du projet.",
     },
   };
 
@@ -26,110 +20,52 @@
   const scalar = (value) => value == null ? "" : String(value).trim();
   const escape = (text) => String(text ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
-  const asText = (value) => typeof value === "string" ? value.trim() : scalar(value?.text);
-  const bullet = (s) => "- " + s.replace(/^[-•]\s*/u, "");
-  const score = (n, t, locale) => Number.isFinite(n) ? n.toLocaleString(locale, { maximumFractionDigits: 1 }) + " %" : t.empty;
   const joined = (fields) => fields.filter(present).join("    ");
   const labelled = (key, value) => present(value) ? key + " " + scalar(value) : "";
 
-  // Split even a long free-form observation across slides, preserving all its words.
-  const splitLine = (line, limit) => {
-    if (line.length <= limit) return [line];
-    const initial = line.startsWith("- ") ? "- " : "";
-    const words = line.slice(initial.length).split(/\s+/);
-    const result = [];
-    let current = initial;
-    for (const word of words) {
-      if (current.trim() && current.length + word.length + 1 > limit) {
-        result.push(current.trimEnd());
-        current = "";
-      }
-      current += (current && !current.endsWith(" ") ? " " : "") + word;
-    }
-    if (current.trim()) result.push(current);
-    return result;
+  const profile = (view) => {
+    const locale = view.locale.startsWith("fr") ? "fr-CH" : "de-CH";
+    const t = {...labels[locale.slice(0, 2)]};
+    if (view.meta.company) t.firm = view.meta.company;
+    const rows = view.profiles.map(row => {
+      const chapter = view.chapters.find(c => c.id === String(row.id));
+      return chapter ? {...row, displayLabel:chapter.id + ". " + chapter.title} : row;
+    });
+    return {rows, t, locale};
   };
 
-  const paginate = (lines, width = 80, budget = 10) => {
+  // The template normally takes three items per slide. Wrap long chapter
+  // paragraphs over additional pages before they run into the footer.
+  const findingPages = (items, width = 80) => {
     const pages = [];
-    let current = [], used = 0;
-    for (const raw of lines) {
-      for (const line of String(raw).split(/\r?\n/).flatMap(s => splitLine(s, width * (budget - 1)))) {
-        const cost = Math.max(1, Math.ceil(line.length / width)) + 0.25;
-        if (used && used + cost > budget) {
-          pages.push(current.join("\n"));
-          current = []; used = 0;
-        }
-        if (line.trim() || current.length) { current.push(line); used += cost; }
+    let page = [], used = 0;
+    const flush = () => {
+      if (page.length) pages.push(page.join("\n\n"));
+      page = []; used = 0;
+    };
+    for (const item of items) {
+      const lines = [];
+      for (const word of item.trim().split(/\s+/)) {
+        if (!lines.length || lines.at(-1).length + 1 + word.length > width) lines.push(word);
+        else lines[lines.length - 1] += " " + word;
+      }
+      if (page.length === 3 || used + lines.length > 13) flush();
+      while (lines.length > 13) pages.push(lines.splice(0, 13).join(" "));
+      if (lines.length) {
+        page.push(lines.join(" "));
+        used += lines.length + 1;
       }
     }
-    if (current.some(v => v.trim())) pages.push(current.join("\n").trimEnd());
+    flush();
     return pages;
   };
 
-  const makePlan = ({ project, view, omitPhotos, photoLayout }) => {
-    const locale = view.locale?.startsWith("fr") ? "fr-CH" : "de-CH";
-    const t = labels[locale.slice(0, 2)];
-    const meta = view.meta || project.meta || {};
-    const title = meta.company || meta.projectName || t.title;
-    const slides = [];
-    const textSlides = (heading, lines) => {
-      paginate(lines).forEach(body => slides.push({ layout: "ab_titleandtext", title: heading, body, images: [] }));
-    };
-    const section = (s, key, rows) => {
-      const cleaned = (rows || []).map(asText).filter(Boolean);
-      if (cleaned.length) s.push("**" + key + "**", ...cleaned.map(bullet));
-    };
-    const cover = [t.title, meta.projectId === "seed-import" ? "" : labelled(t.project, meta.projectId), [meta.address,
-      [meta.plz, meta.city].filter(present).join(" ")].filter(present).join(", ")].filter(present);
-    slides.push({ layout: "ab_titleandtext", title, body: cover.join("\n"), images: [] });
-    if (view.context) textSlides(t.context, [view.context]);
-    if (view.summary.length) textSlides(t.summary, view.summary.map(bullet));
-    const rows = view.profiles;
-    if (rows.length) {
-      slides.push({layout:"ab_titleandtext", title:t.profile + " 1–10", images:[], radar:{rows,t,locale}});
-    }
-    let observation = 0;
-    for (const ch of view.chapters) {
-      const field = ch.id === "4.8";
-      if (field && !observation) {
-        slides.push({layout:"ab_chapterorange", title:ch.sections[0].title, body:"", images:[]});
-      }
-      const chapterTitle = field
-        ? t.observation + " " + (++observation) + "  " + ch.title
-        : ch.id + " " + ch.title;
-      const body = [];
-      if (Number.isFinite(ch.company) || Number.isFinite(ch.consultant)) {
-        body.push(joined([labelled(t.firm, score(ch.company, t, locale)), labelled(t.observer, score(ch.consultant, t, locale))]));
-      }
-      for (const part of ch.sections) {
-        if (field) body.push(...part.lines);
-        else section(body, part.title, part.lines);
-      }
-      const pictures = omitPhotos ? [] : [...ch.photos];
-      if (field && pictures.length && body.length) {
-        const pages = paginate(body, 42, 10);
-        slides.push({layout:"ab_textandpicture", title:chapterTitle, body:pages.shift(),
-          missingPhotoText:t.noPhoto, images:[pictures.shift()]});
-        pages.forEach(text => textSlides(chapterTitle, [text]));
-      } else if (body.length) textSlides(chapterTitle, body);
-      while (pictures.length) {
-        const images = pictures.splice(0, 6);
-        slides.push({layout:photoLayout(images.length), title:chapterTitle, body:"",
-          missingPhotoText:t.noPhoto, images});
-      }
-    }
-    const actionLines = [];
-    for (const action of view.actions || []) {
-      const fields = ["**" + action.text + "**", joined([labelled(t.chapter,action.chapter), action.questionId, labelled(t.priority, action.priority)]),
-        joined([labelled(t.owner,action.owner), labelled(t.due,action.due)]),
-        [labelled(t.check,action.verification),action.verificationDate].filter(present).join(" "), labelled(t.evidence,action.evidence)].filter(present);
-      if (actionLines.length) actionLines.push("");
-      actionLines.push(...fields);
-    }
-    if (actionLines.length) textSlides(t.actions, actionLines);
-    return slides.map(slide => ({...slide, explicitBullets:true}));
-  };
+  const actionSlides = (actions, t) => actions.map(action => {
+    const fields = ["**" + action.text + "**", joined([labelled(t.chapter,action.chapter), action.questionId, labelled(t.priority, action.priority)]),
+      joined([labelled(t.owner,action.owner), labelled(t.due,action.due)]),
+      [labelled(t.check,action.verification),action.verificationDate].filter(present).join(" "), labelled(t.evidence,action.evidence)].filter(present);
+    return {layout:"ab_titleandtext", title:t.actions, body:fields.join("\n"), images:[], explicitBullets:true};
+  });
 
   const embeddedScores = ({rows, t}) => {
     const xlsx = window.XLSX;
@@ -152,7 +88,7 @@
     const axisText = '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1150"/></a:pPr><a:endParaRPr lang="'+locale+'"/></a:p></c:txPr>';
     const cache = (vals) => '<c:ptCount val="' + vals.length + '"/>' +
       vals.map((v,i) => present(v) ? '<c:pt idx="'+i+'"><c:v>'+escape(v)+'</c:v></c:pt>' : "").join("");
-    const series = [[t.firm,"company","B","16648C","square"],[t.observer,"consultant","C","B94F1C","diamond"]].map(
+    const series = [[t.firm,"company","B","2563EB","square"],[t.observer,"consultant","C","DC2626","circle"]].map(
       ([name,key,col,color,symbol],i) => {
         const vals = rows.map(r => Number.isFinite(r[key]) ? r[key]/100 : null);
         const end = rows.length+1, rgb = '<a:solidFill><a:srgbClr val="'+color+'"/></a:solidFill>';
@@ -172,5 +108,5 @@
     '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="50" name="ASA Radar"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>'+
     '<p:xfrm><a:off x="'+bounds.x+'" y="'+bounds.y+'"/><a:ext cx="'+bounds.cx+'" cy="'+bounds.cy+'"/></p:xfrm>'+
     '<a:graphic><a:graphicData uri="'+chart+'"><c:chart xmlns:c="'+chart+'" r:id="'+relId+'"/></a:graphicData></a:graphic></p:graphicFrame>';
-  window.AutoBerichtPptxV2 = { makePlan, embeddedScores, radarXml, graphicFrame };
+  window.AutoBerichtPptxV2 = { profile, findingPages, actionSlides, embeddedScores, radarXml, graphicFrame };
 })();

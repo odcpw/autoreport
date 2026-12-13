@@ -23,6 +23,9 @@ const harnessHtml = String.raw`<!doctype html>
 <script src="/mini/shared/markdown.js"></script>
 <script src="/mini/shared/report-rows.js"></script>
 <script src="/mini/shared/word-docx-zip.js"></script>
+<script src="/libs/sheetjs/xlsx.full.min.js"></script>
+<script src="/mini/shared/word-v2.js"></script>
+<script src="/mini/shared/pptx-v2.js"></script>
 <script src="/mini/shared/pptx-export.js"></script>
 <script>
 (() => {
@@ -125,13 +128,19 @@ const harnessHtml = String.raw`<!doctype html>
         }],
       }],
     };
+    if (location.search === "?asa") {
+      project.asaV2 = {version:2, language:"fr", questions:[]};
+      project.meta.reportFormat = "B";
+    }
     const result = await window.AutoBerichtPptxExport.exportReportPptx({
       project,
       sidecarDoc: { photos: { photos: {} } },
       projectHandle: root,
       compareIdSegments: (left, right) => String(left).localeCompare(String(right), undefined, { numeric: true }),
       toText: (value) => value == null ? "" : String(value),
-      computeSpider: async () => ({ effective: { chapters_1_11: [] } }),
+      computeSpider: async () => ({ effective: { chapters_1_11: [
+        {id:"1", company:50, consultant:75}, {id:"2", company:0, consultant:25}, {id:"3", company:100, consultant:50},
+      ] } }),
     });
     const outputs = await root.getDirectoryHandle("outputs");
     const outputName = result.savedAs.split("/").pop();
@@ -155,7 +164,7 @@ const harnessHtml = String.raw`<!doctype html>
 </script>
 </body></html>`;
 
-test("French PowerPoint export produces a valid, rendered PPTX with Markdown runs", {
+for (const asa of [false, true]) test("French PowerPoint preserves the meeting template and renders Markdown " + (asa ? "(ASA)" : "(legacy)"), {
   skip: !firefoxAvailable || !ooxmlAvailable,
   timeout: 45000,
 }, async (t) => {
@@ -233,7 +242,7 @@ test("French PowerPoint export produces a valid, rendered PPTX with Markdown run
   });
   const address = server.address();
   const harnessUrl = `http://127.0.0.1:${address.port}/__pptx_harness.html`;
-  const firefox = spawn("firefox", ["--headless", "--no-remote", "--profile", profileDir, harnessUrl], {
+  const firefox = spawn("firefox", ["--headless", "--no-remote", "--profile", profileDir, harnessUrl + (asa ? "?asa" : "")], {
     stdio: ["ignore", "ignore", "pipe"],
   });
   let firefoxError = "";
@@ -255,7 +264,7 @@ test("French PowerPoint export produces a valid, rendered PPTX with Markdown run
   server.closeAllConnections?.();
   assert.ok(result.bytes > 1000, `Unexpected PPTX size: ${result.bytes}`);
   assert.ok(result.slideCount >= 3, `Unexpected generated slide count: ${result.slideCount}`);
-  assert.match(result.outputName, /Client-test-Bericht-Besprechung\.pptx$/);
+  assert.match(result.outputName, asa ? /Client-test-Bericht-Besprechung-B\.pptx$/ : /Client-test-Bericht-Besprechung\.pptx$/);
 
   const zipContext = loadBrowserScripts(["mini/shared/word-docx-zip.js"], {
     Blob,
@@ -288,6 +297,17 @@ test("French PowerPoint export produces a valid, rendered PPTX with Markdown run
   const slides = JSON.parse(slideList.stdout).slides;
   const slideInfo = slides.find((slide) => slide.partUri === `/${markdownSlide.name}`);
   assert.ok(slideInfo, `Generated slide part ${markdownSlide.name} is not in the presentation order.`);
+  // A file that replaces the whole deck with the generated slides also
+  // validates. Check both sides of the insertion point in presentation order.
+  const template = path.join(ROOT, "..", "templates", "Vorlage Bericht Besprechung f.V01.pptx");
+  const original = spawnSync("ooxml", ["--json", "pptx", "slides", "list", template], {encoding:"utf8"});
+  const before = JSON.parse(original.stdout).slides.map(slide => slide.partUri);
+  const after = slides.map(slide => slide.partUri);
+  const anchor = before.findIndex(uri => !after.includes(uri));
+  assert.ok(anchor > 0 && anchor < before.length - 1);
+  assert.deepEqual(after.slice(0, anchor), before.slice(0, anchor));
+  assert.deepEqual(after.slice(anchor + result.slideCount), before.slice(anchor + 1));
+  assert.ok(slideInfo.number > anchor && slideInfo.number <= anchor + result.slideCount);
   const render = spawnSync("ooxml", [
     "--json", "pptx", "render", outputPath,
     "--out", renderDir,

@@ -11,9 +11,11 @@ Choisissez le français lors de la création du projet. Les 125 questions figure
 - Saisissez les mesures convenues dans le **Plan d’action** avec leur priorité, leur responsable, leur échéance et le contrôle de leur efficacité.
 - La vue du projet génère le rapport Word, la présentation PowerPoint et le plan d’action Excel dans `outputs/`. Les réponses, les notes et les attributions de photos sont sauvegardées dans le fichier local `project_sidecar.json`.
 
-Dans **Project → Word Export**, choisissez le format du rapport. **A** présente chaque constat, la solution proposée et sa priorité dans un tableau. Les questions restent dans l’éditeur. **B** regroupe les textes validés en trois parties (constats positifs, potentiel d’amélioration et solutions). Dans **B – Texte du chapitre**, vous pouvez reprendre les points validés et rédiger une synthèse. Cochez **Include** et **Done** pour publier ces deux textes dans B. Les points de A restent intacts. L’aperçu suit votre choix. Les fichiers se terminent par `-A.docx` et `-B.docx`.
+Dans **Project**, choisissez le format commun sous **Word Export** ou **PowerPoint Export**. **A** présente chaque constat, la solution proposée et sa priorité dans un tableau. Les questions restent dans l’éditeur. **B** regroupe les textes validés en trois parties (constats positifs, potentiel d’amélioration et solutions). Dans **B – Texte du chapitre**, vous pouvez reprendre les points validés et rédiger une synthèse. Cochez **Include** et **Done** pour publier ces deux textes dans B. Les points de A restent intacts. L’aperçu suit votre choix. Les fichiers se terminent par `-A.docx` et `-B.docx`.
 
-Les deux formats conservent le modèle Word du dossier `templates/`, les échelles à dix niveaux et le tableau **Observations** au chapitre 4. Les images figurent dans la présentation du rapport. [Repères du modèle Word](../templates/README.md)
+Les deux formats conservent le modèle Word du dossier `templates/`, les échelles à dix niveaux et le tableau **Observations** au chapitre 4. [Repères du modèle Word](../templates/README.md)
+
+La présentation conserve les diapositives du modèle V01 avant et après `EXPORT$$`. A présente les constats numérotés. B reprend les constats positifs et le potentiel d’amélioration de chaque chapitre. Les propositions restent dans le rapport Word. La première image de PhotoSorter figure à côté de l’observation. Les autres images suivent sous le même numéro. **Report IDMS** exclut les images du projet.
 
 Les sections suivantes présentent les commandes en anglais des outils de projet et de l’ancienne vue par chapitre.
 

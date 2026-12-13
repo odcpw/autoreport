@@ -1759,18 +1759,23 @@
         },
       });
       exportCard.card.id = "asa-project-exports";
-      if (isAssessment) {
+      const formatSelectors = [];
+      const addReportFormat = tool => {
+        if (!isAssessment) return;
         const fr = state.project.asaV2.language === "fr";
-        const format = createMetaField(fr ? "Format du rapport" : "Berichtsformat",
+        const format = createMetaField(fr ? "Format du rapport (Word et PowerPoint)" : "Berichtsformat (Word und PowerPoint)",
           reportV2.reportFormat(state.project), value => {
             meta.reportFormat = value;
+            for (const select of formatSelectors) select.value = value;
             scheduleProjectAutosave();
           }, { select: true, items: [
-            { value: "A", label: fr ? "A – Constats et solutions en tableau" : "A – Feststellungen und Lösungen als Tabelle" },
+            { value: "A", label: fr ? "A – Constats et solutions par point" : "A – Feststellungen und Lösungen je Punkt" },
             { value: "B", label: fr ? "B – Texte par chapitre" : "B – Fliesstext je Kapitel" },
           ] });
-        exportCard.card.insertBefore(format, exportCard.actions);
-      }
+        formatSelectors.push(format.querySelector("select"));
+        tool.card.insertBefore(format, tool.actions);
+      };
+      addReportFormat(exportCard);
       page.appendChild(exportCard.card);
 
       const runPptExport = async ({ button, mode }) => {
@@ -1835,6 +1840,7 @@
           await runPptExport({ button, mode: "report" });
         },
       });
+      addReportFormat(pptCard);
 
       const pptIdmsButton = document.createElement("button");
       pptIdmsButton.type = "button";

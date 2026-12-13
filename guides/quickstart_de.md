@@ -11,9 +11,11 @@ Wähle beim Anlegen eines Projekts Deutsch. Die 125 Fragen stehen auf einer Seit
 - Trage vereinbarte Massnahmen unter **Aktionsplan** ein. Erfasse Priorität, Verantwortliche, Termin und Wirkungskontrolle.
 - Die Projektansicht erstellt Word-Bericht, PowerPoint-Präsentation und Excel-Aktionsplan im Projektordner unter `outputs/`. Antworten, Notizen und Fotozuordnungen werden in der lokalen `project_sidecar.json` gespeichert.
 
-Wähle in **Project → Word Export** das Berichtsformat. **A** stellt die Feststellungen mit Lösungsansätzen und Prioritäten in einer Tabelle gegenüber. Die Fragen bleiben im Editor. **B** gliedert die freigegebenen Texte in positive Feststellungen, Verbesserungspotenzial und Lösungsvorschläge. Unter **B – Kapiteltext** kannst du die einzelnen Punkte übernehmen und zusammenfassen. Mit **Include** und **Done** gibst du die beiden neuen Texte für B frei. Die Einträge für A bleiben erhalten. Die Vorschau folgt deiner Auswahl. Die Dateien enden auf `-A.docx` und `-B.docx`.
+Wähle in **Project** unter **Word Export** oder **PowerPoint Export** das gemeinsame Berichtsformat. **A** stellt die Feststellungen mit Lösungsansätzen und Prioritäten in einer Tabelle gegenüber. Die Fragen bleiben im Editor. **B** gliedert die freigegebenen Texte in positive Feststellungen, Verbesserungspotenzial und Lösungsvorschläge. Unter **B – Kapiteltext** kannst du die einzelnen Punkte übernehmen und zusammenfassen. Mit **Include** und **Done** gibst du die beiden neuen Texte für B frei. Die Einträge für A bleiben erhalten. Die Vorschau folgt deiner Auswahl. Die Dateien enden auf `-A.docx` und `-B.docx`.
 
-Beide Formate verwenden die Word-Vorlage im Projektordner `templates/`, die zehnstufigen Skalen und die Tabelle **Beobachtungen** in Kapitel 4. Die Bilder erscheinen in der Berichtsbesprechung. [Einfügemarken der Word-Vorlage](../templates/README.md)
+Beide Formate verwenden die Word-Vorlage im Projektordner `templates/`, die zehnstufigen Skalen und die Tabelle **Beobachtungen** in Kapitel 4. [Einfügemarken der Word-Vorlage](../templates/README.md)
+
+Die Berichtsbesprechung übernimmt die V01-Vorlage mit allen Folien vor und nach `EXPORT$$`. A zeigt die nummerierten Feststellungen, B die positiven Feststellungen und das Verbesserungspotenzial im Kapiteltext. Die Lösungsvorschläge stehen im Word-Bericht. Das erste Bild aus dem PhotoSorter steht neben der Beobachtung. Weitere Bilder folgen mit derselben Nummer. **Report IDMS** lässt die Projektbilder weg.
 
 Die folgenden Abschnitte zeigen die englischen Bedienelemente der gemeinsamen Projektwerkzeuge und der bisherigen Kapitelansicht.
 
