@@ -353,6 +353,22 @@ body {
   margin-bottom: 8px;
 }
 
+.chapter-prose > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.chapter-prose > label {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+
+.chapter-prose textarea {
+  display: block;
+  margin-top: 5px;
+}
+
 .finding-controls {
   flex-wrap: wrap;
 }
@@ -640,8 +656,7 @@ textarea[disabled] {
 }
 
 .chapter-preview-id {
-  font-weight: 700;
-  margin-bottom: 4px;
+  margin: 0;
 }
 
 .chapter-preview-text {

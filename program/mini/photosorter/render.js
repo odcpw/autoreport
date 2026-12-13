@@ -270,9 +270,10 @@
         allowAdd: false,
         counts: counts.report,
       });
+      const assessment = state.sidecarDoc?.report?.project?.asaV2;
       renderTagPanel("observations", {
-        title: "4.8 Observations",
-        description: tHint("photosorter_observations_description", "These tags are used as Chapter 4.8 in the report."),
+        title: assessment ? (assessment.language === "fr" ? "Observations" : "Beobachtungen") : "4.8 Observations",
+        description: assessment ? "" : tHint("photosorter_observations_description", "These tags are used as Chapter 4.8 in the report."),
         filter: state.tagFilters.observations,
         allowAdd: true,
         counts: counts.observations,

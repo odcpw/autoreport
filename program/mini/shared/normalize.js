@@ -88,7 +88,9 @@
     ws.libraryAction = ["off", "append", "replace"].includes(recommendationAction) ? recommendationAction : "off";
     if (ws.libraryHash == null) ws.libraryHash = "";
 
-    if (!ws.scoreTouched && row?.type !== "field_observation" && row?.type !== "summary") {
+    // ASA ratings live in the assessment. A temporary customer answer used
+    // by the editor must not rewrite the row's legacy score on each visit.
+    if (!ws.scoreTouched && row.type !== "asa" && row.type !== "field_observation" && row.type !== "summary") {
       const answerState = getSelfAnswerState(row);
       const desiredLevel = answerState === 1 ? 4 : 1;
       if (ws.autoScoreApplied && ws.selectedLevel !== ws.autoScoreLevel) {

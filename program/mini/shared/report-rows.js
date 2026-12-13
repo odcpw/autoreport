@@ -147,9 +147,15 @@
       }
       if (!includeRow(row)) return;
       const rowId = String(row?.id || "").trim();
+      // ASA points have no intervening subsection. Keep the question number
+      // for traceability, even when only a subset of findings is published.
+      const point = row.type === "asa" && /^IS-(\d+)\.(\d+)$/.exec(rowId);
+      const displayId = rowMap.get(rowId) || rowId;
       output.push({
         kind: "finding",
-        id: rowMap.get(rowId) || rowId,
+        rowId,
+        id: point ? `${Number(point[1])}.${Number(point[2])}`
+          : options.asa && chapterId === "4.8" ? displayId.split(".").pop() + "." : displayId,
         title: titleForFinding(row, chapterId),
         finding: resolveFindingText(row, toText),
         recommendation: resolveRecommendationText(row, toText),

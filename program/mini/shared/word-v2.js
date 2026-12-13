@@ -7,7 +7,11 @@
   const clean = value => String(value ?? "").trim();
   const isFrench = locale => String(locale).startsWith("fr");
 
-  function sections(chapter, locale) {
+  // Keep chapter prose as the default for existing ASA projects. The choice
+  // belongs to the report, so importing another workbook cannot reset it.
+  const reportFormat = project => project.meta?.reportFormat === "A" ? "A" : "B";
+
+  function pointSections(chapter, locale) {
     const titles = isFrench(locale) ? labels.fr : labels.de;
     const positives = window.AutoBerichtState.getChapterPositivesExportText(chapter);
     const entries = window.AutoBerichtReportRows.buildChapterRows(chapter).filter(r => r.kind === "finding");
@@ -20,6 +24,16 @@
       }
     }
     return [[positives].filter(Boolean), findings, recommendations].map((lines, i) => ({title: titles[i], lines}));
+  }
+
+  function sections(chapter, locale) {
+    const parts = pointSections(chapter, locale);
+    const prose = chapter.meta?.prose;
+    if (prose?.include && prose.done) {
+      parts[1].lines = [clean(prose.findings)].filter(Boolean);
+      parts[2].lines = [clean(prose.recommendations)].filter(Boolean);
+    }
+    return parts;
   }
 
   function reportMeta(project) {
@@ -85,11 +99,12 @@
       const score = profiles.find(s => String(s.id) === id);
       const pictures = photos.filter(([,p]) => window.AutoBerichtPhotoAssessment.reportChapters(p).includes(id))
         .map(([path]) => path);
+      const parts = reportFormat(project) === "A" ? pointSections(chapter, locale) : sections(chapter, locale);
       chapters.push({id,title,company:score?.company,consultant:score?.consultant,
-        sections:sections(chapter, locale), photos:pictures});
+        sections:parts, photos:pictures});
     }
     return {locale, meta, context:clean(summary?.meta?.frontMatterText), summary:summaryText,
       profiles, chapters, actions:agreedActions(project.asaV2, 10)};
   }
-  window.AutoBerichtReportV2 = { sections, reportMeta, agreedActions, buildView, getPhotoBranch };
+  window.AutoBerichtReportV2 = { reportFormat, pointSections, sections, reportMeta, agreedActions, buildView, getPhotoBranch };
 })();

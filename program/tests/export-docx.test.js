@@ -299,5 +299,34 @@ test("ASA reports keep the original summary, ten thermometers and reviewed three
     assert.equal(view.actions[0].verification,"Guard checked");
     assert.equal(view.actions.length,1);assert.equal(view.actions[0].id,"action-2");
     assert.equal(view.chapters[0].company,0);assert.equal(view.chapters[1].company,null);
+
+    // A question is an editor prompt. Switching formats must never print it,
+    // replace the individual advice or overwrite the other Word file.
+    fourth.rows[0].titleOverride = "Internal question?";
+    fourth.meta.prose = { include:true, done:true, findings:"Combined finding", recommendations:"Combined advice" };
+    const observations = project.chapters.find(c => c.id === "4.8");
+    observations.rows.push({id:"4.8.31", type:"field_observation", titleOverride:"Walkways",
+      workstate:{includeFinding:true,done:true,findingText:"Two carts",recommendationText:"Move carts"}});
+    for (const format of ["A","B"]) {
+      project.meta.reportFormat = format;
+      const file = await app.AutoBerichtWordExport.exportReportDocx({project,projectHandle:root});
+      if (format === "A") assert.notEqual(file.savedAs, output.savedAs);
+      const bytes = (await root.getDirectoryHandle("outputs")).children.get(path.basename(file.savedAs)).bytes;
+      const parts = await zip.unzipAllEntries(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+      const report = new TextDecoder().decode(parts.find(x => x.name === "word/document.xml").data);
+      assert.doesNotMatch(report, /Internal question|IS-04\.01|4\.8\./);
+      assert.ok(report.includes("Two carts") && report.includes("Move carts"));
+      const title = [...report.matchAll(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g)].find(([p]) => p.includes("Walkways"))?.[0];
+      assert.match(title, /w:pStyle w:val="Heading3"/);
+      assert.match(title, /w:after="0"/);
+      if (format === "A") {
+        const pair = [...report.matchAll(/<w:tr>[\s\S]*?<\/w:tr>/g)].find(([tr]) => tr.includes("Reviewed finding"));
+        assert.ok(pair?.[0].includes("Reviewed advice"));
+        assert.doesNotMatch(report, /Combined finding|Combined advice/);
+      } else {
+        assert.ok(report.includes("Combined finding") && report.includes("Combined advice"));
+        assert.doesNotMatch(report, /Reviewed finding|Reviewed advice/);
+      }
+    }
   }
 });

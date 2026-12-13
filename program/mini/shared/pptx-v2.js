@@ -80,7 +80,7 @@
       const cleaned = (rows || []).map(asText).filter(Boolean);
       if (cleaned.length) s.push("**" + key + "**", ...cleaned.map(bullet));
     };
-    const cover = [t.title, labelled(t.project, meta.projectId), [meta.address,
+    const cover = [t.title, meta.projectId === "seed-import" ? "" : labelled(t.project, meta.projectId), [meta.address,
       [meta.plz, meta.city].filter(present).join(" ")].filter(present).join(", ")].filter(present);
     slides.push({ layout: "ab_titleandtext", title, body: cover.join("\n"), images: [] });
     if (view.context) textSlides(t.context, [view.context]);
@@ -89,15 +89,25 @@
     if (rows.length) {
       slides.push({layout:"ab_titleandtext", title:t.profile + " 1–10", images:[], radar:{rows,t,locale}});
     }
+    let observation = 0;
     for (const ch of view.chapters) {
-      const chapterTitle = ch.id + " " + ch.title;
+      const field = ch.id === "4.8";
+      if (field && !observation) {
+        slides.push({layout:"ab_chapterorange", title:ch.sections[0].title, body:"", images:[]});
+      }
+      const chapterTitle = field
+        ? t.observation + " " + (++observation) + "  " + ch.title
+        : ch.id + " " + ch.title;
       const body = [];
       if (Number.isFinite(ch.company) || Number.isFinite(ch.consultant)) {
         body.push(joined([labelled(t.firm, score(ch.company, t, locale)), labelled(t.observer, score(ch.consultant, t, locale))]));
       }
-      for (const part of ch.sections) section(body, part.title, part.lines);
+      for (const part of ch.sections) {
+        if (field) body.push(...part.lines);
+        else section(body, part.title, part.lines);
+      }
       const pictures = omitPhotos ? [] : [...ch.photos];
-      if (ch.id === "4.8" && pictures.length && body.length) {
+      if (field && pictures.length && body.length) {
         const pages = paginate(body, 42, 10);
         slides.push({layout:"ab_textandpicture", title:chapterTitle, body:pages.shift(),
           missingPhotoText:t.noPhoto, images:[pictures.shift()]});

@@ -7,11 +7,13 @@ Wähle beim Anlegen eines Projekts Deutsch. Die 125 Fragen stehen auf einer Seit
 - **Firma** wählt Ja, Nein oder N/A. **Suva** bewertet in 25-%-Schritten von 0 % bis 100 % oder mit N/A. Offene und nicht anwendbare Fragen zählen nicht zum Mittelwert. Die ISO-Frage dient als Betriebsangabe.
 - Öffne bei einer Frage **Notizen und Zuordnungen** für Belege, Gesprächshilfe, EKAS-Einstufung, FK-Index und Präventionskultur. Im PhotoSorter wählst du oben rechts eines oder mehrere der zehn Berichtskapitel. Schulung und Beobachtungen bleiben separat.
 - Unter **Kapitelwerte justieren** kannst du den Suva-Kapitelwert anpassen und begründen. Die beiden Spinnen zeigen die Kapitel 1–11 und 1–13.
-- Schreibe das Management Summary in Kapitel 0. In den Kapiteln 1–10 findest du die Fragen der Selbstbeurteilung. Markiere fertige Texte mit **Include** und **Done**. Interne Notizen bleiben im Projekt. Die Beobachtungen bearbeitest du in 4.8.
+- Schreibe das Management Summary in Kapitel 0. In den Kapiteln 1–10 findest du die Fragen der Selbstbeurteilung. Markiere fertige Texte mit **Include** und **Done**. Interne Notizen bleiben im Projekt. Die **Beobachtungen** bearbeitest du unter Kapitel 4.
 - Trage vereinbarte Massnahmen unter **Aktionsplan** ein. Erfasse Priorität, Verantwortliche, Termin und Wirkungskontrolle.
 - Die Projektansicht erstellt Word-Bericht, PowerPoint-Präsentation und Excel-Aktionsplan im Projektordner unter `outputs/`. Antworten, Notizen und Fotozuordnungen werden in der lokalen `project_sidecar.json` gespeichert.
 
-Die Word-Vorlage im Projektordner `templates/` lässt sich direkt in Word bearbeiten. Jedes der zehn Kapitel enthält die beiden Beurteilungen auf einer zehnstufigen Skala, positive Feststellungen, Verbesserungspotenzial und Lösungsvorschläge mit Priorität. In Kapitel 4 kommen die Stichproben hinzu. Die Einfügemarken mit `$$` zeigen, wo AutoBericht die Inhalte einsetzt. [Einfügemarken der Word-Vorlage](../templates/README.md)
+Wähle in **Project → Word Export** das Berichtsformat. **A** stellt die Feststellungen mit Lösungsansätzen und Prioritäten in einer Tabelle gegenüber. Die Fragen bleiben im Editor. **B** gliedert die freigegebenen Texte in positive Feststellungen, Verbesserungspotenzial und Lösungsvorschläge. Unter **B – Kapiteltext** kannst du die einzelnen Punkte übernehmen und zusammenfassen. Mit **Include** und **Done** gibst du die beiden neuen Texte für B frei. Die Einträge für A bleiben erhalten. Die Vorschau folgt deiner Auswahl. Die Dateien enden auf `-A.docx` und `-B.docx`.
+
+Beide Formate verwenden die Word-Vorlage im Projektordner `templates/`, die zehnstufigen Skalen und die Tabelle **Beobachtungen** in Kapitel 4. Die Bilder erscheinen in der Berichtsbesprechung. [Einfügemarken der Word-Vorlage](../templates/README.md)
 
 Die folgenden Abschnitte zeigen die englischen Bedienelemente der gemeinsamen Projektwerkzeuge und der bisherigen Kapitelansicht.
 

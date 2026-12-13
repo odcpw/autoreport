@@ -9,6 +9,12 @@
     }
     const reportRows = window.AutoBerichtReportRows || {};
     const assessmentEditor = window.AutoBerichtAssessmentEditor;
+    const reportV2 = window.AutoBerichtReportV2;
+    const isProseChapter = chapter => state.project.asaV2 && /^(?:[1-9]|10)$/.test(chapter.id)
+      && reportV2.reportFormat(state.project) === "B";
+    const chapterLabelFor = chapter => state.project.asaV2 && chapter.id === "4.8"
+      ? stateHelpers.getChapterTitle(chapter, state.project.meta.locale)
+      : stateHelpers.formatChapterLabel(chapter, state.project?.meta?.locale);
 
     const {
       chapterListEl,
@@ -1136,6 +1142,7 @@
       if (typeof reportRows.buildChapterRows === "function") {
         return reportRows.buildChapterRows(chapter, {
           rows,
+          asa: !!state.project.asaV2,
           includeRow: isIncludedRow,
           toText: stateHelpers.toText,
           titleForFinding: (row, chapterId) => (
@@ -1241,7 +1248,8 @@
       topCheck.textContent = "✓";
       topHeader.appendChild(topBlank);
       topHeader.appendChild(topCheck);
-      body.appendChild(topHeader);
+      const asa = !!state.project.asaV2;
+      if (!asa || positivesText) body.appendChild(topHeader);
 
       const titleHeader = document.createElement("tr");
       titleHeader.className = "chapter-preview-table__title";
@@ -1252,7 +1260,7 @@
       titleSpacer.textContent = "";
       titleHeader.appendChild(titleMain);
       titleHeader.appendChild(titleSpacer);
-      body.appendChild(titleHeader);
+      if (!asa || (chapterId !== "4.8" && rows.length)) body.appendChild(titleHeader);
 
       const labelHeader = document.createElement("tr");
       labelHeader.className = "chapter-preview-table__labels";
@@ -1263,7 +1271,7 @@
         if (index === 2) th.className = "chapter-preview-table__prio";
         labelHeader.appendChild(th);
       });
-      body.appendChild(labelHeader);
+      if (!asa || rows.length) body.appendChild(labelHeader);
 
       rows.forEach((entry) => {
         if (entry.kind === "section") {
@@ -1297,7 +1305,7 @@
             `${entry.id || ""}`.trim(),
             normalizedFinding,
           ].filter(Boolean).join(" ");
-          findingText.innerHTML = previewWordLikeHtml(inlineFinding);
+          findingText.innerHTML = previewWordLikeHtml(asa ? `${entry.id} ${entry.finding}` : inlineFinding);
         }
         finding.appendChild(findingText);
 
@@ -1343,15 +1351,15 @@
     const renderChapterPreview = (chapter) => {
       if (!chapterPreviewBody || !chapterPreviewTitle) return;
       chapterPreviewBody.innerHTML = "";
-      const chapterLabel = stateHelpers.formatChapterLabel(chapter, state.project?.meta?.locale);
+      const chapterLabel = chapterLabelFor(chapter);
       chapterPreviewTitle.textContent = t("chapter_preview_title", "Word Export Preview");
       const subtitle = document.createElement("div");
       subtitle.className = "chapter-preview-subtitle";
       subtitle.textContent = chapterLabel;
       chapterPreviewBody.appendChild(subtitle);
 
-      if (state.project.asaV2 && /^(?:[1-9]|10)$/.test(chapter.id)) {
-        for (const part of window.AutoBerichtReportV2.sections(chapter, state.project.asaV2.language)) {
+      if (isProseChapter(chapter)) {
+        for (const part of reportV2.sections(chapter, state.project.asaV2.language)) {
           const heading = document.createElement("h3");
           heading.textContent = part.title;
           chapterPreviewBody.append(heading);
@@ -1751,6 +1759,18 @@
         },
       });
       exportCard.card.id = "asa-project-exports";
+      if (isAssessment) {
+        const fr = state.project.asaV2.language === "fr";
+        const format = createMetaField(fr ? "Format du rapport" : "Berichtsformat",
+          reportV2.reportFormat(state.project), value => {
+            meta.reportFormat = value;
+            scheduleProjectAutosave();
+          }, { select: true, items: [
+            { value: "A", label: fr ? "A – Constats et solutions en tableau" : "A – Feststellungen und Lösungen als Tabelle" },
+            { value: "B", label: fr ? "B – Texte par chapitre" : "B – Fliesstext je Kapitel" },
+          ] });
+        exportCard.card.insertBefore(format, exportCard.actions);
+      }
       page.appendChild(exportCard.card);
 
       const runPptExport = async ({ button, mode }) => {
@@ -2136,7 +2156,7 @@
       );
       orderedChapters.forEach((chapter) => {
         const button = document.createElement("button");
-        const buttonLabel = stateHelpers.formatChapterLabel(chapter, state.project?.meta?.locale);
+        const buttonLabel = chapterLabelFor(chapter);
         button.textContent = buttonLabel;
         button.title = buttonLabel;
         button.className = chapter.id === state.selectedChapterId ? "active" : "";
@@ -2184,7 +2204,7 @@
       const title = document.createElement("span");
       title.textContent = isProjectView
         ? t("project_page_nav", "Project")
-        : stateHelpers.formatChapterLabel(chapter, state.project?.meta?.locale);
+        : chapterLabelFor(chapter);
       const pill = createPhotoPill(chapter.id);
       if (pill) chapterTitleEl.appendChild(pill);
       chapterTitleEl.appendChild(title);
@@ -2201,8 +2221,12 @@
         const organizeBtn = document.createElement("button");
         organizeBtn.type = "button";
         organizeBtn.className = "checklist-pill";
-        const organizeLabel = t("obs_organize_button", "Organize 4.8");
+        const organizeLabel = state.project.asaV2
+          ? (state.project.asaV2.language === "fr" ? "Organiser les observations" : "Beobachtungen ordnen")
+          : t("obs_organize_button", "Organize 4.8");
         organizeBtn.textContent = `↕ ${organizeLabel}`;
+        const organizerTitle = document.getElementById("observations-organize-title");
+        if (organizerTitle) organizerTitle.textContent = organizeLabel;
         organizeBtn.title = organizeLabel;
         organizeBtn.setAttribute("aria-label", organizeLabel);
         organizeBtn.addEventListener("click", () => {
@@ -2263,7 +2287,7 @@
       header.className = "row-header";
       const meta = document.createElement("div");
       meta.className = "row-meta";
-      const displayId = options.displayId || row.id;
+      const displayId = options.displayId ?? row.id;
       meta.textContent = `${displayId} ${row.titleOverride || ""}`.trim();
       const previewBtn = document.createElement("button");
       previewBtn.className = "preview-btn";
@@ -2868,6 +2892,77 @@
       return card;
     };
 
+    // A moderator can combine several reviewed points without rewriting
+    // the point-by-point version or changing the imported assessment.
+    const createProseEditor = chapter => {
+      const locale = state.project.asaV2.language;
+      const fr = locale === "fr";
+      const prose = chapter.meta.prose || {};
+      const save = () => {
+        chapter.meta.prose = prose;
+        scheduleAutosave();
+      };
+      const card = document.createElement("details");
+      card.className = "row-card chapter-prose";
+      const title = document.createElement("summary");
+      title.textContent = fr ? "B – Texte du chapitre" : "B – Kapiteltext";
+      const hint = document.createElement("p");
+      hint.className = "project-card__hint";
+      hint.textContent = fr
+        ? "Avec Include et Done, ces deux textes remplacent les constats et les solutions des points validés dans la version B. Les points restent disponibles dans la version A."
+        : "Mit Include und Done ersetzen diese beiden Texte die freigegebenen Einzelfeststellungen und Lösungen in B. Die Einträge für A bleiben erhalten.";
+      const controls = document.createElement("div");
+      controls.className = "field-controls";
+      const seed = document.createElement("button");
+      seed.type = "button";
+      seed.className = "ghost";
+      seed.textContent = fr ? "Reprendre les points validés" : "Freigegebene Punkte übernehmen";
+      const include = createToggle("Include", !!prose.include, value => { prose.include = value; save(); });
+      const done = createToggle("Done", !!prose.done, value => { prose.done = value; save(); });
+      controls.append(seed, include, done);
+      card.append(title, hint, controls);
+      const parts = reportV2.pointSections(chapter, locale).slice(1);
+      const fields = ["findings", "recommendations"].map((key, i) => {
+        const label = document.createElement("label");
+        label.textContent = parts[i].title;
+        const area = document.createElement("textarea");
+        applyEditorLocale(area);
+        area.value = prose[key] || "";
+        area.addEventListener("input", () => {
+          prose[key] = area.value;
+          save();
+          autosizeTextarea(area);
+          refresh();
+        });
+        label.append(area);
+        card.append(label);
+        return area;
+      });
+      const refresh = () => {
+        const empty = !fields.some(field => field.value.trim());
+        seed.disabled = !empty || !parts.some(part => part.lines.length);
+        done.querySelector("input").disabled = empty;
+        if (empty && prose.done) {
+          done.querySelector("input").checked = false;
+          prose.done = false;
+          save();
+        }
+      };
+      seed.addEventListener("click", () => {
+        fields.forEach((field, i) => {
+          field.value = parts[i].lines.join("\n\n");
+          field.dispatchEvent(new Event("input"));
+        });
+        fields[0].focus();
+      });
+      card.addEventListener("toggle", () => {
+        if (card.open) fields.forEach(field => autosizeTextarea(field));
+      });
+      card.open = !!(prose.include || prose.findings || prose.recommendations);
+      refresh();
+      return card;
+    };
+
     const createChapterFrontMatterCard = (chapter) => {
       if (!chapter || String(chapter.id || "") !== "0") return null;
       if (typeof normalizeHelpers.ensureChapterMetaDefaults === "function") {
@@ -2979,14 +3074,18 @@
       if (chapterFrontMatterCard) rowsEl.appendChild(chapterFrontMatterCard);
       const chapterPositivesCard = createChapterPositivesCard(chapter);
       if (chapterPositivesCard) rowsEl.appendChild(chapterPositivesCard);
+      if (isProseChapter(chapter)) rowsEl.appendChild(createProseEditor(chapter));
       let rows = chapter.rows || [];
       let displayIds = new Map();
       if (chapter.id === "4.8" || chapter.id === "0") {
         rows = normalizeHelpers.orderObservationRows(chapter);
         if (chapter.id === "4.8") {
-          rows.forEach((row, index) => {
-            displayIds.set(row.id, `4.8.${index + 1}`);
-          });
+          if (state.project.asaV2) {
+            // Number only the entries the moderator will see in the report.
+            displayIds = new Map(buildChapterPreviewRows(chapter).map(entry => [entry.rowId, entry.id]));
+          } else {
+            rows.forEach((row, i) => displayIds.set(row.id, `4.8.${i + 1}`));
+          }
         }
       }
 
@@ -2995,7 +3094,7 @@
           rowsEl.appendChild(createSectionRow(row));
           return;
         }
-        const displayId = displayIds.get(row.id);
+        const displayId = displayIds.get(row.id) ?? (state.project.asaV2 && chapter.id === "4.8" ? "" : undefined);
         const allowReorder = chapter.id === "4.8" || chapter.id === "0";
         const reorderControls = allowReorder ? createReorderControls(chapter, row) : null;
         if (row.type === "asa") {

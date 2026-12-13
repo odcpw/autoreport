@@ -268,8 +268,8 @@
     return Array.from(variants).filter(Boolean).map((token) => `THERMO${token}$$`);
   };
 
-  const buildChapterRows = (chapter, toText) => buildSharedChapterRows(chapter, {
-    toText,
+  const buildChapterRows = (chapter, toText, asa = false) => buildSharedChapterRows(chapter, {
+    toText, asa,
     includeRow: isIncludedRow,
     titleForFinding: (row, chapterId) => (
       chapterId === "4.8" ? String(row?.titleOverride || "").trim() : ""
@@ -334,6 +334,15 @@
     if (options.styleId) {
       pPrParts.push(`<w:pStyle w:val="${xmlEscape(options.styleId)}"/>`);
     }
+    if (options.pointHeading) {
+      // Heading 3 normally supplies a three-level number. ASA has only two
+      // levels and observations have their own sequence within chapter 4.
+      // Heading 3 keeps paragraphs together by default. Break that chain
+      // between independent rows, leaving the final two points together.
+      if (!options.keepNext) pPrParts.push('<w:keepNext w:val="0"/>');
+      pPrParts.push('<w:numPr><w:numId w:val="0"/></w:numPr>');
+    }
+    if (options.tight) pPrParts.push('<w:spacing w:before="0" w:after="0"/>');
     if (options.align) {
       pPrParts.push(`<w:jc w:val="${xmlEscape(options.align)}"/>`);
     }
@@ -465,7 +474,7 @@
   };
 
   const buildChapterTableXml = (chapter, toText, locale = "de-CH", asa = false) => {
-    const rows = buildChapterRows(chapter, toText);
+    const rows = buildChapterRows(chapter, toText, asa);
     const chapterMeta = chapter?.meta || {};
     const positivesText = chapterMeta.positivesInclude === true && chapterMeta.positivesDone === true
       ? String(chapterMeta.positivesText || "").trim()
@@ -480,7 +489,7 @@
     const headerLabels = chapterTableHeaderLabels(locale);
 
     const tableRows = [];
-    tableRows.push(
+    if (!asa || positivesText) tableRows.push(
       [
         "<w:tr>",
         "<w:tc><w:tcPr>",
@@ -500,7 +509,7 @@
       ].join(""),
     );
 
-    tableRows.push(
+    if (!asa || (chapterId !== "4.8" && rows.length)) tableRows.push(
       [
         "<w:tr>",
         "<w:tc><w:tcPr>",
@@ -518,9 +527,10 @@
       ].join(""),
     );
 
-    tableRows.push(
+    if (rows.length || !asa) tableRows.push(
       [
         "<w:tr>",
+        asa ? "<w:trPr><w:tblHeader/></w:trPr>" : "",
         "<w:tc><w:tcPr>",
         `<w:tcW w:w="${widthCol1}" w:type="dxa"/>`,
         "</w:tcPr>",
@@ -540,7 +550,7 @@
       ].join(""),
     );
 
-    rows.forEach((entry) => {
+    rows.forEach((entry, index) => {
       if (entry.kind === "section") {
         const sectionHeading = `${entry.id || ""}${entry.title ? ` ${entry.title}` : ""}`.trim();
         const sectionText = String(entry.title || "").trim() || sectionHeading;
@@ -564,9 +574,15 @@
       if (chapterId === "4.8") {
         const headingText = stripLeadingNumber(String(entry.title || "").trim() || heading) || heading;
         const title = asa
-          ? paragraphXml(entry.id + " " + headingText, { bold: true })
-          : paragraphXml(headingText, { styleId: "Heading3" });
-        findingCell = title + multiParagraphXml(entry.finding || "");
+          ? richParagraphXml(heading, {styleId: "Heading3", pointHeading: true, keepNext: true, tight: true})
+          : paragraphXml(headingText, {styleId: "Heading3"});
+        findingCell = title + multiParagraphXml(asa ? entry.finding.trimStart() : entry.finding);
+      } else if (asa) {
+        const [first, ...rest] = String(entry.finding || "").trim().split(/\r?\n/);
+        findingCell = richParagraphXml(`${entry.id} ${first}`.trim(), {
+          styleId: "Heading3", pointHeading: true, keepNext: index === rows.length - 2,
+        });
+        if (rest.length) findingCell += multiParagraphXml(rest.join("\n"));
       } else {
         const findingLines = String(entry.finding || "").split(/\r?\n/);
         const headingTextRaw = String(findingLines.shift() || "").trim()
@@ -584,6 +600,7 @@
       tableRows.push(
         [
           "<w:tr>",
+          asa ? "<w:trPr><w:cantSplit/></w:trPr>" : "",
           "<w:tc><w:tcPr>",
           `<w:tcW w:w="${widthCol1}" w:type="dxa"/>`,
           "</w:tcPr>",
@@ -607,8 +624,9 @@
     return [
       "<w:tbl>",
       "<w:tblPr>",
-      "<w:tblpPr w:vertAnchor=\"text\" w:horzAnchor=\"text\" w:leftFromText=\"141\" w:rightFromText=\"141\" w:tblpX=\"105\" w:tblpY=\"1\"/>",
-      "<w:tblOverlap w:val=\"never\"/>",
+      // A long run of reviewed points must be able to flow across pages.
+      asa ? "" : "<w:tblpPr w:vertAnchor=\"text\" w:horzAnchor=\"text\" w:leftFromText=\"141\" w:rightFromText=\"141\" w:tblpX=\"105\" w:tblpY=\"1\"/>",
+      asa ? "" : "<w:tblOverlap w:val=\"never\"/>",
       "<w:tblW w:w=\"5000\" w:type=\"pct\"/>",
       "<w:jc w:val=\"start\"/>",
       "<w:tblInd w:w=\"0\" w:type=\"dxa\"/>",
@@ -921,7 +939,7 @@
 
   // The original Word layout also serves the longer legacy questionnaire.
   // Omit only the optional chapter blocks and their cached contents entries.
-  const tenChapterLayout = xml => {
+  const tenChapterLayout = (xml, locale, includeObservations) => {
     const paragraphs = [...xml.matchAll(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g)];
     const removed = new Set();
     const anchors = new Set();
@@ -939,8 +957,7 @@
         removed.add(index);
       }
     }
-    // Without the old subchapters Word would renumber the field observations
-    // to 4.1. Keep the 4.8 reference used by the editor and PhotoSorter.
+    // 4.8 remains the storage key, independent of the printed heading.
     const fourth = paragraphs.findIndex(([p]) => hasMarker(p, "CHAPTER4$$"));
     const observations = paragraphs.findIndex(([p]) => hasMarker(p, "CHAPTER4.8$$"));
     const observationTitle = paragraphs.findIndex(([p], i) => i > fourth && i < observations
@@ -949,10 +966,14 @@
     return xml.replace(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g, p => {
       const current = index++;
       if (removed.has(current)) return "";
-      if (fourth >= 0 && current === observationTitle && !p.includes("<w:numPr>")) {
-        return p.replace('<w:pStyle w:val="Heading2"/>',
-          '<w:pStyle w:val="Heading2"/><w:numPr><w:numId w:val="0"/></w:numPr>')
-          .replace(/<w:t\b[^>]*>/, tag => tag + (hasMarker(p, "4.8") ? "" : "4.8. "));
+      if (fourth >= 0 && current > fourth && current < observations) {
+        if (!includeObservations) return "";
+        if (current === observationTitle) {
+          const title = getLocaleBase(locale) === "fr" ? "Observations" : "Beobachtungen";
+          return '<w:p><w:pPr><w:pStyle w:val="Heading2"/><w:pageBreakBefore/>'
+            + '<w:numPr><w:numId w:val="0"/></w:numPr><w:ind w:left="0" w:hanging="0"/>'
+            + '</w:pPr><w:r><w:t>' + title + '</w:t></w:r></w:p>';
+        }
       }
       const anchor = p.match(/w:anchor="([^"]+)"/)?.[1];
       if (anchors.has(anchor) && /<w:pStyle w:val="TOC\d+"/.test(p)) return "";
@@ -977,6 +998,7 @@
   }) => {
     if (!projectHandle) throw new Error("Project folder not selected.");
     const asa = project?.asaV2?.version === 2;
+    const format = asa ? window.AutoBerichtReportV2.reportFormat(project) : "";
     if (asa) project = { ...project, meta: window.AutoBerichtReportV2.reportMeta(project) };
     const templatePath = resolveWordTemplatePath(project?.meta?.locale || "de-CH");
     const templateFile = await resolveWordTemplateFile(projectHandle, templatePath, notify);
@@ -999,7 +1021,16 @@
     let documentXml = getText("word/document.xml");
     if (!documentXml) throw new Error("Template missing word/document.xml");
 
-    if (asa) documentXml = tenChapterLayout(documentXml);
+    let observations = "";
+    if (asa) {
+      const chapter = project.chapters.find(ch => ch.id === "4.8");
+      if (chapter) observations = buildChapterTableXml(chapter, toText, project.meta.locale, true);
+      documentXml = tenChapterLayout(documentXml, project.meta.locale, !!observations)
+        .replace('TOC \\o "1-1"', 'TOC \\o "1-2"')
+        .replace("in der Muster AG", "bei der COMPANY$$")
+        .replace("notwendig.).", "notwendig.)")
+        .replace("dans la Muster AG", "chez COMPANY$$");
+    }
     const markerMap = {
       "NAME$$": project?.meta?.projectName || project?.meta?.company || "",
       "COMPANY$$": project?.meta?.company || "",
@@ -1045,7 +1076,9 @@
       let replacement = "";
       if (String(chapter.id) === "0") {
         replacement = buildChapter0Xml(chapter, toText, { numId: chapter0ListNumId });
-      } else if (asa && /^(?:[1-9]|10)$/.test(chapter.id)) {
+      } else if (asa && chapter.id === "4.8") {
+        replacement = observations;
+      } else if (format === "B" && /^(?:[1-9]|10)$/.test(chapter.id)) {
         replacement = buildAssessmentChapter(chapter, project.meta.locale);
       } else {
         // Keep one explicit spacer paragraph before floating chapter tables.
@@ -1264,7 +1297,7 @@
     const now = new Date();
     const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     const companySlug = toFileSafeSlug(project?.meta?.company || project?.meta?.projectName || "", "Company");
-    const outputName = `${stamp}-${companySlug}-Bericht-Ist-Aufnahme.docx`;
+    const outputName = `${stamp}-${companySlug}-Bericht-Ist-Aufnahme${format ? "-" + format : ""}.docx`;
     await writeFileHandle(outputs, outputName, outputBytes, `outputs/${outputName}`);
 
     return {

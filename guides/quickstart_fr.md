@@ -7,11 +7,13 @@ Choisissez le français lors de la création du projet. Les 125 questions figure
 - **Entreprise** choisit Oui, Non ou N/A. **Suva** évalue la mise en œuvre de 0 % à 100 % par paliers de 25 %, ou indique N/A. Les réponses ouvertes et non applicables sont exclues des moyennes. La question sur les systèmes ISO est descriptive.
 - Ouvrez **Notes et correspondances** pour consulter les pièces, la piste de discussion, la catégorie CFST, l’indice FK et la culture de prévention. Dans PhotoSorter, choisissez un ou plusieurs des dix chapitres en haut à droite. La formation et les observations restent séparées.
 - **Ajuster les profils par chapitre** permet de préciser la valeur Suva et de motiver l’ajustement. Les deux radars couvrent les chapitres 1 à 11 et 1 à 13.
-- Rédigez la synthèse de direction au chapitre 0. Les chapitres 1 à 10 reprennent les questions de l’autoévaluation. Cochez **Include** et **Done** pour les textes à publier. Les notes internes restent dans le projet. Les observations se trouvent en 4.8.
+- Rédigez la synthèse de direction au chapitre 0. Les chapitres 1 à 10 reprennent les questions de l’autoévaluation. Cochez **Include** et **Done** pour les textes à publier. Les notes internes restent dans le projet. Les **Observations** se trouvent au chapitre 4.
 - Saisissez les mesures convenues dans le **Plan d’action** avec leur priorité, leur responsable, leur échéance et le contrôle de leur efficacité.
 - La vue du projet génère le rapport Word, la présentation PowerPoint et le plan d’action Excel dans `outputs/`. Les réponses, les notes et les attributions de photos sont sauvegardées dans le fichier local `project_sidecar.json`.
 
-Le modèle Word du dossier de projet `templates/` se modifie directement dans Word. Chacun des dix chapitres présente les deux évaluations sur une échelle à dix niveaux, les constats positifs, le potentiel d’amélioration et les mesures proposées avec leur priorité. Le chapitre 4 comprend aussi les observations sur le terrain. Les repères en `$$` indiquent où AutoBericht insère le contenu. [Repères du modèle Word](../templates/README.md)
+Dans **Project → Word Export**, choisissez le format du rapport. **A** présente chaque constat, la solution proposée et sa priorité dans un tableau. Les questions restent dans l’éditeur. **B** regroupe les textes validés en trois parties (constats positifs, potentiel d’amélioration et solutions). Dans **B – Texte du chapitre**, vous pouvez reprendre les points validés et rédiger une synthèse. Cochez **Include** et **Done** pour publier ces deux textes dans B. Les points de A restent intacts. L’aperçu suit votre choix. Les fichiers se terminent par `-A.docx` et `-B.docx`.
+
+Les deux formats conservent le modèle Word du dossier `templates/`, les échelles à dix niveaux et le tableau **Observations** au chapitre 4. Les images figurent dans la présentation du rapport. [Repères du modèle Word](../templates/README.md)
 
 Les sections suivantes présentent les commandes en anglais des outils de projet et de l’ancienne vue par chapitre.
 

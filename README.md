@@ -10,7 +10,12 @@ Create safety reports with the local browser application and your own reusable l
 
 New German and French projects use the ASA self-assessment. Enter responses directly or import the firm's Excel workbook. Reimport matches questions by ID. The assessment keeps the company answers, Suva ratings and internal notes in the project folder.
 
-Write the management summary in chapter 0 and the report in chapters 1–10. Each chapter uses the questions from the self-assessment and the original **Include** and **Done** controls. The V01 Word template retains the front matter and ten-step comparison bars. The three sections cover positive findings, areas for improvement and proposed solutions. Chapter 4.8 keeps the field observations. Keep the [insertion marks](templates/README.md) when editing the project template.
+Write the management summary in chapter 0 and the report in chapters 1–10. Use **Include** and **Done** for material ready to publish. In **Project → Word Export**, choose a format for this project. Preview follows your selection. The two files end in `-A.docx` and `-B.docx`.
+
+- **A** pairs each finding with its recommendation and priority. The assessment questions stay in the editor.
+- **B** groups the reviewed text into positive findings, areas for improvement and proposals. Open the chapter text editor to combine several points into prose. Mark the combined text **Include** and **Done** to use it for the last two sections. A retains the individual entries.
+
+Both formats keep the V01 front matter, ten-step comparison bars and a separate observations table in chapter 4. Observation pictures appear in the report presentation only. Keep the [insertion marks](templates/README.md) when editing the project template.
 
 In PhotoSorter, choose any of the ten report chapters, training topics and observation tags. Report PowerPoint uses chapter photos and reviewed observations. IDMS omits photos. Enter agreed actions separately for the Excel action plan.
 
